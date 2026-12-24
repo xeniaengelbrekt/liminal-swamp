@@ -115,3 +115,41 @@ button:hover { background: transparent; color: var(--green); } button span { fon
   .journey-copy { font-size:10px; }
   .route-step b { font-size:9px; }
 }
+
+
+/* Compact directional pad for keyboard/touch exploration */
+.touch-controls {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  max-width:360px;
+  margin:12px auto 4px;
+  touch-action:none;
+}
+.touch-controls button {
+  flex:0 1 72px;
+  width:72px;
+  min-width:0;
+  height:48px;
+  padding:0;
+  border:1px solid rgba(183,243,75,.48);
+  background:rgba(8,15,10,.88);
+  color:var(--green);
+  font:600 19px 'IBM Plex Mono',monospace;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.touch-controls button:active {
+  background:var(--green);
+  color:#101611;
+}
+button:focus-visible, select:focus-visible, input:focus-visible {
+  outline:2px solid var(--pink);
+  outline-offset:3px;
+}
+@media (max-width:600px) {
+  .touch-controls { gap:6px; max-width:100%; }
+  .touch-controls button { flex-basis:64px; height:46px; }
+}
