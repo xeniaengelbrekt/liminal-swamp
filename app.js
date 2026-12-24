@@ -200,10 +200,16 @@ function showStationChoice(code) {
 
 function showRouteIntro(code,start,itinerary) {
   const panel=document.querySelector(".journey-panel");
-  const firstRide=itinerary.find(segment=>segment.type==="ride");
-  const firstStop=firstRide&&firstRide.stops.length?firstRide.stops[0]:"the station exit";
+  const firstRide=itinerary.find(segment=>segment.type==="ride"&&segment.stops.length);
   const line=firstRide?metroLine(firstRide.lineId):null;
-  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">The destination remains hidden. The archive will show each next step only when you need it.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>FIRST TRAIN</span><b>'+(line?line.name:"STATION EXIT")+'</b><span>NEXT STOP</span><b>'+firstStop.toUpperCase()+'</b><p class="route-note">Transfer instructions will appear at the correct station.</p></div><button class="start-button" id="begin-game">ENTER THE METRO ↗</button>';
+  const route=locationRoute(code);
+  const firstConnection=firstRide
+    ? firstRide.stops[0]
+    : route.afterMetro==="walk" ? "ON FOOT FROM THE STATION"
+    : route.afterMetro==="rail" ? "FINLYANDSKY RAILWAY STATION"
+    : "BUS ROUTE 148";
+  const startAction=firstRide?"ENTER THE METRO ↗":"START THE JOURNEY ↗";
+  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">The destination remains hidden. The archive will show each next step only when you need it.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>FIRST CONNECTION</span><b>'+(line?line.name:firstConnection)+'</b><span>NEXT STOP</span><b>'+firstConnection.toUpperCase()+'</b><p class="route-note">Transfer instructions will appear at the correct station.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
 }
 
