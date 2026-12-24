@@ -536,176 +536,185 @@ form.addEventListener("submit", event => {
 // --- Playable traveller layer ------------------------------------------------
 // The original scenes remain the backdrop; the frog can now be moved inside
 // every scene with the keyboard or the on-screen controls.
+
 let activeSceneCleanup = null;
 const baseDrawPixelScene = drawPixelScene;
-drawPixelScene = function(ctx, type, label, options = {}) {
-  if (activeSceneCleanup) activeSceneCleanup();
-  baseDrawPixelScene(ctx, type, label);
 
-  const canvas = ctx.canvas;
-  const frame = canvas.parentElement;
-  const background = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const actor = { x: type === "forest" ? 460 : 125, y: type === "forest" ? 430 : 390 };
-  const goals = {
-    entrance: { x: 480, y: 300, marker: "ENTER", hint: "Walk to the illuminated metro entrance in the centre of the scene." },
-    platform: { x: 700, y: 335, marker: "TRAIN", hint: "Move toward the train boarding point beside the platform edge." },
-    train: { x: 820, y: 365, marker: "DOOR", hint: "Move toward the glowing door to leave the train." },
-    escalator: { x: 480, y: 145, marker: "EXIT", hint: "Follow the escalator upward to the exit." },
-    street: { x: 730, y: 180, marker: "STOP", hint: "Walk to the bus stop sign at the roadside." },
-    bus: { x: 820, y: 390, marker: "DOOR", hint: "Move toward the bus door to get off." },
-    forest: { x: 520, y: 485, marker: "TRAIL", hint: "Follow the pale path into the trees." }
+drawPixelScene = function(ctx,type,label) {
+  if(activeSceneCleanup) activeSceneCleanup();
+  baseDrawPixelScene(ctx,type,label);
+
+  const canvas=ctx.canvas;
+  const frame=canvas.parentElement;
+  const panel=canvas.closest(".journey-panel");
+  const background=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const goals={
+    entrance:{x:480,y:405,marker:"ENTER",hint:"Walk to the illuminated metro doorway."},
+    platform:{x:795,y:378,marker:"BOARD",hint:"Follow the coloured strip to the train doors."},
+    train:{x:820,y:370,marker:"DOOR",hint:"Move to the carriage doors before the train arrives."},
+    transfer:{x:780,y:365,marker:"CHANGE",hint:"Follow the transfer signs to the next line."},
+    escalator:{x:790,y:105,marker:"EXIT",hint:"Walk up the moving escalator toward the street."},
+    street:{x:750,y:215,marker:"STOP",hint:"Walk to the bus stop sign."},
+    bus:{x:820,y:380,marker:"DOOR",hint:"Move to the bus doors to get off."},
+    forest:{x:500,y:468,marker:"TRAIL",hint:"Follow the pale path between the trees."}
   };
-  const goal = options.goal || goals[type] || goals.forest;
-  const nextButton = canvas.closest(".journey-panel").querySelector("#scene-next");
-  const nextButtonLabel = nextButton.textContent;
-  let nearGoal = false;
-  nextButton.disabled = true;
-  nextButton.textContent = "FIND THE GREEN MARKER";
-  const pressed = new Set();
-  let raf = 0;
-  let last = 0;
-  let walking = 0;
+  const goal=goals[type]||goals.forest;
+  const actor={x:125,y:type==="escalator"?420:405};
+  const nextButton=panel.querySelector("#scene-next");
+  const originalButtonText=nextButton.textContent.trim();
+  const pressed=new Set();
+  let raf=0,last=0,walking=0,ambience=0,nearGoal=false;
 
-  const controls = document.createElement("div");
-  controls.className = "touch-controls";
-  controls.setAttribute("aria-label", "Movement controls");
-  controls.innerHTML = '<button type="button" data-dir="up" aria-label="Move up">↑</button><button type="button" data-dir="left" aria-label="Move left">←</button><button type="button" data-dir="down" aria-label="Move down">↓</button><button type="button" data-dir="right" aria-label="Move right">→</button>';
+  const controls=document.createElement("div");
+  controls.className="touch-controls";
+  controls.setAttribute("aria-label","Movement controls");
+  controls.innerHTML='<button type="button" data-dir="up" aria-label="Move up">↑</button><button type="button" data-dir="left" aria-label="Move left">←</button><button type="button" data-dir="down" aria-label="Move down">↓</button><button type="button" data-dir="right" aria-label="Move right">→</button>';
   frame.append(controls);
-  const controlHint = document.createElement("p");
-  controlHint.className = "control-hint";
-  controlHint.textContent = "MOVE: ARROWS / WASD · REACH THE GREEN MARKER";
-  frame.append(controlHint);
-  const gameMessage = document.createElement("p");
-  gameMessage.className = "game-message";
-  gameMessage.setAttribute("aria-live", "polite");
-  gameMessage.textContent = "EXPLORE THE AREA. FIND THE GREEN SIGNAL.";
-  frame.append(gameMessage);
 
-  gameMessage.textContent = goal.hint;
-  frame.append(gameMessage);
+  const hint=document.createElement("p");
+  hint.className="control-hint";
+  hint.textContent="MOVE: ARROWS / WASD · REACH THE GREEN MARKER";
+  frame.append(hint);
 
+  const message=document.createElement("p");
+  message.className="game-message";
+  message.setAttribute("aria-live","polite");
+  message.textContent=goal.hint;
+  frame.append(message);
 
-  const onKeyDown = event => {
-    const key = event.key.toLowerCase();
-    const map = { arrowup:"up", w:"up", arrowdown:"down", s:"down", arrowleft:"left", a:"left", arrowright:"right", d:"right" };
-    if (map[key]) { event.preventDefault(); pressed.add(map[key]); }
-    if (key === "e" && !event.repeat && !nextButton.disabled) { event.preventDefault(); nextButton.click(); }
+  const clampActor=()=>{
+    actor.x=Math.max(16,Math.min(canvas.width-48,actor.x));
+    actor.y=Math.max(78,Math.min(canvas.height-48,actor.y));
   };
-  const onKeyUp = event => {
-    const key = event.key.toLowerCase();
-    const map = { arrowup:"up", w:"up", arrowdown:"down", s:"down", arrowleft:"left", a:"left", arrowright:"right", d:"right" };
-    if (map[key]) pressed.delete(map[key]);
+  const moveStep=dir=>{
+    const amount=52;
+    if(dir==="left") actor.x-=amount;
+    if(dir==="right") actor.x+=amount;
+    if(dir==="up") actor.y-=amount;
+    if(dir==="down") actor.y+=amount;
+    clampActor();
   };
-  const onBlur = () => pressed.clear();
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
-  window.addEventListener("blur", onBlur);
 
-  controls.querySelectorAll("button").forEach(button => {
-    const dir = button.dataset.dir;
-    const start = event => { event.preventDefault(); pressed.add(dir); };
-    const stop = event => { event.preventDefault(); pressed.delete(dir); };
-    const nudge = () => {
-      const step = 58;
-      if (dir === "left") actor.x -= step;
-      if (dir === "right") actor.x += step;
-      if (dir === "up") actor.y -= step;
-      if (dir === "down") actor.y += step;
-      actor.x = Math.max(12, Math.min(canvas.width - 48, actor.x));
-      actor.y = Math.max(90, Math.min(canvas.height - 42, actor.y));
-    };
-    button.addEventListener("pointerdown", start);
-    button.addEventListener("pointerup", stop);
-    button.addEventListener("pointerleave", stop);
-    button.addEventListener("pointercancel", stop);
-    button.addEventListener("click", nudge);
+  const onKeyDown=event=>{
+    const key=event.key.toLowerCase();
+    const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+    if(map[key]){event.preventDefault();pressed.add(map[key]);}
+    if(key==="e"&&!event.repeat&&!nextButton.disabled){event.preventDefault();nextButton.click();}
+  };
+  const onKeyUp=event=>{
+    const key=event.key.toLowerCase();
+    const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
+    if(map[key]) pressed.delete(map[key]);
+  };
+  const onBlur=()=>pressed.clear();
+  window.addEventListener("keydown",onKeyDown);
+  window.addEventListener("keyup",onKeyUp);
+  window.addEventListener("blur",onBlur);
+
+  controls.querySelectorAll("button").forEach(button=>{
+    const dir=button.dataset.dir;
+    button.addEventListener("pointerdown",event=>{
+      event.preventDefault();
+      pressed.add(dir);
+      moveStep(dir);
+    });
+    const stop=event=>{event.preventDefault();pressed.delete(dir);};
+    button.addEventListener("pointerup",stop);
+    button.addEventListener("pointerleave",stop);
+    button.addEventListener("pointercancel",stop);
   });
 
-  const particles = Array.from({length: type === "forest" ? 34 : 18}, (_, i) => ({
-    x: (i * 137 + 41) % canvas.width,
-    y: (i * 83 + 17) % canvas.height,
-    speed: 0.35 + (i % 5) * 0.16,
-    size: i % 4 === 0 ? 3 : 2
-  }));
-  let ambienceTick = 0;
+  function drawGoal() {
+    const pulse=.5+Math.sin(ambience*.07)*.5;
+    ctx.fillStyle="rgba(183,243,75,"+(.10+pulse*.13)+")";
+    ctx.fillRect(goal.x-42,goal.y-46,84,38);
+    ctx.fillStyle="#b7f34b";
+    ctx.fillRect(goal.x-38,goal.y-42,76,30);
+    ctx.fillStyle="#17231d";
+    ctx.font="bold 11px monospace";
+    ctx.textAlign="center";
+    ctx.fillText(goal.marker,goal.x,goal.y-22);
+    ctx.textAlign="left";
+    ctx.fillStyle="#d8edaa";
+    ctx.fillRect(goal.x-3,goal.y-12,6,25);
+  }
 
   function drawFrog() {
-    ctx.putImageData(background, 0, 0);
-    ambienceTick += 1;
-    if (type === "forest" || type === "street") {
-      ctx.fillStyle = "rgba(235,244,229,.72)";
-      particles.forEach(p => {
-        p.y += p.speed;
-        p.x += Math.sin((ambienceTick + p.y) * .012) * .22;
-        if (p.y > canvas.height) { p.y = -4; p.x = (p.x + 113) % canvas.width; }
-        ctx.fillRect(p.x, p.y, p.size, p.size);
-      });
-    } else if (type === "train" || type === "bus") {
-      ctx.fillStyle = "rgba(183,243,75,.22)";
-      for (let i = 0; i < 9; i++) {
-        const x = (i * 127 + ambienceTick * (type === "train" ? 5 : 2.5)) % (canvas.width + 90) - 45;
-        const y = 110 + (i % 5) * 48;
-        ctx.fillRect(x, y, 34 + (i % 3) * 18, 2);
+    ctx.putImageData(background,0,0);
+    ambience++;
+    if(type==="street"||type==="forest"){
+      ctx.fillStyle="rgba(239,246,233,.72)";
+      for(let i=0;i<24;i++){
+        const x=(i*137+ambience*.18)%canvas.width;
+        const y=(i*83+ambience*(.45+(i%4)*.12))%canvas.height;
+        ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
       }
     }
-    const pulse = .5 + Math.sin(ambienceTick * .055) * .5;
-    ctx.fillStyle = "rgba(183,243,75," + (.10 + pulse * .12) + ")";
-    ctx.fillRect(goal.x - 39, goal.y - 45, 78, 35);
-    ctx.fillStyle = "#b7f34b";
-    ctx.fillRect(goal.x - 35, goal.y - 41, 70, 27);
-    ctx.fillStyle = "#101611";
-    ctx.font = "bold 10px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(goal.marker, goal.x, goal.y - 24);
-    ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(183,243,75,.85)";
-    ctx.fillRect(goal.x - 2, goal.y - 13, 4, 27);
-    const bob = Math.sin(walking) > 0 ? 2 : 0;
-    ctx.fillStyle = "rgba(12,24,15,.35)";
-    ctx.fillRect(actor.x - 3, actor.y + 35, 38, 6);
-    ctx.fillStyle = "#8ebd48";
-    ctx.fillRect(actor.x + 3, actor.y + bob, 28, 22);
-    ctx.fillRect(actor.x, actor.y - 7 + bob, 10, 12);
-    ctx.fillRect(actor.x + 23, actor.y - 7 + bob, 10, 12);
-    ctx.fillStyle = "#101611";
-    ctx.fillRect(actor.x + 3, actor.y - 4 + bob, 4, 5);
-    ctx.fillRect(actor.x + 25, actor.y - 4 + bob, 4, 5);
-    ctx.fillStyle = "#8ebd48";
-    ctx.fillRect(actor.x - 2, actor.y + 17 + bob, 9, 8);
-    ctx.fillRect(actor.x + 25, actor.y + 17 + bob, 9, 8);
+    if(type==="train"||type==="bus"){
+      ctx.fillStyle="rgba(183,243,75,.22)";
+      for(let i=0;i<12;i++){
+        const x=(i*113+ambience*(type==="train"?5:3))%(canvas.width+100)-50;
+        ctx.fillRect(x,280+(i%4)*22,46+(i%3)*16,2);
+      }
+    }
+    if(type==="escalator"){
+      ctx.fillStyle="rgba(183,243,75,.42)";
+      const offset=(ambience*2)%34;
+      for(let i=0;i<18;i++){
+        const x=260+i*27+offset;
+        const y=420-i*16;
+        ctx.fillRect(x,y,5,4);
+      }
+    }
+    drawGoal();
+
+    const bob=pressed.size&&Math.sin(walking)>.2?2:0;
+    ctx.fillStyle="rgba(8,18,12,.42)";
+    ctx.fillRect(actor.x-4,actor.y+31,42,7);
+    ctx.fillStyle="#6e963b";
+    ctx.fillRect(actor.x+1,actor.y+4+bob,34,25);
+    ctx.fillRect(actor.x+3,actor.y-5+bob,12,13);
+    ctx.fillRect(actor.x+21,actor.y-5+bob,12,13);
+    ctx.fillStyle="#a5d957";
+    ctx.fillRect(actor.x+4,actor.y+1+bob,10,9);
+    ctx.fillRect(actor.x+22,actor.y+1+bob,10,9);
+    ctx.fillStyle="#111a13";
+    ctx.fillRect(actor.x+8,actor.y+3+bob,4,5);
+    ctx.fillRect(actor.x+25,actor.y+3+bob,4,5);
+    ctx.fillStyle="#91c34a";
+    ctx.fillRect(actor.x-2,actor.y+20+bob,10,9);
+    ctx.fillRect(actor.x+28,actor.y+20+bob,10,9);
   }
 
-  function tick(time) {
-    const dt = Math.min((time - (last || time)) / 16.67, 2);
-    last = time;
-    const speed = 3.2 * dt;
-    if (pressed.has("left")) actor.x -= speed;
-    if (pressed.has("right")) actor.x += speed;
-    if (pressed.has("up")) actor.y -= speed;
-    if (pressed.has("down")) actor.y += speed;
-    actor.x = Math.max(12, Math.min(canvas.width - 48, actor.x));
-    actor.y = Math.max(90, Math.min(canvas.height - 42, actor.y));
-    const inRange = Math.hypot(actor.x + 17 - goal.x, actor.y + 22 - goal.y) < 72;
-    if (inRange !== nearGoal) {
-      nearGoal = inRange;
-      nextButton.disabled = !nearGoal;
-      nextButton.textContent = nearGoal ? nextButtonLabel : "FIND THE GREEN MARKER";
-      gameMessage.textContent = nearGoal
-        ? "YOU ARE AT THE RIGHT PLACE // PRESS E OR THE BUTTON BELOW."
-        : goal.hint;
+  function tick(time){
+    const dt=Math.min((time-(last||time))/16.67,2);
+    last=time;
+    const speed=3.0*dt;
+    if(pressed.has("left")) actor.x-=speed;
+    if(pressed.has("right")) actor.x+=speed;
+    if(pressed.has("up")) actor.y-=speed;
+    if(pressed.has("down")) actor.y+=speed;
+    clampActor();
+    const reached=Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
+    if(reached!==nearGoal){
+      nearGoal=reached;
+      nextButton.disabled=!nearGoal;
+      nextButton.textContent=nearGoal?originalButtonText:"FIND THE GREEN MARKER";
+      message.textContent=nearGoal?"YOU FOUND THE WAY // PRESS E OR THE BUTTON BELOW.":goal.hint;
+      message.classList.toggle("is-active",nearGoal);
     }
-    if (pressed.size) walking += .22 * dt;
+    if(pressed.size) walking+=.24*dt;
     drawFrog();
-    raf = requestAnimationFrame(tick);
+    raf=requestAnimationFrame(tick);
   }
   drawFrog();
-  raf = requestAnimationFrame(tick);
+  raf=requestAnimationFrame(tick);
 
-  activeSceneCleanup = () => {
+  activeSceneCleanup=()=>{
     cancelAnimationFrame(raf);
-    window.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("keyup", onKeyUp);
-    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("keydown",onKeyDown);
+    window.removeEventListener("keyup",onKeyUp);
+    window.removeEventListener("blur",onBlur);
     controls.remove();
   };
 };
