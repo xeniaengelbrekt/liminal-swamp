@@ -262,3 +262,77 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .touch-controls button { width:52px; min-width:52px; height:44px; }
   .game-frame .game-message { font-size:8px; padding:9px 8px; }
 }
+
+
+/* Pixel-adventure presentation: crisp screens, legible HUD and clear feedback */
+.game-frame {
+  border: 2px solid rgba(183,243,75,.48);
+  background: #17231d;
+  box-shadow: 0 0 0 5px rgba(183,243,75,.035), 0 22px 65px rgba(0,0,0,.38);
+}
+.game-frame canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #17231d;
+}
+.game-hud {
+  min-height: 42px;
+  align-items: center;
+  border-top: 2px solid rgba(183,243,75,.42);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.control-hint {
+  color: #788e7b;
+  font-size: 8px;
+  line-height: 1.8;
+  margin: 3px auto 4px;
+  padding: 0 8px;
+}
+.game-frame .game-message {
+  min-height: 32px;
+  border-top: 1px solid rgba(183,243,75,.2);
+  margin: 5px 12px 9px;
+  color: #c4d2c2;
+  font-size: 9px;
+  line-height: 1.65;
+  letter-spacing: .04em;
+}
+.game-frame .game-message.is-active {
+  color: var(--green);
+  text-shadow: 0 0 10px rgba(183,243,75,.22);
+}
+.touch-controls {
+  grid-template-columns: repeat(3, 58px);
+  grid-template-rows: 48px 48px;
+  gap: 5px;
+  margin-top: 11px;
+}
+.touch-controls button {
+  width: 58px;
+  min-width: 58px;
+  height: 46px;
+  border: 1px solid rgba(183,243,75,.58);
+  background: #111a14;
+  box-shadow: inset 0 0 0 1px rgba(183,243,75,.06);
+  font-size: 21px;
+}
+.scene-actions {
+  padding: 13px 0 8px;
+}
+.scene-actions .start-button {
+  max-width: 520px;
+  min-height: 54px;
+  letter-spacing: .12em;
+}
+.scene-actions .start-button:disabled {
+  color: #849183;
+  border-color: rgba(183,243,75,.3);
+  background: rgba(183,243,75,.06);
+}
+@media (max-width: 600px) {
+  .game-hud { min-height: 38px; }
+  .game-frame .game-message { font-size: 8px; }
+  .touch-controls { grid-template-columns: repeat(3, 54px); }
+  .touch-controls button { width: 54px; min-width: 54px; }
+}
