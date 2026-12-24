@@ -1326,9 +1326,11 @@ drawPixelScene = function(ctx,type,label) {
   };
   const goal=type==="escalator"&&label==="down"
     ? {x:240,y:420,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
-    : type==="escalator"
-      ? {x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."}
-      : goals[type]||goals.forest;
+    : type==="stairs"&&label==="down"
+      ? {x:125,y:405,marker:"НИЗ",hint:"Спускайтесь по лестнице к платформе."}
+      : type==="escalator"
+        ? {x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."}
+        : goals[type]||goals.forest;
 
   const inspectables = {
     moscowstation:[
@@ -1395,8 +1397,12 @@ drawPixelScene = function(ctx,type,label) {
   const discoveredHere=new Set();
   let activeObject=null;
 
-  const descendingEscalator=type==="escalator"&&label==="down";
-  const actor={x:type==="escalator"?(descendingEscalator?735:240):125,y:type==="escalator"?(descendingEscalator?130:420):405,facing:"right"};
+  const descendingAccess=(type==="escalator"||type==="stairs")&&label==="down";
+  const actor={
+    x:type==="escalator"?(descendingAccess?735:240):type==="stairs"?(descendingAccess?790:125):125,
+    y:type==="escalator"?(descendingAccess?130:420):type==="stairs"?(descendingAccess?140:405):405,
+    facing:"right"
+  };
   let jumpHeight=0,jumpVelocity=0;
   const escalatorPath=type==="escalator"?{a:{x:240,y:420},b:{x:735,y:130}}:null;
   const nextButton=panel.querySelector("#scene-next");
