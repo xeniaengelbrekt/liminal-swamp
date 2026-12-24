@@ -43,7 +43,11 @@ function showDepartureChoice(code) {
     <p class="hint">THE ARCHIVE KNOWS THE WAY. YOU ONLY NEED TO FOLLOW IT.</p>`;
   entry.append(panel);
   panel.querySelector('[data-start="local"]').addEventListener("click", () => showStationChoice(code));
-  panel.querySelector('[data-start="visitor"]').addEventListener("click", () => showRouteIntro(code, "MOSKOVSKY RAILWAY STATION", buildMetroItinerary(metroPath("1","Ploshchad Vosstaniya"))));
+  panel.querySelector('[data-start="visitor"]').addEventListener("click", () => {
+    const target=locationRoute(code).metroTarget;
+    const path=metroPath("1","Ploshchad Vosstaniya",target.lineId,target.station);
+    showRouteIntro(code,"MOSKOVSKY RAILWAY STATION",buildMetroItinerary(path));
+  });
 }
 
 
@@ -69,10 +73,27 @@ const metroInterchanges = [
  [["1","Kirovsky Zavod"],["6","Putilovskaya"]]
 ];
 
+
+const locationRoutes = {
+  "001": {
+    metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},
+    afterMetro:"bus148"
+  },
+  "893": {
+    metroTarget:{lineId:"2",station:"Parnas"},
+    afterMetro:"walk"
+  },
+  "052": {
+    metroTarget:{lineId:"1",station:"Ploshchad Lenina"},
+    afterMetro:"rail"
+  }
+};
+function locationRoute(code){ return locationRoutes[code] || locationRoutes["001"]; }
+
 function metroNode(lineId,station){ return lineId+"|"+station; }
 function metroLine(lineId){ return metroLines.find(line=>line.id===lineId); }
 
-function metroPath(fromLine,fromStation) {
+function metroPath(fromLine,fromStation,targetLineId="2",targetStation="Prospekt Prosveshcheniya") {
   const graph=new Map();
   const add=(a,b,kind)=>{
     if(!graph.has(a)) graph.set(a,[]);
@@ -93,7 +114,7 @@ function metroPath(fromLine,fromStation) {
   });
 
   const start=metroNode(fromLine,fromStation);
-  const target=metroNode("2","Prospekt Prosveshcheniya");
+  const target=metroNode(targetLineId,targetStation);
   if(!graph.has(start)) return [];
   const dist=new Map([[start,0]]);
   const previous=new Map();
@@ -169,7 +190,8 @@ function showStationChoice(code) {
   panel.innerHTML='<p class="eyebrow">LOCAL DEPARTURE // RECORD '+code+'</p><h2>WHERE DO YOU<br><em>GET ON?</em></h2><p class="journey-copy">Choose your starting station. Directions will appear as you travel.</p><label class="station-label" for="metro-station">YOUR METRO STATION</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">SAINT PETERSBURG METRO · SELECT A STARTING POINT</p><button class="start-button" id="confirm-station">PLAN MY JOURNEY ↗</button><button class="text-button" id="back-choice">← BACK</button>';
   panel.querySelector("#confirm-station").addEventListener("click",()=>{
     const choice=panel.querySelector("#metro-station").value.split("|");
-    const path=metroPath(choice[0],choice.slice(1).join("|"));
+    const target=locationRoute(code).metroTarget;
+    const path=metroPath(choice[0],choice.slice(1).join("|"),target.lineId,target.station);
     if(!path.length){showFeedback("ROUTE UNAVAILABLE","The archive could not calculate a route from this station.","Choose another starting station.",true);return;}
     showRouteIntro(code,choice.slice(1).join("|"),buildMetroItinerary(path));
   });
@@ -503,31 +525,90 @@ function startEscalator(code,start){
   panel.querySelector("#scene-next").addEventListener("click",()=>startStreet(code,start));
 }
 
+
 function startStreet(code,start){
+  const route=locationRoute(code);
+  if(route.afterMetro==="walk"){startShuvalovskyWalk(code,start);return;}
+  if(route.afterMetro==="rail"){startFinlandskyStation(code,start);return;}
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"STREET LEVEL // 04","FIND THE<br><em>BUS STOP.</em>","The air is colder here. Look for the stop sign and wait for the right bus.", "metro-scene","BUS ROUTE · 148","BOARD THE BUS",()=>startBusScene(code,start));
+  const ctx=sceneShell(panel,"STREET LEVEL // 04","FIND THE<br><em>BUS STOP.</em>","You have reached the northern edge of the city. Find the stop for the bus that continues beyond the apartment blocks.","metro-scene","BUS ROUTE · 148","BOARD BUS 148");
   drawPixelScene(ctx,"street","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startBusScene(code,start));
 }
+
 function startBusScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"IN TRANSIT // 05","THE CITY<br><em>FADES AWAY.</em>","The bus rattles on. Buildings grow sparse. Dark tree silhouettes begin to fill the windows.", "metro-scene","BUS · 148 · EN ROUTE","GET OFF THE BUS",()=>startForestScene(code,start));
+  const ctx=sceneShell(panel,"IN TRANSIT // 05","THE CITY<br><em>FADES AWAY.</em>","The bus leaves the familiar streets behind. Watch the windows as the buildings give way to trees.","metro-scene","BUS · 148 · EN ROUTE","GET OFF THE BUS");
   drawPixelScene(ctx,"bus","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
 }
+
+function startShuvalovskyWalk(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"NORTH OF THE CITY // 04","PAST THE<br><em>NEW BLOCKS.</em>","Leave the station behind. Walk between the tall residential buildings, courtyards and winter parking lots. The trees are getting closer.","metro-scene","ON FOOT · PARnas","FOLLOW THE COURTYARD");
+  drawPixelScene(ctx,"courtyard","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
+}
+
+function startParkApproach(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"EDGE OF THE PARK // 05","WHERE THE<br><em>FENCES END.</em>","The apartment blocks thin out. A darker line of old trees begins beyond the road. Find the entrance and follow the path inside.","metro-scene","ON FOOT · PARK EDGE","ENTER THE TREES");
+  drawPixelScene(ctx,"parkedge","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
+}
+
+function startFinlandskyStation(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"RAILWAY CONNECTION // 04","THE OTHER<br><em>PLATFORM.</em>","You are above ground again. Cross the square into the railway terminal and look for the suburban platforms.","metro-scene","FINLYANDSKY RAILWAY STATION","FIND THE PLATFORM");
+  drawPixelScene(ctx,"railstation","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanPlatform(code,start));
+}
+
+function startSuburbanPlatform(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"VYBORG DIRECTION // 05","WAIT FOR THE<br><em>SUBURBAN TRAIN.</em>","The platform opens toward the tracks. Check the board for a train stopping at the coast-side station shown in your sealed route.","metro-scene","FINLYANDSKY · SUBURBAN","BOARD THE TRAIN");
+  drawPixelScene(ctx,"railplatform","KOMAROVO");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanTrain(code,start));
+}
+
+function startSuburbanTrain(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"OUTBOUND // 06","THE CITY<br><em>FALLS BEHIND.</em>","The train follows the Gulf-side railway through small stations, pine woods and low winter light. Keep an eye on the destination board.","metro-scene","VYBORG DIRECTION · NEXT STOP","ARRIVE AT THE PLATFORM");
+  drawPixelScene(ctx,"suburbantrain","KOMAROVO");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoWalk(code,start));
+}
+
+function startKomarovoWalk(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"COASTAL SETTLEMENT // 07","THROUGH THE<br><em>PINE STREETS.</em>","Leave the railway platform and follow the quiet streets toward Morskaya Street. The forest begins between the houses.","metro-scene","ON FOOT · KOMAROVO","FIND THE TRAIL");
+  drawPixelScene(ctx,"komarovo","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoBoardwalk(code,start));
+}
+
+function startKomarovoBoardwalk(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"NATURE TRAIL // 08","FOLLOW THE<br><em>WOODEN PATH.</em>","The ground turns sandy and the forest opens. Follow the raised wooden boardwalk through the pines toward the water.","metro-scene","WOODEN BOARDWALK","FOLLOW THE TRAIL");
+  drawPixelScene(ctx,"boardwalk","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
+}
+
 function startForestScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"FIELD RECORD // 06","YOU HAVE<br><em>ARRIVED.</em>","The road ends here. Snow gathers on the branches. The archive can finally reveal this place.", "metro-scene","LOCATION RECORD · "+code,"REVEAL LOCATION",()=>revealLocation(code));
+  const copy=code==="052"
+    ?"The last trees thin out. The air changes, and the pale horizon opens beyond the branches. The archive can finally reveal this place."
+    :"The road ends here. Snow gathers on the branches. The archive can finally reveal this place.";
+  const ctx=sceneShell(panel,"FIELD RECORD // LAST STAGE","YOU HAVE<br><em>ARRIVED.</em>",copy,"metro-scene","LOCATION RECORD · "+code,"REVEAL LOCATION");
   drawPixelScene(ctx,"forest","");
   panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
+
 function revealLocation(code){
   if (activeSceneCleanup) {
     activeSceneCleanup();
     activeSceneCleanup = null;
   }
   const panel=document.querySelector(".journey-panel");
-  const names={"001":"OSINOVAYA ROSHCHA"};
+  const names={"001":"OSINOVAYA ROSHCHA","893":"SHUVALOVSKY PARK","052":"KOMAROVSKY BEREG"};
   const name=names[code]||"UNKNOWN LOCATION";
   panel.innerHTML='<p class="eyebrow">ARCHIVE RECORD // '+code+'</p><h2>YOU FOUND<br><em>'+name+'.</em></h2><p class="journey-copy">The journey is complete. This place is now part of your archive.</p><div class="route-ticket"><span>LOCATION RECORD</span><b>'+code+'</b><span>STATUS</span><b>VISITED</b></div><button class="start-button" id="return-home">RETURN TO ARCHIVE ↗</button>';
   panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
@@ -539,7 +620,7 @@ form.addEventListener("submit", event => {
   if(!/^\d{3}$/.test(code)){showFeedback("INVALID CODE FORMAT","Enter the three digits printed on your postcard.","LOCATION RECORDS REQUIRE EXACTLY THREE DIGITS.",true);input.focus();return;}
   if(code==="404"){showFeedback("ANOMALY RECORD RECOGNIZED","FOREST NOT FOUND.","This record is known to the archive. Its destination remains classified.",true);return;}
   if(!records.has(code)){showFeedback("ERROR 404 // RECORD NOT FOUND","No location record matches this code.","Check the number on your postcard and try again.",true);return;}
-  if(code!=="001"){showFeedback("RECORD FOUND // "+code,"This location is registered in the archive.","ROUTE ACCESS: NOT YET AVAILABLE. The archive is still mapping this destination.");return;}
+  if(!["001","893","052"].includes(code)){showFeedback("RECORD FOUND // "+code,"This location is registered in the archive.","ROUTE ACCESS: THE ARCHIVE IS STILL MAPPING THIS DESTINATION.");return;}
   showDepartureChoice(code);
 });
 
