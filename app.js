@@ -283,6 +283,54 @@ function drawPixelScene(ctx,type,label) {
     for(let i=0;i<20;i++) rect(i*52,488,2,52,"#829187");
     tree(80,480,1.08,"#294b39");tree(880,480,1.08,"#294b39");
     for(let i=0;i<30;i++) rect((i*97)%960,(i*61)%180,3,3,"#e4eadc");
+  } else if(type==="moscowstation"){
+    rect(0,0,w,h,"#9eafa3");
+    rect(0,0,w,245,"#bdc9bd");
+    rect(0,245,w,295,"#586b60");
+    rect(0,232,w,18,"#dce4d8");
+    // Long historic terminal facade with a central clock tower.
+    rect(95,65,770,190,"#687b70");
+    rect(108,78,744,177,"#a4b3a5");
+    rect(126,97,708,158,"#6f8276");
+    for(let i=0;i<9;i++){
+      const x=150+i*82;
+      rect(x,128,48,105,"#273c31");
+      rect(x+7,135,34,90,"#a9b8a9");
+      rect(x+12,140,24,80,"#405b49");
+      rect(x-5,118,58,8,"#d8e0d4");
+      rect(x-5,230,58,10,"#344b3b");
+    }
+    rect(390,35,180,220,"#4d6255");
+    poly([[390,58],[480,15],[570,58]],"#344b3b");
+    rect(420,65,120,190,"#aab8a9");
+    rect(435,80,90,175,"#263b30");
+    rect(450,95,60,160,"#718678");
+    rect(458,102,44,138,"#304b3b");
+    rect(465,110,30,30,"#d7e0d2");
+    txt("MOSCOW",480,167,13,"#b7f34b","center");
+    txt("RAILWAY",480,186,13,"#b7f34b","center");
+    rect(458,202,44,53,"#18271e");
+    rect(450,212,60,8,"#d6e0d1");
+    // Square, lamp posts and a pedestrian route toward the metro.
+    rect(0,340,w,200,"#44564b");
+    poly([[270,540],[395,270],[565,270],[710,540]],"#9ea99b");
+    poly([[370,540],[455,280],[505,280],[600,540]],"#d4dbce");
+    for(let i=0;i<5;i++){
+      const x=65+i*210;
+      rect(x,270,5,125,"#1b2b21");
+      rect(x-10,258,25,15,"#263c30");
+      rect(x-5,261,15,7,"#b7f34b");
+    }
+    for(let i=0;i<7;i++){
+      const x=24+i*150;
+      tree(x+20,380,.52+(i%3)*.1,i%2?"#31533e":"#466a4b");
+    }
+    // A legible metro sign marks the actual next objective.
+    sign(680,292,210,"UNDERGROUND","METRO ENTRANCE","#4c91c9");
+    rect(780,354,8,105,"#18251d");
+    rect(754,340,60,28,"#b7f34b");
+    txt("M",784,360,18,"#17231d","center");
+    for(let i=0;i<26;i++) rect((i*71)%960,18+(i*53)%210,2,2,"#e8ede3");
   } else if(type==="platform"){
     rect(0,0,w,h,"#202d29");
     rect(0,0,w,85,"#293b34");
@@ -684,6 +732,13 @@ function drawPixelScene(ctx,type,label) {
 
 
 function startMetroEntrance(code,start,itinerary){
+  if(start==="MOSKOVSKY RAILWAY STATION"){
+    const panel=document.querySelector(".journey-panel");
+    const ctx=sceneShell(panel,"ARRIVAL // MOSKOVSKY TERMINAL","FIND THE<br><em>METRO ENTRANCE.</em>","The train station is behind you. Cross the square and look for the underground entrance beneath the city signs.","metro-scene","MOSKOVSKY RAILWAY STATION","GO TO THE METRO");
+    drawPixelScene(ctx,"moscowstation","");
+    panel.querySelector("#scene-next").addEventListener("click",()=>startMetroEntrance(code,"Ploshchad Vosstaniya",itinerary));
+    return;
+  }
   const hasMetroRide=itinerary.some(item=>item.type==="ride"&&item.stops.length>0);
   if(!hasMetroRide){startStreet(code,start);return;}
   const panel=document.querySelector(".journey-panel");
@@ -892,6 +947,7 @@ drawPixelScene = function(ctx,type,label) {
   const background=ctx.getImageData(0,0,canvas.width,canvas.height);
   const goals={
     entrance:{x:480,y:405,marker:"ENTER",hint:"Walk to the illuminated metro doorway."},
+    moscowstation:{x:784,y:390,marker:"METRO",hint:"Cross the station square to the illuminated underground entrance."},
     platform:{x:795,y:378,marker:"BOARD",hint:"Follow the coloured strip to the train doors."},
     train:{x:820,y:370,marker:"DOOR",hint:"Move to the carriage doors before the train arrives."},
     transfer:{x:780,y:365,marker:"CHANGE",hint:"Follow the transfer signs to the next line."},
@@ -913,7 +969,7 @@ drawPixelScene = function(ctx,type,label) {
   const nextButton=panel.querySelector("#scene-next");
   const originalButtonText=nextButton.textContent.trim();
   const pressed=new Set();
-  let raf=0,last=0,walking=0,ambience=0,nearGoal=false;
+  let raf=0,last=0,walking=0,ambience=0,nearGoal=false,doorProgress=0;
 
   const controls=document.createElement("div");
   controls.className="touch-controls";
@@ -1000,6 +1056,50 @@ drawPixelScene = function(ctx,type,label) {
         ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
       }
     }
+    if(type==="platform"){
+      const arrival=Math.min(1,ambience/165);
+      const trainX=980-Math.round(arrival*930);
+      ctx.fillStyle="#6f8376";
+      ctx.fillRect(trainX,175,960-trainX,184);
+      ctx.fillStyle="#253a30";
+      ctx.fillRect(trainX,175,960-trainX,13);
+      ctx.fillStyle="#b7f34b";
+      ctx.fillRect(trainX,188,960-trainX,6);
+      for(let x=trainX+18;x<930;x+=112){
+        ctx.fillStyle="#b4c4b5";
+        ctx.fillRect(x,212,86,116);
+        ctx.fillStyle="#314d3d";
+        ctx.fillRect(x+7,219,72,102);
+      }
+      if(arrival>=1){
+        ctx.fillStyle="#111b15";
+        ctx.fillRect(744,207,104,151);
+        ctx.fillStyle="#8ea294";
+        ctx.fillRect(751,214,44,136);
+        ctx.fillRect(797,214,44,136);
+        ctx.fillStyle="#263a2e";
+        ctx.fillRect(795,214,4,136);
+        ctx.fillStyle="#b7f34b";
+        ctx.fillRect(791,275,8,4);
+      }
+    }
+    if(type==="train"&&doorProgress>0){
+      const slide=Math.round(doorProgress*30);
+      ctx.fillStyle="#111c17";
+      ctx.fillRect(740,116,140,240);
+      ctx.fillStyle="#b5c5b7";
+      ctx.fillRect(754,128,112,205);
+      ctx.fillStyle="#314d3d";
+      ctx.fillRect(764,140,92,181);
+      ctx.fillStyle="#18251d";
+      ctx.fillRect(764-slide,140,46,181);
+      ctx.fillRect(810+slide,140,46,181);
+      ctx.fillStyle="#101a14";
+      ctx.fillRect(810-slide,140,slide*2,181);
+      ctx.fillStyle="#b7f34b";
+      ctx.fillRect(786-slide,156,3,10);
+      ctx.fillRect(834+slide-3,156,3,10);
+    }
     if(type==="train"||type==="bus"||type==="suburbantrain"){
       ctx.fillStyle="rgba(183,243,75,.22)";
       for(let i=0;i<12;i++){
@@ -1046,13 +1146,24 @@ drawPixelScene = function(ctx,type,label) {
     if(pressed.has("down")) actor.y+=speed;
     clampActor();
     const reached=Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
-    if(reached!==nearGoal){
-      nearGoal=reached;
-      nextButton.disabled=!nearGoal;
-      nextButton.textContent=nearGoal?originalButtonText:"FIND THE GREEN MARKER";
-      message.textContent=nearGoal?"YOU FOUND THE WAY // PRESS E OR THE BUTTON BELOW.":goal.hint;
-      message.classList.toggle("is-active",nearGoal);
+    if(reached!==nearGoal) nearGoal=reached;
+    const trainReady=type!=="platform"||ambience>=165;
+    if(type==="train"&&nearGoal) doorProgress=Math.min(1,doorProgress+.06);
+    else if(!nearGoal) doorProgress=0;
+    const doorsReady=type!=="train"||doorProgress>=1;
+    const canProceed=nearGoal&&trainReady&&doorsReady;
+    nextButton.disabled=!canProceed;
+    nextButton.textContent=canProceed?originalButtonText:"FIND THE GREEN MARKER";
+    if(!nearGoal){
+      message.textContent=goal.hint;
+    } else if(type==="platform"&&!trainReady){
+      message.textContent="TRAIN APPROACHING // WAIT ON THE PLATFORM.";
+    } else if(type==="train"&&!doorsReady){
+      message.textContent="TRAIN HAS STOPPED // DOORS OPENING.";
+    } else {
+      message.textContent="YOU FOUND THE WAY // PRESS E OR THE BUTTON BELOW.";
     }
+    message.classList.toggle("is-active",canProceed);
     if(pressed.size) walking+=.24*dt;
     drawFrog();
     raf=requestAnimationFrame(tick);
