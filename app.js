@@ -830,7 +830,7 @@ function startStreet(code,start){
 
 function startBusScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"IN TRANSIT // 05","THE CITY<br><em>FADES AWAY.</em>","The bus leaves the familiar streets behind. Watch the windows as the buildings give way to trees.","metro-scene","BUS · 148 · EN ROUTE","GET OFF THE BUS");
+  const ctx=sceneShell(panel,"IN TRANSIT // 05","THE CITY<br><em>FADES AWAY.</em>","Stay on board as the bus leaves the residential streets, crosses the city edge and follows the road toward the trees. The exit opens only at the end of the ride.","metro-scene","BUS 148 · IN TRANSIT","GET OFF THE BUS");
   drawPixelScene(ctx,"bus","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
 }
@@ -865,7 +865,7 @@ function startSuburbanPlatform(code,start){
 
 function startSuburbanTrain(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"OUTBOUND // 06","THE CITY<br><em>FALLS BEHIND.</em>","The train follows the northern railway through small stations, pine woods and low winter light. Keep an eye on the destination board.","metro-scene","VYBORG DIRECTION · NEXT STOP","ARRIVE AT THE PLATFORM");
+  const ctx=sceneShell(panel,"OUTBOUND // 06","THE CITY<br><em>FALLS BEHIND.</em>","The train leaves the terminal area. Rooftops pass, then fields, then a long corridor of pines. Watch the changing view; the exit opens only at the correct stop.","metro-scene","VYBORG DIRECTION · IN TRANSIT","GET OFF THE TRAIN");
   drawPixelScene(ctx,"suburbantrain","NEXT STOP");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoWalk(code,start));
 }
@@ -957,12 +957,12 @@ drawPixelScene = function(ctx,type,label) {
     transfer:{x:780,y:365,marker:"CHANGE",hint:"Follow the transfer signs to the next line."},
     escalator:{x:790,y:105,marker:"EXIT",hint:"Walk up the moving escalator toward the street."},
     street:{x:750,y:215,marker:"STOP",hint:"Walk to the bus stop sign."},
-    bus:{x:820,y:380,marker:"DOOR",hint:"Move to the bus doors to get off."},
+    bus:{x:842,y:365,marker:"EXIT",hint:"Stay on board while the city slips away. The doors will open at the right stop."},
     courtyard:{x:800,y:450,marker:"WALK",hint:"Follow the pale path between the apartment blocks."},
     parkedge:{x:480,y:245,marker:"ENTER",hint:"Find the opening in the fence and follow the path into the trees."},
     railstation:{x:780,y:410,marker:"PLATFORM",hint:"Follow the station signs to the suburban platforms."},
     railplatform:{x:795,y:370,marker:"BOARD",hint:"Go to the platform marked for the northbound train."},
-    suburbantrain:{x:820,y:370,marker:"DOOR",hint:"Move toward the carriage doors."},
+    suburbantrain:{x:842,y:365,marker:"EXIT",hint:"The train is still moving. Watch the windows; the doors open when you arrive."},
     komarovo:{x:500,y:455,marker:"TRAIL",hint:"Follow the quiet lane toward the forest edge."},
     boardwalk:{x:520,y:470,marker:"TRAIL",hint:"Follow the raised wooden boardwalk between the pines."},
     forest:{x:500,y:468,marker:"TRAIL",hint:"Follow the pale path between the trees."},
@@ -973,7 +973,7 @@ drawPixelScene = function(ctx,type,label) {
   const nextButton=panel.querySelector("#scene-next");
   const originalButtonText=nextButton.textContent.trim();
   const pressed=new Set();
-  let raf=0,last=0,walking=0,ambience=0,nearGoal=false,doorProgress=0;
+  let raf=0,last=0,walking=0,ambience=0,nearGoal=false,doorProgress=0,busDoorProgress=0,railDoorProgress=0;
 
   const controls=document.createElement("div");
   controls.className="touch-controls";
@@ -1035,6 +1035,8 @@ drawPixelScene = function(ctx,type,label) {
   });
 
   function drawGoal() {
+    if(type==="bus"&&busDoorProgress<1) return;
+    if(type==="suburbantrain"&&railDoorProgress<1) return;
     const pulse=.5+Math.sin(ambience*.07)*.5;
     ctx.fillStyle="rgba(183,243,75,"+(.10+pulse*.13)+")";
     ctx.fillRect(goal.x-42,goal.y-46,84,38);
@@ -1111,6 +1113,111 @@ drawPixelScene = function(ctx,type,label) {
         ctx.fillRect(x,280+(i%4)*22,46+(i%3)*16,2);
       }
     }
+
+    // Moving scenery outside the bus windows: blocks, low houses, then pine forest.
+    if(type==="bus"){
+      const phase=Math.min(3,Math.floor(ambience/90));
+      ctx.save();
+      ctx.beginPath();ctx.rect(76,68,808,235);ctx.clip();
+      ctx.fillStyle=phase===0?"#9fb5aa":phase===1?"#b2c2b1":"#a8bbae";
+      ctx.fillRect(76,68,808,235);
+      ctx.fillStyle="#d4dfd1";ctx.fillRect(76,70,808,20);
+      ctx.fillStyle=phase===0?"#71877b":"#829786";
+      ctx.fillRect(76,228,808,75);
+      for(let i=0;i<9;i++){
+        const raw=(i*151-ambience*.72)%1000;
+        const x=76+((raw+1000)%1000)-80;
+        const bw=62+(i%3)*23;
+        if(phase<2){
+          const bh=(phase===0?94:60)+(i%3)*13;
+          ctx.fillStyle=phase===0?"#657a6e":"#7b907f";
+          ctx.fillRect(x,228-bh,bw,bh);
+          ctx.fillStyle="#c2d0c2";
+          for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+            ctx.fillRect(x+8+col*18,240-bh+row*23,8,11);
+          }
+          ctx.fillStyle="#40584a";ctx.fillRect(x-4,225-bh,bw+8,5);
+        } else {
+          const base=260;
+          ctx.fillStyle="#765f49";ctx.fillRect(x+bw*.42,base-22,8,25);
+          ctx.fillStyle=i%2?"#31533e":"#3f6848";
+          ctx.beginPath();ctx.moveTo(x+bw*.46,base-106-(i%3)*10);ctx.lineTo(x,base-18);ctx.lineTo(x+bw,base-18);ctx.closePath();ctx.fill();
+          ctx.fillStyle="#557c59";
+          ctx.beginPath();ctx.moveTo(x+bw*.46,base-75-(i%3)*7);ctx.lineTo(x+8,base-8);ctx.lineTo(x+bw-8,base-8);ctx.closePath();ctx.fill();
+        }
+      }
+      // Roadside poles create a second, faster parallax layer.
+      for(let i=0;i<7;i++){
+        const x=76+((i*177-ambience*2.1+1200)%900);
+        ctx.fillStyle="#e1e8dc";ctx.fillRect(x,100,5,170);
+        ctx.fillStyle="#4a6254";ctx.fillRect(x-14,115,34,5);
+      }
+      ctx.restore();
+
+      // The bus exit door stays shut while the landscape is moving.
+      const slide=Math.round(busDoorProgress*38);
+      ctx.fillStyle="#111c17";ctx.fillRect(788,94,104,250);
+      ctx.fillStyle="#9fb4a6";ctx.fillRect(795,101,90,236);
+      ctx.fillStyle="#283e32";
+      ctx.fillRect(802-slide,108,41,222);
+      ctx.fillRect(843+slide,108,41,222);
+      ctx.fillStyle="#b7f34b";
+      ctx.fillRect(837-slide,177,4,16);
+      ctx.fillRect(846+slide,177,4,16);
+      if(busDoorProgress>=1){
+        ctx.fillStyle="#c4d2c3";
+        ctx.fillRect(839,110,7,215);
+      }
+    }
+
+    // The commuter train has a longer view through six separate windows.
+    if(type==="suburbantrain"){
+      const phase=Math.min(3,Math.floor(ambience/90));
+      const windows=[51,201,351,501,651,801];
+      windows.forEach((left,index)=>{
+        ctx.save();
+        ctx.beginPath();ctx.rect(left,137,96,185);ctx.clip();
+        ctx.fillStyle=phase===0?"#b8c8c0":phase===1?"#c5d1c4":"#aebfb2";
+        ctx.fillRect(left,137,96,185);
+        ctx.fillStyle="#dbe4d9";ctx.fillRect(left,137,96,13);
+        ctx.fillStyle=phase===2?"#415f49":"#708879";
+        ctx.fillRect(left,252,96,70);
+        for(let i=0;i<4;i++){
+          const x=left+((i*44-ambience*(phase===0?1.1:2.4)+480)%150)-25;
+          if(phase===0){
+            ctx.fillStyle="#72877b";ctx.fillRect(x,205-(i%2)*18,25,48+(i%2)*18);
+            ctx.fillStyle="#d0dacc";ctx.fillRect(x+5,213-(i%2)*18,6,9);
+            ctx.fillRect(x+14,213-(i%2)*18,6,9);
+          } else if(phase===1){
+            ctx.fillStyle="#6a4f3c";ctx.fillRect(x+10,235,5,27);
+            ctx.fillStyle="#526d52";ctx.fillRect(x,204,27,34);
+            ctx.fillStyle="#d8dfd1";ctx.fillRect(x+5,215,7,8);
+            ctx.fillRect(x+16,215,7,8);
+          } else {
+            ctx.fillStyle="#715940";ctx.fillRect(x+10,252,5,28);
+            ctx.fillStyle=i%2?"#294b38":"#3f6648";
+            ctx.beginPath();ctx.moveTo(x+12,164-(i%2)*9);ctx.lineTo(x-7,255);ctx.lineTo(x+31,255);ctx.closePath();ctx.fill();
+            ctx.fillStyle="#557b58";
+            ctx.beginPath();ctx.moveTo(x+12,190);ctx.lineTo(x-2,250);ctx.lineTo(x+26,250);ctx.closePath();ctx.fill();
+          }
+        }
+        ctx.fillStyle="rgba(231,239,229,.18)";
+        ctx.fillRect(left+7,139,8,181);
+        ctx.restore();
+      });
+      const slide=Math.round(railDoorProgress*38);
+      ctx.fillStyle="#111c17";ctx.fillRect(788,112,102,238);
+      ctx.fillStyle="#9fb4a6";ctx.fillRect(795,119,88,224);
+      ctx.fillStyle="#283e32";
+      ctx.fillRect(802-slide,126,40,210);
+      ctx.fillRect(843+slide,126,40,210);
+      ctx.fillStyle="#b7f34b";
+      ctx.fillRect(837-slide,186,4,16);
+      ctx.fillRect(846+slide,186,4,16);
+      if(railDoorProgress>=1){
+        ctx.fillStyle="#c4d2c3";ctx.fillRect(839,128,7,205);
+      }
+    }
     if(type==="escalator"){
       ctx.fillStyle="rgba(183,243,75,.42)";
       const offset=(ambience*2)%34;
@@ -1168,16 +1275,32 @@ drawPixelScene = function(ctx,type,label) {
     const trainReady=type!=="platform"||ambience>=165;
     if(type==="train"&&nearGoal) doorProgress=Math.min(1,doorProgress+.06);
     else if(!nearGoal) doorProgress=0;
-    const doorsReady=type!=="train"||doorProgress>=1;
-    const canProceed=nearGoal&&trainReady&&doorsReady;
+
+    const busPhase=Math.min(3,Math.floor(ambience/90));
+    const railPhase=Math.min(3,Math.floor(ambience/90));
+    if(type==="bus"&&busPhase>=3) busDoorProgress=Math.min(1,busDoorProgress+.08);
+    if(type==="suburbantrain"&&railPhase>=3) railDoorProgress=Math.min(1,railDoorProgress+.08);
+
+    const metroDoorsReady=type!=="train"||doorProgress>=1;
+    const busReady=type!=="bus"||(busPhase>=3&&busDoorProgress>=1);
+    const railReady=type!=="suburbantrain"||(railPhase>=3&&railDoorProgress>=1);
+    const canProceed=nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady;
     nextButton.disabled=!canProceed;
     nextButton.textContent=canProceed?originalButtonText:"FIND THE GREEN MARKER";
     if(!nearGoal){
       message.textContent=goal.hint;
     } else if(type==="platform"&&!trainReady){
       message.textContent="TRAIN APPROACHING // WAIT ON THE PLATFORM.";
-    } else if(type==="train"&&!doorsReady){
+    } else if(type==="train"&&!metroDoorsReady){
       message.textContent="TRAIN HAS STOPPED // DOORS OPENING.";
+    } else if(type==="bus"&&busPhase<3){
+      message.textContent=busPhase===0?"BUS IN MOTION // RESIDENTIAL STREETS.":busPhase===1?"BUS IN MOTION // THE CITY EDGE.":"BUS IN MOTION // TREES BEYOND THE ROAD.";
+    } else if(type==="bus"&&!busReady){
+      message.textContent="BUS STOP // EXIT DOORS OPENING.";
+    } else if(type==="suburbantrain"&&railPhase<3){
+      message.textContent=railPhase===0?"TRAIN IN MOTION // LEAVING THE CITY.":railPhase===1?"TRAIN IN MOTION // LOW HOUSES AND FIELDS.":"TRAIN IN MOTION // THE PINE BELT.";
+    } else if(type==="suburbantrain"&&!railReady){
+      message.textContent="TRAIN HAS ARRIVED // DOORS OPENING.";
     } else {
       message.textContent="YOU FOUND THE WAY // PRESS E OR THE BUTTON BELOW.";
     }
