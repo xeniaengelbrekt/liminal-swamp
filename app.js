@@ -61,7 +61,7 @@ const stationNamesRu={"Devyatkino":"Девяткино","Grazhdansky Prospekt":"
 function displayStation(name){return stationNamesRu[name]||name||"";}
 
 const metroEscalatorStations=new Set([
-  "Ploshchad Vosstaniya","Ploshchad Lenina","Nevsky Prospekt","Vasileostrovskaya",
+  "Ploshchad Vosstaniya","Ploshchad Lenina","Nevsky Prospekt","Chernyshevskaya","Gorny Institut","Vasileostrovskaya",
   "Gostiny Dvor","Mayakovskaya","Ploshchad Aleksandra Nevskogo","Vyborgskaya",
   "Lesnaya","Ploshchad Muzhestva","Polytekhnicheskaya","Akademicheskaya",
   "Yelizarovskaya","Lomonosovskaya","Petrogradskaya","Gorkovskaya",
@@ -966,10 +966,11 @@ function startPlatform(code,start,itinerary,legIndex){
   const leg=itinerary[legIndex];
   const line=metroLine(leg.lineId);
   const next=leg.stops[0]||"Prospekt Prosveshcheniya";
-  const ctx=sceneShell(panel,"PLATFORM // "+line.id,"WAIT FOR THE<br><em>TRAIN.</em>","Follow the coloured strip along the platform. The display shows the direction of your train.","metro-scene",line.name,"BOARD TRAIN");
+  const ctx=sceneShell(panel,"ПЛАТФОРМА // "+line.id,"ДОЖДИТЕСЬ<br><em>ПОЕЗДА.</em>","Следуйте вдоль цветной полосы. На табло показано направление движения.","metro-scene",line.name,"СЕСТЬ В ПОЕЗД");
   drawPixelScene(ctx,"platform",line.id+"|"+next);
   panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,itinerary,legIndex,0));
 }
+
 
 function continueAfterRide(code,start,itinerary,legIndex){
   const next=itinerary[legIndex+1];
