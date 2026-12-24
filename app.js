@@ -638,6 +638,35 @@ function drawPixelScene(ctx,type,label) {
       rect(x-13,420,32,12,"#d3dbcd");
     }
     for(let i=0;i<30;i++) rect((i*61)%960,15+(i*67)%510,2,2,"#f1f3eb");
+  } else if(type==="shoreline"){
+    rect(0,0,w,h,"#9eafb0");
+    rect(0,0,w,190,"#c4d2d3");
+    rect(0,190,w,118,"#809d9d");
+    rect(0,190,w,10,"#dbe5e1");
+    rect(0,308,w,232,"#b5b39a");
+    rect(0,324,w,216,"#d1c9a8");
+    for(let i=0;i<18;i++){
+      const x=i*58-15;
+      tree(x+20,440+(i%3)*15,.78+(i%4)*.1,i%3?"#31533e":"#3f6848");
+    }
+    poly([[315,540],[420,300],[545,300],[715,540]],"#6d5b44");
+    poly([[350,540],[438,300],[530,300],[678,540]],"#ad9670");
+    poly([[388,540],[458,302],[510,302],[635,540]],"#d5c49f");
+    for(let i=0;i<11;i++){
+      const y=520-i*22;
+      const left=400+i*4;
+      const right=625-i*6;
+      rect(left,y,right-left,5,i%2?"#9e855e":"#c7ad7d");
+      rect(left,y+5,4,12,"#705b43");
+      rect(right-4,y+5,4,12,"#705b43");
+    }
+    rect(0,286,w,5,"#dce5dc");
+    for(let i=0;i<14;i++){
+      const x=(i*91)%960;
+      rect(x,205+(i%4)*15,38,2,"rgba(230,239,231,.45)");
+    }
+    poly([[0,500],[120,480],[235,494],[350,480],[470,492],[590,478],[715,492],[835,480],[960,496],[960,540],[0,540]],"#c7b995");
+    for(let i=0;i<20;i++) rect((i*71)%960,35+(i*53)%460,2,2,"#f1f3eb");
   } else if(type==="forest"){
     rect(0,0,w,h,"#b9cabc");
     rect(0,0,w,540,"#d0dbcf");
@@ -798,11 +827,12 @@ function startKomarovoBoardwalk(code,start){
 
 function startForestScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  const copy=code==="052"
-    ?"The last trees thin out. The air changes, and the pale horizon opens beyond the branches. The archive can finally reveal this place."
+  const coastal=code==="052";
+  const copy=coastal
+    ?"The last pines give way to a pale open horizon. Follow the boardwalk to the edge of the water. The archive is ready to identify this place."
     :"The road ends here. Snow gathers on the branches. The archive can finally reveal this place.";
-  const ctx=sceneShell(panel,"FIELD RECORD // LAST STAGE","YOU HAVE<br><em>ARRIVED.</em>",copy,"metro-scene","LOCATION RECORD · "+code,"REVEAL LOCATION");
-  drawPixelScene(ctx,"forest","");
+  const ctx=sceneShell(panel,"FIELD RECORD // LAST STAGE",coastal?"WHERE THE TREES<br><em>MEET THE WATER.</em>":"YOU HAVE<br><em>ARRIVED.</em>",copy,"metro-scene","LOCATION RECORD · "+code,"REVEAL LOCATION");
+  drawPixelScene(ctx,coastal?"shoreline":"forest","");
   panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
 
@@ -859,7 +889,8 @@ drawPixelScene = function(ctx,type,label) {
     suburbantrain:{x:820,y:370,marker:"DOOR",hint:"Move toward the carriage doors."},
     komarovo:{x:500,y:455,marker:"TRAIL",hint:"Follow the quiet lane toward the forest edge."},
     boardwalk:{x:520,y:470,marker:"TRAIL",hint:"Follow the raised wooden boardwalk between the pines."},
-    forest:{x:500,y:468,marker:"TRAIL",hint:"Follow the pale path between the trees."}
+    forest:{x:500,y:468,marker:"TRAIL",hint:"Follow the pale path between the trees."},
+    shoreline:{x:500,y:270,marker:"SHORE",hint:"Follow the boardwalk to the pale edge of the water."}
   };
   const goal=goals[type]||goals.forest;
   const actor={x:125,y:type==="escalator"?420:405};
