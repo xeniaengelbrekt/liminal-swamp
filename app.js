@@ -113,8 +113,8 @@ function showStationChoice(code) {
 
 function showRouteIntro(code,start,steps) {
   const panel=document.querySelector(".journey-panel");
-  const route=steps.map((step,i)=>'<div class="route-step"><span>0'+(i+1)+'</span><b>'+step+'</b></div>').join("");
-  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">Your destination remains hidden. First, reach the transfer point shown below.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>YOUR FIRST CONNECTIONS</span>'+route+'</div><p class="journey-copy">The route will unfold one stage at a time. Watch the signs. Do not skip ahead.</p><button class="start-button" id="begin-game">ENTER THE METRO ↗</button>';
+  const firstConnection=steps[0]||"Proceed to the next connection";
+  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">Your destination remains hidden. You will receive directions one step at a time.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>FIRST CONNECTION</span><b>'+firstConnection+'</b><p class="route-note">Further stations will appear only when they become relevant.</p></div><button class="start-button" id="begin-game">ENTER THE METRO ↗</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,steps));
 }
 
@@ -263,18 +263,20 @@ drawPixelScene = function(ctx, type, label, options = {}) {
   const background = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const actor = { x: type === "forest" ? 460 : 125, y: type === "forest" ? 430 : 390 };
   const goals = {
-    entrance: { x: 760, y: 405, label: "ENTRANCE" },
-    platform: { x: 700, y: 300, label: "PLATFORM" },
-    train: { x: 820, y: 365, label: "DOOR" },
-    escalator: { x: 780, y: 435, label: "EXIT" },
-    street: { x: 750, y: 280, label: "STOP" },
-    bus: { x: 820, y: 390, label: "DOOR" },
-    forest: { x: 720, y: 430, label: "TRAIL" }
+    entrance: { x: 480, y: 300, marker: "ENTER", hint: "Walk to the illuminated metro entrance in the centre of the scene." },
+    platform: { x: 700, y: 335, marker: "TRAIN", hint: "Move toward the train boarding point beside the platform edge." },
+    train: { x: 820, y: 365, marker: "DOOR", hint: "Move toward the glowing door to leave the train." },
+    escalator: { x: 480, y: 145, marker: "EXIT", hint: "Follow the escalator upward to the exit." },
+    street: { x: 730, y: 180, marker: "STOP", hint: "Walk to the bus stop sign at the roadside." },
+    bus: { x: 820, y: 390, marker: "DOOR", hint: "Move toward the bus door to get off." },
+    forest: { x: 520, y: 485, marker: "TRAIL", hint: "Follow the pale path into the trees." }
   };
   const goal = options.goal || goals[type] || goals.forest;
   const nextButton = canvas.closest(".journey-panel").querySelector("#scene-next");
+  const nextButtonLabel = nextButton.textContent;
   let nearGoal = false;
   nextButton.disabled = true;
+  nextButton.textContent = "FIND THE GREEN MARKER";
   const pressed = new Set();
   let raf = 0;
   let last = 0;
@@ -287,29 +289,23 @@ drawPixelScene = function(ctx, type, label, options = {}) {
   frame.append(controls);
   const controlHint = document.createElement("p");
   controlHint.className = "control-hint";
-  controlHint.textContent = "MOVE WITH WASD / ARROW KEYS";
+  controlHint.textContent = "MOVE: ARROWS / WASD · REACH THE GREEN MARKER";
   frame.append(controlHint);
   const gameMessage = document.createElement("p");
   gameMessage.className = "game-message";
   gameMessage.setAttribute("aria-live", "polite");
   gameMessage.textContent = "EXPLORE THE AREA. FIND THE GREEN SIGNAL.";
   frame.append(gameMessage);
-  const interactButton = document.createElement("button");
-  interactButton.type = "button";
-  interactButton.className = "interact-button";
-  interactButton.textContent = "E // INTERACT";
-  interactButton.disabled = true;
-  frame.append(interactButton);
-  const activate = () => {
-    if (!nextButton.disabled) nextButton.click();
-  };
-  interactButton.addEventListener("click", activate);
+
+  gameMessage.textContent = goal.hint;
+  frame.append(gameMessage);
+
 
   const onKeyDown = event => {
     const key = event.key.toLowerCase();
     const map = { arrowup:"up", w:"up", arrowdown:"down", s:"down", arrowleft:"left", a:"left", arrowright:"right", d:"right" };
     if (map[key]) { event.preventDefault(); pressed.add(map[key]); }
-    if (key === "e" && !event.repeat) { event.preventDefault(); activate(); }
+    if (key === "e" && !event.repeat && !nextButton.disabled) { event.preventDefault(); nextButton.click(); }
   };
   const onKeyUp = event => {
     const key = event.key.toLowerCase();
@@ -325,10 +321,20 @@ drawPixelScene = function(ctx, type, label, options = {}) {
     const dir = button.dataset.dir;
     const start = event => { event.preventDefault(); pressed.add(dir); };
     const stop = event => { event.preventDefault(); pressed.delete(dir); };
+    const nudge = () => {
+      const step = 58;
+      if (dir === "left") actor.x -= step;
+      if (dir === "right") actor.x += step;
+      if (dir === "up") actor.y -= step;
+      if (dir === "down") actor.y += step;
+      actor.x = Math.max(12, Math.min(canvas.width - 48, actor.x));
+      actor.y = Math.max(90, Math.min(canvas.height - 42, actor.y));
+    };
     button.addEventListener("pointerdown", start);
     button.addEventListener("pointerup", stop);
     button.addEventListener("pointerleave", stop);
     button.addEventListener("pointercancel", stop);
+    button.addEventListener("click", nudge);
   });
 
   const particles = Array.from({length: type === "forest" ? 34 : 18}, (_, i) => ({
@@ -360,16 +366,16 @@ drawPixelScene = function(ctx, type, label, options = {}) {
     }
     const pulse = .5 + Math.sin(ambienceTick * .055) * .5;
     ctx.fillStyle = "rgba(183,243,75," + (.10 + pulse * .12) + ")";
-    ctx.fillRect(goal.x - 28, goal.y - 42, 56, 32);
+    ctx.fillRect(goal.x - 39, goal.y - 45, 78, 35);
     ctx.fillStyle = "#b7f34b";
-    ctx.fillRect(goal.x - 24, goal.y - 38, 48, 24);
+    ctx.fillRect(goal.x - 35, goal.y - 41, 70, 27);
     ctx.fillStyle = "#101611";
     ctx.font = "bold 10px monospace";
     ctx.textAlign = "center";
-    ctx.fillText("E", goal.x, goal.y - 21);
+    ctx.fillText(goal.marker, goal.x, goal.y - 24);
     ctx.textAlign = "left";
-    ctx.fillStyle = "rgba(183,243,75,.75)";
-    ctx.fillRect(goal.x - 2, goal.y - 12, 4, 30);
+    ctx.fillStyle = "rgba(183,243,75,.85)";
+    ctx.fillRect(goal.x - 2, goal.y - 13, 4, 27);
     const bob = Math.sin(walking) > 0 ? 2 : 0;
     ctx.fillStyle = "rgba(12,24,15,.35)";
     ctx.fillRect(actor.x - 3, actor.y + 35, 38, 6);
@@ -395,14 +401,14 @@ drawPixelScene = function(ctx, type, label, options = {}) {
     if (pressed.has("down")) actor.y += speed;
     actor.x = Math.max(12, Math.min(canvas.width - 48, actor.x));
     actor.y = Math.max(90, Math.min(canvas.height - 42, actor.y));
-    const inRange = Math.hypot(actor.x + 17 - goal.x, actor.y + 22 - goal.y) < 62;
+    const inRange = Math.hypot(actor.x + 17 - goal.x, actor.y + 22 - goal.y) < 72;
     if (inRange !== nearGoal) {
       nearGoal = inRange;
       nextButton.disabled = !nearGoal;
-      interactButton.disabled = !nearGoal;
+      nextButton.textContent = nearGoal ? nextButtonLabel : "FIND THE GREEN MARKER";
       gameMessage.textContent = nearGoal
-        ? "SIGNAL FOUND // PRESS E OR INTERACT TO CONTINUE."
-        : "EXPLORE THE AREA. FIND THE GREEN SIGNAL.";
+        ? "YOU ARE AT THE RIGHT PLACE // PRESS E OR THE BUTTON BELOW."
+        : goal.hint;
     }
     if (pressed.size) walking += .22 * dt;
     drawFrog();
@@ -416,8 +422,6 @@ drawPixelScene = function(ctx, type, label, options = {}) {
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", onBlur);
-    interactButton.removeEventListener("click", activate);
     controls.remove();
-    interactButton.remove();
   };
 };
