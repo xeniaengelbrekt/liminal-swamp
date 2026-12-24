@@ -306,7 +306,10 @@ function drawPixelScene(ctx,type,label) {
     rect(435,392,5,110,"#17251c");
     rect(55,415,350,68,"#26392e");
     rect(455,415,435,68,"#26392e");
-    sign(304,18,352,"ON BOARD","NEXT: "+label.toUpperCase(),"#4c91c9");
+    const trainParts=(label||"").split("|");
+    const trainLine=metroLine(trainParts[0]);
+    const trainDestination=trainParts.length>1?trainParts.slice(1).join("|"):label;
+    sign(304,18,352,trainLine?trainLine.name:"ON BOARD","NEXT: "+String(trainDestination||"").toUpperCase(),trainLine?trainLine.color:"#4c91c9");
     rect(740,116,140,240,"#111c17");
     rect(754,128,112,205,"#b5c5b7");
     rect(764,140,92,181,"#314d3d");
@@ -465,7 +468,7 @@ function startTrain(code,start,itinerary,legIndex,stopIndex){
   const finalStop=stopIndex>=leg.stops.length-1;
   const action=finalStop?"ARRIVE AT "+stop.toUpperCase():"NEXT STATION · "+stop.toUpperCase();
   const ctx=sceneShell(panel,"IN TRANSIT // "+line.id,"THE CITY<br><em>SLIDES BY.</em>","Watch the electronic display. The train stops at each station along the way.","metro-scene",line.name+" · NEXT STOP",action);
-  drawPixelScene(ctx,"train",stop);
+  drawPixelScene(ctx,"train",line.id+"|"+stop);
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     if(!finalStop){
       startTrain(code,start,itinerary,legIndex,stopIndex+1);
