@@ -260,7 +260,11 @@ function drawPixelScene(ctx,type,label) {
       rect(i*88+18,18,34,4,"#d9e3ce");
     }
     rect(0,88,w,28,"#111c17");
-    sign(55,24,370,"NEXT TRAIN",label.toUpperCase(),"#4c91c9");
+    const parts=(label||"").split("|");
+    const platformLine=metroLine(parts[0]);
+    const platformDestination=parts.length>1?parts.slice(1).join("|"):label;
+    const platformAccent=platformLine?platformLine.color:"#4c91c9";
+    sign(55,24,430,platformLine?platformLine.name:"NEXT TRAIN",String(platformDestination||"").toUpperCase(),platformAccent);
     rect(0,120,w,265,"#3d5147");
     for(let i=0;i<10;i++){
       const x=18+i*103;
@@ -324,7 +328,10 @@ function drawPixelScene(ctx,type,label) {
     rect(0,398,w,142,"#52665a");
     rect(0,390,w,10,"#b7f34b");
     sign(90,35,360,"TRANSFER","FOLLOW THE COLOURED LINE","#b7f34b");
-    sign(585,35,280,"CHANGE LINE",label.toUpperCase(),"#d9954e");
+    const transferParts=(label||"").split("|");
+    const transferLine=metroLine(transferParts[0]);
+    const transferDestination=transferParts.length>1?transferParts.slice(1).join("|"):label;
+    sign(585,35,280,"CHANGE LINE",(transferLine?transferLine.name+" / ":"")+String(transferDestination||"").toUpperCase(),transferLine?transferLine.color:"#d9954e");
     rect(695,170,170,230,"#18261e");
     rect(715,190,130,210,"#9bac9c");
     rect(730,205,100,195,"#17241b");
@@ -437,7 +444,7 @@ function startPlatform(code,start,itinerary,legIndex){
   const line=metroLine(leg.lineId);
   const next=leg.stops[0]||"Prospekt Prosveshcheniya";
   const ctx=sceneShell(panel,"PLATFORM // "+line.id,"WAIT FOR THE<br><em>TRAIN.</em>","Follow the coloured strip along the platform. The display shows the direction of your train.","metro-scene",line.name,"BOARD TRAIN");
-  drawPixelScene(ctx,"platform",next);
+  drawPixelScene(ctx,"platform",line.id+"|"+next);
   panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,itinerary,legIndex,0));
 }
 
@@ -477,7 +484,7 @@ function startTransfer(code,start,itinerary,transferIndex){
   const direction=transfer.fromStation.toUpperCase()+" → "+transfer.toStation.toUpperCase();
   const copy="This is your transfer. Follow the signs through the underground passage and change to the "+toLine.name+".";
   const ctx=sceneShell(panel,"INTERCHANGE // "+transfer.fromStation.toUpperCase(),"CHANGE<br><em>THE LINE.</em>",copy,"metro-scene",fromLine.name+"  →  "+toLine.name,"FOLLOW TRANSFER SIGNS");
-  drawPixelScene(ctx,"transfer",heading+" / "+transfer.toStation.toUpperCase());
+  drawPixelScene(ctx,"transfer",toLine.id+"|"+transfer.toStation);
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     const nextRide=itinerary[transferIndex+1];
     if(nextRide&&nextRide.type==="ride") startPlatform(code,start,itinerary,transferIndex+1);
