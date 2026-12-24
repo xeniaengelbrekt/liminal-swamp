@@ -78,3 +78,11 @@ button:hover { background: transparent; color: var(--green); } button span { fon
   .choice { min-height: 72px; }
   .game-hud { font-size: 7px; flex-direction: column; }
 }
+
+.station-label { display:block; margin:22px 0 10px; color:var(--muted); font-size:9px; letter-spacing:.16em; }
+.station-select { width:100%; min-height:58px; padding:0 15px; border:1px solid rgba(183,243,75,.48); border-radius:0; background:#101811; color:var(--green); font:500 12px 'IBM Plex Mono',monospace; }
+.station-select:focus { outline:2px solid rgba(183,243,75,.18); border-color:var(--green); }
+.station-select optgroup { color:#aab4a7; background:#151e17; }
+.station-select option { color:#e7eadf; background:#151e17; }
+.station-note { color:#687568; font-size:8px; line-height:1.7; letter-spacing:.08em; margin:10px 0 18px; }
+#confirm-station { width:100%; }
