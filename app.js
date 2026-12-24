@@ -268,6 +268,10 @@ drawPixelScene = function(ctx, type, label) {
   controls.setAttribute("aria-label", "Movement controls");
   controls.innerHTML = '<button type="button" data-dir="up" aria-label="Move up">↑</button><button type="button" data-dir="left" aria-label="Move left">←</button><button type="button" data-dir="down" aria-label="Move down">↓</button><button type="button" data-dir="right" aria-label="Move right">→</button>';
   frame.append(controls);
+  const controlHint = document.createElement("p");
+  controlHint.className = "control-hint";
+  controlHint.textContent = "MOVE WITH WASD / ARROW KEYS";
+  frame.append(controlHint);
 
   const onKeyDown = event => {
     const key = event.key.toLowerCase();
@@ -294,8 +298,33 @@ drawPixelScene = function(ctx, type, label) {
     button.addEventListener("pointercancel", stop);
   });
 
+  const particles = Array.from({length: type === "forest" ? 34 : 18}, (_, i) => ({
+    x: (i * 137 + 41) % canvas.width,
+    y: (i * 83 + 17) % canvas.height,
+    speed: 0.35 + (i % 5) * 0.16,
+    size: i % 4 === 0 ? 3 : 2
+  }));
+  let ambienceTick = 0;
+
   function drawFrog() {
     ctx.putImageData(background, 0, 0);
+    ambienceTick += 1;
+    if (type === "forest" || type === "street") {
+      ctx.fillStyle = "rgba(235,244,229,.72)";
+      particles.forEach(p => {
+        p.y += p.speed;
+        p.x += Math.sin((ambienceTick + p.y) * .012) * .22;
+        if (p.y > canvas.height) { p.y = -4; p.x = (p.x + 113) % canvas.width; }
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+    } else if (type === "train" || type === "bus") {
+      ctx.fillStyle = "rgba(183,243,75,.22)";
+      for (let i = 0; i < 9; i++) {
+        const x = (i * 127 + ambienceTick * (type === "train" ? 5 : 2.5)) % (canvas.width + 90) - 45;
+        const y = 110 + (i % 5) * 48;
+        ctx.fillRect(x, y, 34 + (i % 3) * 18, 2);
+      }
+    }
     const bob = Math.sin(walking) > 0 ? 2 : 0;
     ctx.fillStyle = "rgba(12,24,15,.35)";
     ctx.fillRect(actor.x - 3, actor.y + 35, 38, 6);
