@@ -208,3 +208,57 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .game-frame .game-message { font-size: 7px; margin-inline: 8px; }
   .interact-button { width: calc(100% - 16px); }
 }
+
+
+/* Clear three-row directional pad: click for a step, hold to walk */
+.touch-controls {
+  display:grid;
+  grid-template-columns:repeat(3, 54px);
+  grid-template-rows:46px 46px;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  width:max-content;
+  max-width:100%;
+  margin:12px auto 5px;
+  touch-action:none;
+}
+.touch-controls button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:54px;
+  min-width:54px;
+  height:44px;
+  padding:0;
+  border:1px solid rgba(183,243,75,.48);
+  background:rgba(8,15,10,.94);
+  color:var(--green);
+  font:600 19px 'IBM Plex Mono',monospace;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.touch-controls button[data-dir="up"] { grid-column:2; grid-row:1; }
+.touch-controls button[data-dir="left"] { grid-column:1; grid-row:2; }
+.touch-controls button[data-dir="down"] { grid-column:2; grid-row:2; }
+.touch-controls button[data-dir="right"] { grid-column:3; grid-row:2; }
+.touch-controls button:active { background:var(--green); color:#101611; }
+.start-button:disabled {
+  opacity:.72;
+  border-color:rgba(183,243,75,.35);
+  background:rgba(183,243,75,.08);
+  color:#b5c0b3;
+  cursor:not-allowed;
+  filter:none;
+}
+.route-note {
+  margin:6px 0 0;
+  color:#788779;
+  font:8px/1.7 'IBM Plex Mono',monospace;
+}
+@media (max-width:600px) {
+  .touch-controls { gap:4px; }
+  .touch-controls button { width:52px; min-width:52px; height:44px; }
+  .game-frame .game-message { font-size:8px; padding:9px 8px; }
+}
