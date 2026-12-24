@@ -43,167 +43,455 @@ function showDepartureChoice(code) {
     <p class="hint">THE ARCHIVE KNOWS THE WAY. YOU ONLY NEED TO FOLLOW IT.</p>`;
   entry.append(panel);
   panel.querySelector('[data-start="local"]').addEventListener("click", () => showStationChoice(code));
-  panel.querySelector('[data-start="visitor"]').addEventListener("click", () => showRouteIntro(code, "MOSKOVSKY RAILWAY STATION", ["Arrive at the city", "Find the metro entrance"]));
+  panel.querySelector('[data-start="visitor"]').addEventListener("click", () => showRouteIntro(code, "MOSKOVSKY RAILWAY STATION", buildMetroItinerary(metroPath("1","Ploshchad Vosstaniya"))));
 }
 
+
 const metroLines = [
- {id:"1",name:"LINE 1 · RED",stations:["Devyatkino","Grazhdansky Prospekt","Akademicheskaya","Polytekhnicheskaya","Ploshchad Muzhestva","Lesnaya","Vyborgskaya","Ploshchad Lenina","Chernyshevskaya","Ploshchad Vosstaniya","Vladimirskaya","Pushkinskaya","Tekhnologichesky Institut","Baltiyskaya","Narvskaya","Kirovsky Zavod","Avtovo","Leninsky Prospekt","Prospekt Veteranov"]},
- {id:"2",name:"LINE 2 · BLUE",stations:["Parnas","Prospekt Prosveshcheniya","Ozerki","Udelnaya","Pionerskaya","Chyornaya Rechka","Petrogradskaya","Gorkovskaya","Nevsky Prospekt","Sennaya Ploshchad","Tekhnologichesky Institut","Frunzenskaya","Moskovskie Vorota","Elektrosila","Park Pobedy","Moskovskaya","Zvezdnaya","Kupchino"]},
- {id:"3",name:"LINE 3 · GREEN",stations:["Begovaya","Zenit","Primorskaya","Vasileostrovskaya","Gostiny Dvor","Mayakovskaya","Ploshchad Aleksandra Nevskogo","Yelizarovskaya","Lomonosovskaya","Proletarskaya","Obukhovo","Rybatskoye"]},
- {id:"4",name:"LINE 4 · ORANGE",stations:["Gorny Institut","Spasskaya","Dostoyevskaya","Ligovsky Prospekt","Ploshchad Aleksandra Nevskogo","Novocherkasskaya","Ladozhskaya","Prospekt Bolshevikov","Ulitsa Dybenko"]},
- {id:"5",name:"LINE 5 · PURPLE",stations:["Komendantsky Prospekt","Staraya Derevnya","Krestovsky Ostrov","Chkalovskaya","Sportivnaya","Admiralteyskaya","Sadovaya","Zvenigorodskaya","Obvodny Kanal","Volkovskaya","Bukharestskaya","Mezhdunarodnaya","Prospekt Slavy","Dunayskaya","Shushary"]},
- {id:"6",name:"LINE 6 · BROWN",stations:["Putilovskaya","Yugo-Zapadnaya"]}
+ {id:"1",name:"LINE 1 · RED",color:"#d85f5f",stations:["Devyatkino","Grazhdansky Prospekt","Akademicheskaya","Polytekhnicheskaya","Ploshchad Muzhestva","Lesnaya","Vyborgskaya","Ploshchad Lenina","Chernyshevskaya","Ploshchad Vosstaniya","Vladimirskaya","Pushkinskaya","Tekhnologichesky Institut","Baltiyskaya","Narvskaya","Kirovsky Zavod","Avtovo","Leninsky Prospekt","Prospekt Veteranov"]},
+ {id:"2",name:"LINE 2 · BLUE",color:"#4c91c9",stations:["Parnas","Prospekt Prosveshcheniya","Ozerki","Udelnaya","Pionerskaya","Chyornaya Rechka","Petrogradskaya","Gorkovskaya","Nevsky Prospekt","Sennaya Ploshchad","Tekhnologichesky Institut","Frunzenskaya","Moskovskie Vorota","Elektrosila","Park Pobedy","Moskovskaya","Zvezdnaya","Kupchino"]},
+ {id:"3",name:"LINE 3 · GREEN",color:"#55a77b",stations:["Begovaya","Zenit","Primorskaya","Vasileostrovskaya","Gostiny Dvor","Mayakovskaya","Ploshchad Aleksandra Nevskogo","Yelizarovskaya","Lomonosovskaya","Proletarskaya","Obukhovo","Rybatskoye"]},
+ {id:"4",name:"LINE 4 · ORANGE",color:"#d9954e",stations:["Gorny Institut","Spasskaya","Dostoyevskaya","Ligovsky Prospekt","Ploshchad Aleksandra Nevskogo","Novocherkasskaya","Ladozhskaya","Prospekt Bolshevikov","Ulitsa Dybenko"]},
+ {id:"5",name:"LINE 5 · PURPLE",color:"#9a78bd",stations:["Komendantsky Prospekt","Staraya Derevnya","Krestovsky Ostrov","Chkalovskaya","Sportivnaya","Admiralteyskaya","Sadovaya","Zvenigorodskaya","Obvodny Kanal","Volkovskaya","Bukharestskaya","Mezhdunarodnaya","Prospekt Slavy","Dunayskaya","Shushary"]},
+ {id:"6",name:"LINE 6 · BROWN",color:"#a98262",stations:["Putilovskaya","Yugo-Zapadnaya"]}
 ];
 
-function metroPath(from) {
-  const graph = new Map();
-  const add = (a,b,line) => {
+const metroInterchanges = [
+ [["1","Ploshchad Vosstaniya"],["3","Mayakovskaya"]],
+ [["2","Nevsky Prospekt"],["3","Gostiny Dvor"]],
+ [["2","Sennaya Ploshchad"],["4","Spasskaya"]],
+ [["2","Sennaya Ploshchad"],["5","Sadovaya"]],
+ [["4","Spasskaya"],["5","Sadovaya"]],
+ [["1","Vladimirskaya"],["4","Dostoyevskaya"]],
+ [["1","Pushkinskaya"],["5","Zvenigorodskaya"]],
+ [["3","Ploshchad Aleksandra Nevskogo"],["4","Ploshchad Aleksandra Nevskogo"]],
+ [["1","Tekhnologichesky Institut"],["2","Tekhnologichesky Institut"]],
+ [["1","Kirovsky Zavod"],["6","Putilovskaya"]]
+];
+
+function metroNode(lineId,station){ return lineId+"|"+station; }
+function metroLine(lineId){ return metroLines.find(line=>line.id===lineId); }
+
+function metroPath(fromLine,fromStation) {
+  const graph=new Map();
+  const add=(a,b,kind)=>{
     if(!graph.has(a)) graph.set(a,[]);
-    graph.get(a).push({to:b,line});
+    graph.get(a).push({to:b,kind:kind});
   };
-  metroLines.forEach(line => {
-    line.stations.forEach((station,i) => {
-      if(i>0) add(station,line.stations[i-1],line.id);
-      if(i<line.stations.length-1) add(station,line.stations[i+1],line.id);
+  metroLines.forEach(line=>{
+    line.stations.forEach((station,index)=>{
+      const node=metroNode(line.id,station);
+      if(index>0) add(node,metroNode(line.id,line.stations[index-1]),"ride");
+      if(index<line.stations.length-1) add(node,metroNode(line.id,line.stations[index+1]),"ride");
     });
   });
-  const interchanges = [
-    ["Ploshchad Vosstaniya","Mayakovskaya"],
-    ["Nevsky Prospekt","Gostiny Dvor"],
-    ["Sennaya Ploshchad","Spasskaya"],
-    ["Dostoyevskaya","Vladimirskaya"],
-    ["Ploshchad Aleksandra Nevskogo","Ploshchad Aleksandra Nevskogo"],
-    ["Tekhnologichesky Institut","Tekhnologichesky Institut"],
-    ["Sadovaya","Sennaya Ploshchad"],
-    ["Sadovaya","Spasskaya"],
-    ["Zvenigorodskaya","Pushkinskaya"],
-    ["Kirovsky Zavod","Putilovskaya"]
-  ];
-  interchanges.forEach(([a,b])=>{if(a!==b){add(a,b,"transfer");add(b,a,"transfer");}});
-  const target="Prospekt Prosveshcheniya";
-  const dist=new Map([[from,0]]), prev=new Map(), visited=new Set();
+  metroInterchanges.forEach(pair=>{
+    const a=metroNode(pair[0][0],pair[0][1]);
+    const b=metroNode(pair[1][0],pair[1][1]);
+    add(a,b,"transfer");
+    add(b,a,"transfer");
+  });
+
+  const start=metroNode(fromLine,fromStation);
+  const target=metroNode("2","Prospekt Prosveshcheniya");
+  if(!graph.has(start)) return [];
+  const dist=new Map([[start,0]]);
+  const previous=new Map();
+  const visited=new Set();
+
   while(true){
-    let current=null, best=Infinity;
-    for(const [node,d] of dist){if(!visited.has(node)&&d<best){best=d;current=node;}}
-    if(current===null||current===target)break;
+    let current=null,best=Infinity;
+    for(const entry of dist){
+      if(!visited.has(entry[0])&&entry[1]<best){current=entry[0];best=entry[1];}
+    }
+    if(current===null||current===target) break;
     visited.add(current);
     (graph.get(current)||[]).forEach(edge=>{
-      const cost=best+(edge.line==="transfer"?1:1);
-      if(cost<(dist.get(edge.to)??Infinity)){dist.set(edge.to,cost);prev.set(edge.to,{from:current,line:edge.line});}
+      const cost=best+(edge.kind==="transfer"?2.5:1);
+      if(cost<(dist.get(edge.to)??Infinity)){
+        dist.set(edge.to,cost);
+        previous.set(edge.to,{from:current,kind:edge.kind});
+      }
     });
   }
-  if(!dist.has(target)) return [from,target];
-  const path=[target];let cursor=target;
-  while(cursor!==from){const p=prev.get(cursor);if(!p)break;cursor=p.from;path.unshift(cursor);}
-  return path;
+  if(!dist.has(target)) return [];
+
+  const keys=[target];
+  let cursor=target;
+  while(cursor!==start){
+    const link=previous.get(cursor);
+    if(!link) return [];
+    cursor=link.from;
+    keys.unshift(cursor);
+  }
+  return keys.map((key,index)=>{
+    const parts=key.split("|");
+    const link=previous.get(key);
+    return {lineId:parts[0],station:parts.slice(1).join("|"),via:index===0?"start":link.kind};
+  });
+}
+
+function buildMetroItinerary(path) {
+  if(!path.length) return [];
+  const legs=[];
+  let ride={type:"ride",lineId:path[0].lineId,from:path[0].station,stops:[]};
+  for(let i=1;i<path.length;i++){
+    const current=path[i];
+    const previous=path[i-1];
+    if(current.via==="transfer"){
+      ride.to=previous.station;
+      legs.push(ride);
+      legs.push({
+        type:"transfer",
+        fromStation:previous.station,
+        toStation:current.station,
+        fromLine:previous.lineId,
+        toLine:current.lineId
+      });
+      ride={type:"ride",lineId:current.lineId,from:current.station,stops:[]};
+    } else {
+      ride.stops.push(current.station);
+    }
+  }
+  ride.to=ride.stops.length?ride.stops[ride.stops.length-1]:ride.from;
+  if(ride.stops.length) legs.push(ride);
+  return legs;
 }
 
 function showStationChoice(code) {
   const panel=document.querySelector(".journey-panel");
-  const groups=metroLines.map(line=>'<optgroup label="'+line.name+'">'+line.stations.map(station=>'<option value="'+station+'" '+(station==="Parnas"?"selected":"")+'>'+station+'</option>').join("")+'</optgroup>').join("");
-  panel.innerHTML='<p class="eyebrow">LOCAL DEPARTURE // RECORD '+code+'</p><h2>WHERE DO YOU<br><em>GET ON?</em></h2><p class="journey-copy">Choose your starting station. The archive will guide you to the next connection.</p><label class="station-label" for="metro-station">YOUR METRO STATION</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">SAINT PETERSBURG METRO · SELECT A STATION</p><button class="start-button" id="confirm-station">PLAN MY JOURNEY ↗</button><button class="text-button" id="back-choice">← BACK</button>';
+  const groups=metroLines.map(line=>
+    '<optgroup label="'+line.name+'">'+
+    line.stations.map(station=>
+      '<option value="'+line.id+'|'+station+'" '+(line.id==="2"&&station==="Parnas"?"selected":"")+'>'+station+'</option>'
+    ).join("")+'</optgroup>'
+  ).join("");
+  panel.innerHTML='<p class="eyebrow">LOCAL DEPARTURE // RECORD '+code+'</p><h2>WHERE DO YOU<br><em>GET ON?</em></h2><p class="journey-copy">Choose your starting station. Directions will appear as you travel.</p><label class="station-label" for="metro-station">YOUR METRO STATION</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">SAINT PETERSBURG METRO · SELECT A STARTING POINT</p><button class="start-button" id="confirm-station">PLAN MY JOURNEY ↗</button><button class="text-button" id="back-choice">← BACK</button>';
   panel.querySelector("#confirm-station").addEventListener("click",()=>{
-    const station=panel.querySelector("#metro-station").value;
-    const path=metroPath(station);
-    const steps=path.length>1?path.slice(1).map((name,i)=>"Stop "+(i+1)+": "+name):["You are already at the required station"];
-    showRouteIntro(code,station,steps);
+    const choice=panel.querySelector("#metro-station").value.split("|");
+    const path=metroPath(choice[0],choice.slice(1).join("|"));
+    if(!path.length){showFeedback("ROUTE UNAVAILABLE","The archive could not calculate a route from this station.","Choose another starting station.",true);return;}
+    showRouteIntro(code,choice.slice(1).join("|"),buildMetroItinerary(path));
   });
   panel.querySelector("#back-choice").addEventListener("click",()=>showDepartureChoice(code));
 }
 
-function showRouteIntro(code,start,steps) {
+function showRouteIntro(code,start,itinerary) {
   const panel=document.querySelector(".journey-panel");
-  const firstConnection=steps[0]||"Proceed to the next connection";
-  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">Your destination remains hidden. You will receive directions one step at a time.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>FIRST CONNECTION</span><b>'+firstConnection+'</b><p class="route-note">Further stations will appear only when they become relevant.</p></div><button class="start-button" id="begin-game">ENTER THE METRO ↗</button>';
-  panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,steps));
+  const firstRide=itinerary.find(segment=>segment.type==="ride");
+  const firstStop=firstRide&&firstRide.stops.length?firstRide.stops[0]:"the station exit";
+  const line=firstRide?metroLine(firstRide.lineId):null;
+  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">The destination remains hidden. The archive will show each next step only when you need it.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>FIRST TRAIN</span><b>'+(line?line.name:"STATION EXIT")+'</b><span>NEXT STOP</span><b>'+firstStop.toUpperCase()+'</b><p class="route-note">Transfer instructions will appear at the correct station.</p></div><button class="start-button" id="begin-game">ENTER THE METRO ↗</button>';
+  panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
 }
 
-function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText,buttonAction) {
-  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>RECORD IN PROGRESS</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next">'+buttonText+' ↗</button></div>';
+
+function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText) {
+  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>RECORD IN PROGRESS</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next" disabled>'+buttonText+'</button></div>';
   return panel.querySelector("#"+canvasId).getContext("2d");
 }
 
+
 function drawPixelScene(ctx,type,label) {
   const w=960,h=540;
-  const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
-  rect(0,0,w,h,"#18221b");
+  const rect=(x,y,a,b,color)=>{ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b));};
+  const poly=(points,color)=>{
+    ctx.fillStyle=color;ctx.beginPath();
+    points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+    ctx.closePath();ctx.fill();
+  };
+  const txt=(value,x,y,size,color,align)=>{
+    ctx.fillStyle=color;ctx.font="bold "+size+"px monospace";ctx.textAlign=align||"left";ctx.fillText(value,x,y);ctx.textAlign="left";
+  };
+  const line=(x1,y1,x2,y2,color,width)=>{
+    ctx.strokeStyle=color;ctx.lineWidth=width||4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  };
+  const tree=(x,base,scale,color)=>{
+    rect(x-5*scale,base-3*scale,10*scale,25*scale,"#392f28");
+    poly([[x,base-92*scale],[x-31*scale,base-30*scale],[x+31*scale,base-30*scale]],color);
+    poly([[x,base-65*scale],[x-38*scale,base-5*scale],[x+38*scale,base-5*scale]],color);
+    rect(x-2*scale,base-35*scale,4*scale,4*scale,"#a4c99c");
+  };
+  const sign=(x,y,width,heading,detail,accent)=>{
+    rect(x+7,y+7,width,62,"#101a14");
+    rect(x,y,width,62,"#202d25");
+    rect(x,y,width,6,accent);
+    txt(heading,x+14,y+27,15,"#e8eee1");
+    txt(detail,x+14,y+48,10,"#b7f34b");
+    rect(x+width-18,y+17,6,6,accent);
+  };
+
+  rect(0,0,w,h,"#17231d");
   if(type==="entrance"){
-    rect(0,0,w,330,"#27362e");rect(0,330,w,210,"#68766b");
-    rect(120,80,720,260,"#111a14");rect(145,105,670,225,"#344b3b");
-    rect(180,130,600,185,"#17241b");rect(230,90,500,35,"#b7f34b");
-    ctx.fillStyle="#101611";ctx.font="bold 27px monospace";ctx.fillText("METRO",430,117);
-    for(let i=0;i<13;i++){rect(175+i*48,340,25,200,i%2?"#7d897c":"#56665a");}
-    rect(370,230,220,110,"#101611");rect(390,245,180,95,"#b7f34b");
-    ctx.fillStyle="#101611";ctx.font="bold 22px monospace";ctx.fillText("M",465,305);
-    ctx.fillStyle="#dce5dc";ctx.font="18px monospace";ctx.fillText("FOLLOW THE SIGNS",355,420);
+    rect(0,0,w,540,"#293a32");
+    rect(0,0,w,190,"#34473e");
+    for(let i=0;i<8;i++){
+      const x=i*132-18;
+      rect(x,28,112,150,"#26352e");
+      for(let j=0;j<3;j++){
+        rect(x+14+j*31,48,20,34,"#a2b3a0");
+        rect(x+14+j*31,52,14,26,"#34483c");
+      }
+      rect(x+8,177,96,10,"#1b281f");
+    }
+    rect(0,190,w,350,"#697b70");
+    rect(0,190,w,12,"#d1d9cb");
+    rect(120,215,720,260,"#202e26");
+    rect(137,231,686,244,"#82958a");
+    rect(157,248,646,220,"#293a31");
+    rect(183,270,594,190,"#18251d");
+    rect(204,292,552,168,"#354a3c");
+    rect(227,315,506,145,"#18271e");
+    rect(247,337,466,123,"#8da092");
+    rect(258,348,444,112,"#202e26");
+    rect(280,370,400,90,"#101a14");
+    rect(303,392,354,68,"#b7f34b");
+    txt("M",480,440,48,"#17231d","center");
+    sign(344,202,272,"METRO ACCESS",label.toUpperCase(),"#4c91c9");
+    rect(0,488,w,52,"#38483e");
+    for(let i=0;i<20;i++) rect(i*52,488,2,52,"#829187");
+    tree(80,480,1.08,"#294b39");tree(880,480,1.08,"#294b39");
+    for(let i=0;i<30;i++) rect((i*97)%960,(i*61)%180,3,3,"#e4eadc");
   } else if(type==="platform"){
-    rect(0,0,w,350,"#26352c");rect(0,350,w,190,"#68776b");
-    rect(0,70,w,24,"#b7f34b");rect(0,105,w,190,"#17231a");
-    for(let i=0;i<12;i++){rect(25+i*80,125,48,140,"#405546");rect(34+i*80,135,30,110,"#1b2b20");}
-    rect(0,320,w,12,"#d4d8c8");rect(0,332,w,8,"#b7f34b");
-    rect(100,185,170,75,"#101611");ctx.fillStyle="#b7f34b";ctx.font="bold 21px monospace";ctx.fillText(label,116,230);
-    rect(700,130,10,180,"#dce5dc");rect(670,110,70,30,"#b7f34b");ctx.fillStyle="#101611";ctx.font="15px monospace";ctx.fillText("EXIT",680,131);
-    ctx.fillStyle="#e7eadf";ctx.font="17px monospace";ctx.fillText("PLEASE STAND BEHIND THE LINE",275,480);
+    rect(0,0,w,h,"#202d29");
+    rect(0,0,w,85,"#293b34");
+    for(let i=0;i<12;i++){
+      rect(i*88+8,18,54,10,"#52675a");
+      rect(i*88+18,18,34,4,"#d9e3ce");
+    }
+    rect(0,88,w,28,"#111c17");
+    sign(55,24,370,"NEXT TRAIN",label.toUpperCase(),"#4c91c9");
+    rect(0,120,w,265,"#3d5147");
+    for(let i=0;i<10;i++){
+      const x=18+i*103;
+      rect(x,132,22,244,"#a6b1a2");
+      rect(x+5,132,12,244,"#617267");
+      rect(x-4,132,4,244,"#d0d8c8");
+    }
+    rect(0,155,w,25,"#b7c5b5");
+    rect(0,186,w,170,"#17231e");
+    for(let i=0;i<14;i++){
+      rect(i*74+5,203,54,124,"#30463b");
+      rect(i*74+12,211,40,108,"#182a21");
+    }
+    rect(0,365,w,175,"#56675d");
+    rect(0,366,w,13,"#d9dfd1");
+    rect(0,379,w,7,"#b7f34b");
+    rect(0,402,w,138,"#303f36");
+    for(let i=0;i<16;i++) rect(i*64,415,2,125,"#718277");
+    rect(685,380,230,8,"#dce4d6");
+    sign(690,245,210,"BOARD HERE","TRAIN DOORS","#4c91c9");
+    for(let i=0;i<8;i++) rect(90+i*105,510,48,8,"#9aa99b");
   } else if(type==="train"){
-    rect(0,0,w,h,"#8a9b8c");rect(0,0,w,90,"#24342a");
-    for(let i=0;i<10;i++){const x=i*100;rect(x,105,72,235,"#dce5dc");rect(x+8,113,56,219,i%2?"#728b78":"#526c5a");}
-    rect(0,355,w,185,"#1a281e");rect(0,370,w,15,"#b7f34b");
-    rect(60,405,840,100,"#344638");rect(70,415,820,20,"#687d6b");
-    ctx.fillStyle="#b7f34b";ctx.font="bold 26px monospace";ctx.fillText("NEXT STATION",80,465);
-    ctx.fillStyle="#e7eadf";ctx.font="23px monospace";ctx.fillText(label,360,465);
+    rect(0,0,w,h,"#25352d");
+    rect(0,0,w,64,"#101a15");
+    rect(0,64,w,24,"#b7f34b");
+    rect(0,88,w,20,"#344a3c");
+    for(let i=0;i<8;i++){
+      const x=26+i*116;
+      rect(x,120,92,218,"#d7e1d3");
+      rect(x+7,127,78,202,i%2?"#879b8e":"#6c8477");
+      rect(x+13,135,66,182,"#314e42");
+      rect(x+20,143,52,166,"#263c31");
+      rect(x+30,144,3,165,"#a7b9aa");
+    }
+    rect(0,352,w,188,"#1c2a22");
+    rect(0,365,w,9,"#b7f34b");
+    rect(35,392,890,110,"#35483b");
+    rect(42,399,875,10,"#6e8373");
+    rect(435,392,5,110,"#17251c");
+    rect(55,415,350,68,"#26392e");
+    rect(455,415,435,68,"#26392e");
+    sign(304,18,352,"ON BOARD","NEXT: "+label.toUpperCase(),"#4c91c9");
+    rect(740,116,140,240,"#111c17");
+    rect(754,128,112,205,"#b5c5b7");
+    rect(764,140,92,181,"#314d3d");
+    rect(786,156,48,10,"#b7f34b");
+    txt("DOOR",810,190,13,"#e8eee1","center");
+    rect(746,352,128,9,"#b7f34b");
+    for(let i=0;i<9;i++){
+      const x=(i*129)%960;
+      rect(x,270+(i%3)*16,45,2,"rgba(183,243,75,.7)");
+    }
+  } else if(type==="transfer"){
+    rect(0,0,w,h,"#17231d");
+    rect(0,0,w,540,"#33483d");
+    rect(0,0,w,95,"#1b2921");
+    for(let i=0;i<12;i++){
+      rect(i*82,112,56,285,"#9baa9c");
+      rect(i*82+8,120,40,265,"#536b5c");
+    }
+    rect(0,398,w,142,"#52665a");
+    rect(0,390,w,10,"#b7f34b");
+    sign(90,35,360,"TRANSFER","FOLLOW THE COLOURED LINE","#b7f34b");
+    sign(585,35,280,"CHANGE LINE",label.toUpperCase(),"#d9954e");
+    rect(695,170,170,230,"#18261e");
+    rect(715,190,130,210,"#9bac9c");
+    rect(730,205,100,195,"#17241b");
+    rect(746,220,68,175,"#b7c7b7");
+    rect(752,226,56,169,"#25392e");
+    txt("→",780,315,48,"#b7f34b","center");
+    for(let i=0;i<18;i++) rect(40+i*49,505,24,5,"#98a99a");
   } else if(type==="escalator"){
-    rect(0,0,w,h,"#1b2920");rect(0,0,w,100,"#344a39");
-    for(let i=0;i<13;i++){const y=120+i*30;rect(170+i*18,y,620-i*36,18,i%2?"#77877a":"#526557");}
-    rect(145,105,15,400,"#b7f34b");rect(800,105,15,400,"#b7f34b");
-    ctx.fillStyle="#e7eadf";ctx.font="bold 23px monospace";ctx.fillText("STREET LEVEL ↑",350,75);
+    rect(0,0,w,h,"#141f19");
+    rect(0,0,w,540,"#26362c");
+    rect(0,0,w,72,"#101a14");
+    for(let i=0;i<12;i++){
+      rect(i*84+18,18,48,9,"#738879");
+      rect(i*84+24,18,34,4,"#dce6d7");
+    }
+    rect(78,440,804,100,"#18261d");
+    poly([[170,456],[730,100],[840,100],[282,456]],"#53675a");
+    poly([[194,443],[738,91],[793,91],[250,443]],"#9dac9e");
+    poly([[226,430],[758,104],[786,104],[252,434]],"#273a2e");
+    for(let i=0;i<19;i++){
+      const x=248+i*27;
+      const y=420-i*16;
+      poly([[x,y],[x+28,y-17],[x+28,y-7],[x,y+10]],i%2?"#a6b5a6":"#718579");
+      poly([[x,y+10],[x+28,y-7],[x+28,y-1],[x,y+16]],"#344b3b");
+    }
+    line(205,438,744,92,"#d0dccc",12);
+    line(215,451,754,105,"#111b15",6);
+    line(285,500,825,155,"#d0dccc",12);
+    line(295,512,835,167,"#111b15",6);
+    rect(735,52,160,50,"#101a14");
+    rect(746,60,144,34,"#b7f34b");
+    txt("STREET EXIT",818,83,16,"#17231d","center");
+    rect(60,490,105,14,"#d8e2d4");
+    rect(60,504,105,8,"#53675a");
   } else if(type==="street"){
-    rect(0,0,w,270,"#c7d4ca");rect(0,270,w,270,"#67766b");
-    for(let i=0;i<5;i++){rect(i*205+15,80,175,190,"#718477");rect(i*205+28,95,149,175,"#8da092");for(let j=0;j<4;j++)rect(i*205+42+j*32,120,15,28,"#344b3b");}
-    rect(0,270,w,16,"#edf0e7");rect(0,390,w,150,"#4d5b52");
-    rect(725,185,10,115,"#17251b");rect(695,150,70,42,"#b7f34b");ctx.fillStyle="#101611";ctx.font="bold 18px monospace";ctx.fillText("BUS",705,178);
-    ctx.fillStyle="#101611";ctx.font="20px monospace";ctx.fillText("BUS STOP",680,130);
+    rect(0,0,w,h,"#9eafa3");
+    rect(0,0,w,300,"#b9c9bd");
+    rect(0,300,w,240,"#66776d");
+    rect(0,294,w,14,"#e0e6dc");
+    for(let i=0;i<5;i++){
+      const x=i*202-12;
+      rect(x,88,174,214,"#60766a");
+      rect(x+12,100,150,202,"#82968a");
+      rect(x+22,112,130,178,"#71867a");
+      for(let j=0;j<4;j++){
+        rect(x+29+j*31,135,19,32,"#283e32");
+        rect(x+32+j*31,138,13,26,"#9caea0");
+        rect(x+29+j*31,190,19,32,"#283e32");
+        rect(x+32+j*31,193,13,26,"#9caea0");
+      }
+      rect(x+5,290,164,12,"#384a40");
+    }
+    rect(0,410,w,130,"#405047");
+    rect(0,410,w,8,"#aebdb0");
+    for(let i=0;i<12;i++) rect(i*84,420,2,120,"#5e7165");
+    tree(65,412,1.05,"#345943");tree(145,410,.78,"#466c50");
+    tree(858,414,1.12,"#345943");tree(925,413,.8,"#466c50");
+    sign(665,135,185,"BUS STOP","WAIT HERE","#b7f34b");
+    rect(745,204,8,207,"#18251d");
+    rect(690,184,122,53,"#b7f34b");
+    txt("BUS",751,218,19,"#142018","center");
+    txt("148",751,233,10,"#142018","center");
+    for(let i=0;i<32;i++) rect((i*83)%960,(i*59)%285,3,3,"#e7ece2");
   } else if(type==="bus"){
-    rect(0,0,w,h,"#152219");rect(30,35,900,300,"#b7c8b8");rect(55,55,850,260,"#dce5dc");
-    for(let i=0;i<13;i++){const x=i*80-20;ctx.fillStyle="#263f30";ctx.beginPath();ctx.moveTo(x,310);ctx.lineTo(x+38,65+(i%3)*25);ctx.lineTo(x+76,310);ctx.fill();}
-    rect(0,350,w,190,"#26332a");rect(70,390,820,24,"#b7f34b");rect(70,414,820,100,"#344638");
-    ctx.fillStyle="#e7eadf";ctx.font="bold 22px monospace";ctx.fillText("PLEASE MIND THE GAP",95,475);
+    rect(0,0,w,h,"#142019");
+    rect(35,30,890,312,"#8fa497");
+    rect(52,47,856,278,"#17261d");
+    rect(70,62,820,245,"#9db0a1");
+    for(let i=0;i<11;i++){
+      const x=i*86-25;
+      tree(x+35,285,.82,i%2?"#3a6246":"#284c38");
+      rect(x+6,65,6,245,"#e2e8dd");
+    }
+    rect(0,345,w,195,"#1c2a21");
+    rect(0,363,w,12,"#b7f34b");
+    rect(65,395,830,94,"#354a3a");
+    rect(75,405,810,8,"#829688");
+    sign(330,370,300,"IN TRANSIT","NEXT STOP","#b7f34b");
+    for(let i=0;i<13;i++) rect(i*76+20,500,38,7,"#607568");
   } else if(type==="forest"){
-    rect(0,0,w,h,"#dce5d8");
-    for(let i=0;i<16;i++){const x=i*65-15;rect(x+25,115,13,340,"#263f30");ctx.fillStyle="#263f30";ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x+32,35);ctx.lineTo(x+64,300);ctx.fill();}
-    ctx.fillStyle="#b8c8ae";ctx.beginPath();ctx.moveTo(300,540);ctx.lineTo(410,180);ctx.lineTo(560,180);ctx.lineTo(720,540);ctx.fill();
-    rect(0,500,w,40,"#263f30");
+    rect(0,0,w,h,"#b9cabc");
+    rect(0,0,w,540,"#d0dbcf");
+    for(let i=0;i<20;i++){
+      const x=i*54-10;
+      tree(x+20,415+(i%3)*13,.88+(i%4)*.12,i%3?"#31533e":"#3f6848");
+    }
+    poly([[310,540],[410,240],[550,240],[720,540]],"#e6ebe0");
+    poly([[395,540],[455,280],[518,280],[630,540]],"#b7c8b7");
+    rect(0,503,w,37,"#273c2e");
+    for(let i=0;i<24;i++) rect((i*73)%960,30+(i*91)%420,3,3,"#f1f3eb");
   }
-  // The moving traveller is drawn by the playable layer below.
-  // Keep the scene background free of a second, stationary frog.
+  // The moving frog is rendered by the playable layer; no static duplicate is drawn.
 }
 
-function startMetroEntrance(code,start,steps){
+
+function startMetroEntrance(code,start,itinerary){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"UNDERGROUND ACCESS // 01","DOWN INTO THE<br><em>UNDERGROUND.</em>","Find the entrance and follow the blue line signs. The city is still above you.", "metro-scene","METRO ENTRANCE","GO DOWN",()=>startPlatform(code,start,steps));
-  drawPixelScene(ctx,"entrance","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startPlatform(code,start,steps));
+  const ctx=sceneShell(panel,"STATION ACCESS // 01","ENTER THE<br><em>UNDERGROUND.</em>","A familiar entrance, the cold street behind you, and a long way below ground. Find the illuminated doorway.","metro-scene","STATION · "+start.toUpperCase(),"ENTER STATION");
+  drawPixelScene(ctx,"entrance",start);
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    const firstRide=itinerary.findIndex(item=>item.type==="ride");
+    if(firstRide<0){startEscalator(code,start);return;}
+    startPlatform(code,start,itinerary,firstRide);
+  });
 }
-function startPlatform(code,start,steps){
+
+function startPlatform(code,start,itinerary,legIndex){
   const panel=document.querySelector(".journey-panel");
-  const first=steps.find(x=>x.startsWith("Stop"))||"Prospekt Prosveshcheniya";
-  const target=first.split(": ").slice(1).join(": ");
-  const ctx=sceneShell(panel,"BLUE LINE // 02","WAIT FOR THE<br><em>TRAIN.</em>","Find the correct platform. The display will show your next station.", "metro-scene","BLUE LINE · "+target,"BOARD THE TRAIN",()=>startTrain(code,start,steps,0));
-  drawPixelScene(ctx,"platform",target.toUpperCase());
-  panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,steps,0));
+  const leg=itinerary[legIndex];
+  const line=metroLine(leg.lineId);
+  const next=leg.stops[0]||"Prospekt Prosveshcheniya";
+  const ctx=sceneShell(panel,"PLATFORM // "+line.id,"WAIT FOR THE<br><em>TRAIN.</em>","Follow the coloured strip along the platform. The display shows the direction of your train.","metro-scene",line.name,"BOARD TRAIN");
+  drawPixelScene(ctx,"platform",next);
+  panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,itinerary,legIndex,0));
 }
-function startTrain(code,start,steps,index){
+
+function continueAfterRide(code,start,itinerary,legIndex){
+  const next=itinerary[legIndex+1];
+  if(next&&next.type==="transfer"){
+    startTransfer(code,start,itinerary,legIndex+1);
+  } else {
+    startEscalator(code,start);
+  }
+}
+
+function startTrain(code,start,itinerary,legIndex,stopIndex){
   const panel=document.querySelector(".journey-panel");
-  const stop=steps[index]||"Prospekt Prosveshcheniya";
-  const ctx=sceneShell(panel,"IN TRANSIT // BLUE LINE","ONE STOP<br><em>AT A TIME.</em>","The train moves through the tunnel. Watch the station display. Get off at the correct stop.", "metro-scene","NEXT STOP · "+stop.toUpperCase(),"ARRIVE AT STATION",()=>startEscalator(code,start));
-  drawPixelScene(ctx,"train",stop.toUpperCase());
-  panel.querySelector("#scene-next").addEventListener("click",()=>startEscalator(code,start));
+  const leg=itinerary[legIndex];
+  const line=metroLine(leg.lineId);
+  const stop=leg.stops[stopIndex]||leg.to||"Prospekt Prosveshcheniya";
+  const finalStop=stopIndex>=leg.stops.length-1;
+  const action=finalStop?"ARRIVE AT "+stop.toUpperCase():"NEXT STATION · "+stop.toUpperCase();
+  const ctx=sceneShell(panel,"IN TRANSIT // "+line.id,"THE CITY<br><em>SLIDES BY.</em>","Watch the electronic display. The train stops at each station along the way.","metro-scene",line.name+" · NEXT STOP",action);
+  drawPixelScene(ctx,"train",stop);
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    if(!finalStop){
+      startTrain(code,start,itinerary,legIndex,stopIndex+1);
+    } else {
+      continueAfterRide(code,start,itinerary,legIndex);
+    }
+  });
 }
+
+function startTransfer(code,start,itinerary,transferIndex){
+  const panel=document.querySelector(".journey-panel");
+  const transfer=itinerary[transferIndex];
+  const fromLine=metroLine(transfer.fromLine);
+  const toLine=metroLine(transfer.toLine);
+  const heading="LINE "+toLine.id+" · "+toLine.name.split("·")[1].trim();
+  const direction=transfer.fromStation.toUpperCase()+" → "+transfer.toStation.toUpperCase();
+  const copy="This is your transfer. Follow the signs through the underground passage and change to the "+toLine.name+".";
+  const ctx=sceneShell(panel,"INTERCHANGE // "+transfer.fromStation.toUpperCase(),"CHANGE<br><em>THE LINE.</em>",copy,"metro-scene",fromLine.name+"  →  "+toLine.name,"FOLLOW TRANSFER SIGNS");
+  drawPixelScene(ctx,"transfer",heading+" / "+transfer.toStation.toUpperCase());
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    const nextRide=itinerary[transferIndex+1];
+    if(nextRide&&nextRide.type==="ride") startPlatform(code,start,itinerary,transferIndex+1);
+    else startEscalator(code,start);
+  });
+}
+
 function startEscalator(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"STATION EXIT // 03","BACK TO THE<br><em>DAYLIGHT.</em>","Follow the exit signs. The escalator carries you up, away from the platforms.", "metro-scene","EXIT TO STREET LEVEL","GO OUTSIDE",()=>startStreet(code,start));
+  const ctx=sceneShell(panel,"STATION EXIT // LAST LEVEL","UP TO THE<br><em>STREET.</em>","The platform is far below the city. Step onto the moving escalator and follow it up to daylight.","metro-scene","EXIT · STREET LEVEL","REACH THE TOP");
   drawPixelScene(ctx,"escalator","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startStreet(code,start));
 }
+
 function startStreet(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"STREET LEVEL // 04","FIND THE<br><em>BUS STOP.</em>","The air is colder here. Look for the stop sign and wait for the right bus.", "metro-scene","BUS ROUTE · 148","BOARD THE BUS",()=>startBusScene(code,start));
