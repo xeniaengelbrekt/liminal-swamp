@@ -199,6 +199,7 @@ function showStationChoice(code) {
 }
 
 function showRouteIntro(code,start,itinerary) {
+  journeyStage=0;
   const panel=document.querySelector(".journey-panel");
   const firstRide=itinerary.find(segment=>segment.type==="ride"&&segment.stops.length);
   const line=firstRide?metroLine(firstRide.lineId):null;
@@ -217,8 +218,11 @@ function showRouteIntro(code,start,itinerary) {
 }
 
 
+let journeyStage=0;
 function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText) {
-  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>RECORD IN PROGRESS</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next" disabled>'+buttonText+'</button></div>';
+  journeyStage+=1;
+  const stageLabel="STAGE "+String(journeyStage).padStart(2,"0");
+  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>'+stageLabel+' · RECORD IN PROGRESS</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next" disabled>'+buttonText+'</button></div>';
   return panel.querySelector("#"+canvasId).getContext("2d");
 }
 
@@ -965,7 +969,7 @@ drawPixelScene = function(ctx,type,label) {
     shoreline:{x:500,y:270,marker:"SHORE",hint:"Follow the boardwalk to the pale edge of the water."}
   };
   const goal=goals[type]||goals.forest;
-  const actor={x:125,y:type==="escalator"?420:405};
+  const actor={x:125,y:type==="escalator"?420:405,facing:"right"};
   const nextButton=panel.querySelector("#scene-next");
   const originalButtonText=nextButton.textContent.trim();
   const pressed=new Set();
@@ -994,10 +998,10 @@ drawPixelScene = function(ctx,type,label) {
   };
   const moveStep=dir=>{
     const amount=52;
-    if(dir==="left") actor.x-=amount;
-    if(dir==="right") actor.x+=amount;
-    if(dir==="up") actor.y-=amount;
-    if(dir==="down") actor.y+=amount;
+    if(dir==="left"){actor.x-=amount;actor.facing="left";}
+    if(dir==="right"){actor.x+=amount;actor.facing="right";}
+    if(dir==="up"){actor.y-=amount;actor.facing="up";}
+    if(dir==="down"){actor.y+=amount;actor.facing="down";}
     clampActor();
   };
 
@@ -1129,8 +1133,19 @@ drawPixelScene = function(ctx,type,label) {
     ctx.fillRect(actor.x+4,actor.y+1+bob,10,9);
     ctx.fillRect(actor.x+22,actor.y+1+bob,10,9);
     ctx.fillStyle="#111a13";
-    ctx.fillRect(actor.x+8,actor.y+3+bob,4,5);
-    ctx.fillRect(actor.x+25,actor.y+3+bob,4,5);
+    if(actor.facing==="left"){
+      ctx.fillRect(actor.x+5,actor.y+3+bob,4,5);
+      ctx.fillRect(actor.x+17,actor.y+3+bob,4,5);
+    } else if(actor.facing==="right"){
+      ctx.fillRect(actor.x+15,actor.y+3+bob,4,5);
+      ctx.fillRect(actor.x+28,actor.y+3+bob,4,5);
+    } else if(actor.facing==="up"){
+      ctx.fillRect(actor.x+8,actor.y+3+bob,4,5);
+      ctx.fillRect(actor.x+25,actor.y+3+bob,4,5);
+    } else {
+      ctx.fillRect(actor.x+7,actor.y+3+bob,4,5);
+      ctx.fillRect(actor.x+26,actor.y+3+bob,4,5);
+    }
     ctx.fillStyle="#91c34a";
     ctx.fillRect(actor.x-2,actor.y+20+bob,10,9);
     ctx.fillRect(actor.x+28,actor.y+20+bob,10,9);
@@ -1139,11 +1154,14 @@ drawPixelScene = function(ctx,type,label) {
   function tick(time){
     const dt=Math.min((time-(last||time))/16.67,2);
     last=time;
-    const speed=3.0*dt;
-    if(pressed.has("left")) actor.x-=speed;
-    if(pressed.has("right")) actor.x+=speed;
-    if(pressed.has("up")) actor.y-=speed;
-    if(pressed.has("down")) actor.y+=speed;
+    const horizontal=(pressed.has("right")?1:0)-(pressed.has("left")?1:0);
+    const vertical=(pressed.has("down")?1:0)-(pressed.has("up")?1:0);
+    const diagonal=horizontal!==0&&vertical!==0?Math.SQRT1_2:1;
+    const speed=3.0*dt*diagonal;
+    actor.x+=horizontal*speed;
+    actor.y+=vertical*speed;
+    if(horizontal) actor.facing=horizontal<0?"left":"right";
+    else if(vertical) actor.facing=vertical<0?"up":"down";
     clampActor();
     const reached=Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
     if(reached!==nearGoal) nearGoal=reached;
