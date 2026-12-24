@@ -60,6 +60,25 @@ function showDepartureChoice(code) {
 const stationNamesRu={"Devyatkino":"Девяткино","Grazhdansky Prospekt":"Гражданский проспект","Akademicheskaya":"Академическая","Polytekhnicheskaya":"Политехническая","Ploshchad Muzhestva":"Площадь Мужества","Lesnaya":"Лесная","Vyborgskaya":"Выборгская","Ploshchad Lenina":"Площадь Ленина","Chernyshevskaya":"Чернышевская","Ploshchad Vosstaniya":"Площадь Восстания","Vladimirskaya":"Владимирская","Pushkinskaya":"Пушкинская","Tekhnologichesky Institut":"Технологический институт","Baltiyskaya":"Балтийская","Narvskaya":"Нарвская","Kirovsky Zavod":"Кировский завод","Avtovo":"Автово","Leninsky Prospekt":"Ленинский проспект","Prospekt Veteranov":"Проспект Ветеранов","Parnas":"Парнас","Prospekt Prosveshcheniya":"Проспект Просвещения","Ozerki":"Озерки","Udelnaya":"Удельная","Pionerskaya":"Пионерская","Chyornaya Rechka":"Чёрная речка","Petrogradskaya":"Петроградская","Gorkovskaya":"Горьковская","Nevsky Prospekt":"Невский проспект","Sennaya Ploshchad":"Сенная площадь","Frunzenskaya":"Фрунзенская","Moskovskie Vorota":"Московские ворота","Elektrosila":"Электросила","Park Pobedy":"Парк Победы","Moskovskaya":"Московская","Zvezdnaya":"Звёздная","Kupchino":"Купчино","Begovaya":"Беговая","Zenit":"Зенит","Primorskaya":"Приморская","Vasileostrovskaya":"Василеостровская","Gostiny Dvor":"Гостиный двор","Mayakovskaya":"Маяковская","Ploshchad Aleksandra Nevskogo":"Площадь Александра Невского","Yelizarovskaya":"Елизаровская","Lomonosovskaya":"Ломоносовская","Proletarskaya":"Пролетарская","Obukhovo":"Обухово","Rybatskoye":"Рыбацкое","Gorny Institut":"Горный институт","Spasskaya":"Спасская","Dostoyevskaya":"Достоевская","Ligovsky Prospekt":"Лиговский проспект","Novocherkasskaya":"Новочеркасская","Ladozhskaya":"Ладожская","Prospekt Bolshevikov":"Проспект Большевиков","Ulitsa Dybenko":"Улица Дыбенко","Komendantsky Prospekt":"Комендантский проспект","Staraya Derevnya":"Старая Деревня","Krestovsky Ostrov":"Крестовский остров","Chkalovskaya":"Чкаловская","Sportivnaya":"Спортивная","Admiralteyskaya":"Адмиралтейская","Sadovaya":"Садовая","Zvenigorodskaya":"Звенигородская","Obvodny Kanal":"Обводный канал","Volkovskaya":"Волковская","Bukharestskaya":"Бухарестская","Mezhdunarodnaya":"Международная","Prospekt Slavy":"Проспект Славы","Dunayskaya":"Дунайская","Shushary":"Шушары","Putilovskaya":"Путиловская","Yugo-Zapadnaya":"Юго-Западная"};
 function displayStation(name){return stationNamesRu[name]||name||"";}
 
+const metroEscalatorStations=new Set([
+  "Ploshchad Vosstaniya","Ploshchad Lenina","Nevsky Prospekt","Vasileostrovskaya",
+  "Gostiny Dvor","Mayakovskaya","Ploshchad Aleksandra Nevskogo","Vyborgskaya",
+  "Lesnaya","Ploshchad Muzhestva","Polytekhnicheskaya","Akademicheskaya",
+  "Yelizarovskaya","Lomonosovskaya","Petrogradskaya","Gorkovskaya",
+  "Sennaya Ploshchad","Moskovskaya","Zvezdnaya","Frunzenskaya",
+  "Moskovskie Vorota","Elektrosila","Park Pobedy","Grazhdansky Prospekt",
+  "Chyornaya Rechka","Pionerskaya","Udelnaya","Ozerki","Primorskaya",
+  "Proletarskaya","Obukhovo","Novocherkasskaya","Ladozhskaya",
+  "Prospekt Bolshevikov","Prospekt Prosveshcheniya","Sadovaya",
+  "Ligovsky Prospekt","Ulitsa Dybenko","Chkalovskaya","Dostoyevskaya",
+  "Sportivnaya","Krestovsky Ostrov","Staraya Derevnya","Admiralteyskaya",
+  "Vladimirskaya","Volkovskaya","Zvenigorodskaya","Obvodny Kanal",
+  "Spasskaya","Komendantsky Prospekt","Mezhdunarodnaya","Bukharestskaya",
+  "Prospekt Slavy","Pushkinskaya","Tekhnologichesky Institut","Zenit",
+  "Begovaya","Dunayskaya","Putilovskaya","Yugo-Zapadnaya"
+]);
+function stationHasEscalator(station){return metroEscalatorStations.has(station);}
+
 const metroLines = [
  {id:"1",name:"КРАСНАЯ ЛИНИЯ",color:"#d85f5f",stations:["Devyatkino","Grazhdansky Prospekt","Akademicheskaya","Polytekhnicheskaya","Ploshchad Muzhestva","Lesnaya","Vyborgskaya","Ploshchad Lenina","Chernyshevskaya","Ploshchad Vosstaniya","Vladimirskaya","Pushkinskaya","Tekhnologichesky Institut","Baltiyskaya","Narvskaya","Kirovsky Zavod","Avtovo","Leninsky Prospekt","Prospekt Veteranov"]},
  {id:"2",name:"СИНЯЯ ЛИНИЯ",color:"#4c91c9",stations:["Parnas","Prospekt Prosveshcheniya","Ozerki","Udelnaya","Pionerskaya","Chyornaya Rechka","Petrogradskaya","Gorkovskaya","Nevsky Prospekt","Sennaya Ploshchad","Tekhnologichesky Institut","Frunzenskaya","Moskovskie Vorota","Elektrosila","Park Pobedy","Moskovskaya","Zvezdnaya","Kupchino"]},
@@ -244,6 +263,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
 
 function showRouteIntro(code,start,itinerary) {
   journeyStage=0;
+  worldColorUnlocked=false;
   const panel=document.querySelector(".journey-panel");
   const firstRide=itinerary.find(segment=>segment.type==="ride"&&segment.stops.length);
   const line=firstRide?metroLine(firstRide.lineId):null;
@@ -270,6 +290,8 @@ function showRouteIntro(code,start,itinerary) {
 
 
 let journeyStage=0;
+let worldColorUnlocked=false;
+function awakenForest(){worldColorUnlocked=true;}
 const fieldNotes=[];
 function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText) {
   journeyStage+=1;
@@ -364,7 +386,7 @@ function drawPixelScene(ctx,type,label) {
     rect(458,102,44,138,"#304b3b");
     rect(465,110,30,30,"#d7e0d2");
     txt("МОСКОВСКИЙ",480,167,13,"#b7f34b","center");
-    txt("RAILWAY",480,186,13,"#b7f34b","center");
+    txt("ВОКЗАЛ",480,186,13,"#b7f34b","center");
     rect(458,202,44,53,"#18271e");
     rect(450,212,60,8,"#d6e0d1");
     // Square, lamp posts and a pedestrian route toward the metro.
@@ -382,7 +404,7 @@ function drawPixelScene(ctx,type,label) {
       tree(x+20,380,.52+(i%3)*.1,i%2?"#31533e":"#466a4b");
     }
     // A legible metro sign marks the actual next objective.
-    sign(680,292,210,"UNDERGROUND","METRO ENTRANCE","#4c91c9");
+    sign(680,292,210,"UNDERGROUND","ВХОД В МЕТРО","#4c91c9");
     rect(780,354,8,105,"#18251d");
     rect(754,340,60,28,"#b7f34b");
     txt("M",784,360,18,"#17231d","center");
@@ -419,7 +441,7 @@ function drawPixelScene(ctx,type,label) {
     rect(0,402,w,138,"#303f36");
     for(let i=0;i<16;i++) rect(i*64,415,2,125,"#718277");
     rect(685,380,230,8,"#dce4d6");
-    sign(690,245,210,"ПОСАДКА","TRAIN ДВЕРИS","#4c91c9");
+    sign(690,245,210,"ПОСАДКА","ДВЕРИ ПОЕЗДА","#4c91c9");
     for(let i=0;i<8;i++) rect(90+i*105,510,48,8,"#9aa99b");
   } else if(type==="train"){
     rect(0,0,w,h,"#25352d");
@@ -444,7 +466,7 @@ function drawPixelScene(ctx,type,label) {
     const trainParts=(label||"").split("|");
     const trainLine=metroLine(trainParts[0]);
     const trainDestination=trainParts.length>1?trainParts.slice(1).join("|"):label;
-    sign(304,18,352,trainLine?trainLine.name:"ON BOARD","NEXT: "+String(displayStation(trainDestination)||"").toUpperCase(),trainLine?trainLine.color:"#4c91c9");
+    sign(304,18,352,trainLine?trainLine.name:"В ПОЕЗДЕ","ДАЛЕЕ: "+String(displayStation(trainDestination)||"").toUpperCase(),trainLine?trainLine.color:"#4c91c9");
     rect(740,116,140,240,"#111c17");
     rect(754,128,112,205,"#b5c5b7");
     rect(764,140,92,181,"#314d3d");
@@ -465,11 +487,11 @@ function drawPixelScene(ctx,type,label) {
     }
     rect(0,398,w,142,"#52665a");
     rect(0,390,w,10,"#b7f34b");
-    sign(90,35,360,"TRANSFER","FOLLOW THE COLOURED LINE","#b7f34b");
+    sign(90,35,360,"TRANSFER","ИДИТЕ ВДОЛЬ ЦВЕТНОЙ ПОЛОСЫ","#b7f34b");
     const transferParts=(label||"").split("|");
     const transferLine=metroLine(transferParts[0]);
     const transferDestination=transferParts.length>1?transferParts.slice(1).join("|"):label;
-    sign(585,35,280,"CHANGE LINE",(transferLine?transferLine.name+" / ":"")+String(transferDestination||"").toUpperCase(),transferLine?transferLine.color:"#d9954e");
+    sign(585,35,280,"СМЕНИТЬ ЛИНИЮ",(transferLine?transferLine.name+" / ":"")+String(transferDestination||"").toUpperCase(),transferLine?transferLine.color:"#d9954e");
     rect(695,170,170,230,"#18261e");
     rect(715,190,130,210,"#9bac9c");
     rect(730,205,100,195,"#17241b");
@@ -617,6 +639,22 @@ function drawPixelScene(ctx,type,label) {
     rect(630,150,55,48,"#b7f34b");
     txt("АВТОБУС",655,181,11,"#17231d","center");
     poly([[0,455],[220,420],[470,450],[720,415],[960,440],[960,540],[0,540]],"#4b5c4d");
+  } else if(type==="stairs"){
+    rect(0,0,w,h,"#26352d");
+    rect(0,0,w,540,"#33483d");
+    poly([[185,475],[575,95],[850,95],[460,475]],"#a4b3a5");
+    poly([[220,458],[590,105],[806,105],[435,458]],"#53695a");
+    for(let i=0;i<15;i++){
+      const x=238+i*23,y=438-i*22;
+      poly([[x,y],[x+36,y-20],[x+36,y-10],[x,y+10]],i%2?"#c3d0c3":"#7f9184");
+      poly([[x,y+10],[x+36,y-10],[x+36,y-2],[x,y+18]],"#344b3b");
+    }
+    line(205,455,585,82,"#d4dfd1",12);
+    line(216,467,596,94,"#17231d",5);
+    line(450,485,830,112,"#d4dfd1",12);
+    line(461,497,841,124,"#17231d",5);
+    sign(655,40,230,label==="down"?"СПУСК К ПОЕЗДУ":"ВЫХОД НА УЛИЦУ","ЛЕСТНИЦА","#aebdb0");
+    for(let i=0;i<20;i++) rect((i*73)%960,18+(i*61)%180,2,2,"#e8eee1");
   } else if(type==="street"){
 
   } else if(type==="street"){
@@ -662,7 +700,7 @@ function drawPixelScene(ctx,type,label) {
     rect(0,363,w,12,"#b7f34b");
     rect(65,395,830,94,"#354a3a");
     rect(75,405,810,8,"#829688");
-    sign(330,370,300,"IN TRANSIT","СЛЕДУЮЩАЯ ОСТАНОВКА","#b7f34b");
+    sign(330,370,300,"В ПУТИ","СЛЕДУЮЩАЯ ОСТАНОВКА","#b7f34b");
     for(let i=0;i<13;i++) rect(i*76+20,500,38,7,"#607568");
   } else if(type==="courtyard"){
     rect(0,0,w,h,"#9eafa3");
@@ -905,22 +943,23 @@ function drawPixelScene(ctx,type,label) {
 function startMetroEntrance(code,start,itinerary){
   if(start==="МОСКОВСКИЙ ВОКЗАЛ"){
     const panel=document.querySelector(".journey-panel");
-    const ctx=sceneShell(panel,"ARRIVAL // MOSKOVSKY TERMINAL","FIND THE<br><em>METRO ENTRANCE.</em>","The train station is behind you. Cross the square and look for the underground entrance beneath the city signs.","metro-scene","МОСКОВСКИЙ ВОКЗАЛ","GO TO THE METRO");
+    const ctx=sceneShell(panel,"ПРИБЫТИЕ // МОСКОВСКИЙ ВОКЗАЛ","НАЙДИТЕ<br><em>ВХОД В МЕТРО.</em>","Вокзал остался позади. Пересеките площадь и найдите спуск в метро.","metro-scene","МОСКОВСКИЙ ВОКЗАЛ","ИДТИ К МЕТРО");
     drawPixelScene(ctx,"moscowstation","");
     panel.querySelector("#scene-next").addEventListener("click",()=>startMetroEntrance(code,"Ploshchad Vosstaniya",itinerary));
     return;
   }
   const hasMetroRide=itinerary.some(item=>item.type==="ride"&&item.stops.length>0);
-  if(!hasMetroRide){startStreet(code,start);return;}
+  if(!hasMetroRide){startMetroExit(code,start);return;}
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"STATION ACCESS // 01","ENTER THE<br><em>UNDERGROUND.</em>","A familiar entrance, the cold street behind you, and a long way below ground. Find the illuminated doorway.","metro-scene","STATION · "+start.toUpperCase(),"ENTER STATION");
+  const ctx=sceneShell(panel,"ВХОД В МЕТРО // 01","СПУСКАЙТЕСЬ<br><em>ПОД ЗЕМЛЮ.</em>","Найдите вход, пройдите через вестибюль и спуститесь к платформе. Способ спуска зависит от устройства станции.","metro-scene","СТАНЦИЯ · "+displayStation(start),"ВОЙТИ В МЕТРО");
   drawPixelScene(ctx,"entrance",start);
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     const firstRide=itinerary.findIndex(item=>item.type==="ride"&&item.stops.length>0);
-    if(firstRide<0){startStreet(code,start);return;}
-    startPlatform(code,start,itinerary,firstRide);
+    if(firstRide<0){startMetroExit(code,start);return;}
+    startStationAccess(code,start,"down",()=>startPlatform(code,start,itinerary,firstRide));
   });
 }
+
 
 function startPlatform(code,start,itinerary,legIndex){
   const panel=document.querySelector(".journey-panel");
@@ -937,9 +976,10 @@ function continueAfterRide(code,start,itinerary,legIndex){
   if(next&&next.type==="transfer"){
     startTransfer(code,start,itinerary,legIndex+1);
   } else {
-    startEscalator(code,start);
+    startMetroExit(code,start);
   }
 }
+
 
 function startTrain(code,start,itinerary,legIndex,stopIndex){
   const panel=document.querySelector(".journey-panel");
@@ -959,23 +999,63 @@ function startTransfer(code,start,itinerary,transferIndex){
   const fromLine=metroLine(transfer.fromLine);
   const toLine=metroLine(transfer.toLine);
   const sameStation=transfer.fromStation===transfer.toStation;
+  const fromName=displayStation(transfer.fromStation);
+  const toName=displayStation(transfer.toStation);
   const copy=sameStation
-    ? "Stay inside the station and follow the signs for "+toLine.name+"."
-    : "Follow the underground passage from "+transfer.fromStation+" to "+transfer.toStation+", then change to "+toLine.name+".";
-  const ctx=sceneShell(panel,"INTERCHANGE // "+transfer.fromStation.toUpperCase(),"CHANGE<br><em>THE LINE.</em>",copy,"metro-scene",fromLine.name+"  →  "+toLine.name,"FOLLOW TRANSFER SIGNS");
+    ? "Вы вышли на станции «"+fromName+"». Не покидая станцию, следуйте указателям на "+toLine.name+"."
+    : "Вы вышли на станции «"+fromName+"». Пройдите по переходу к станции «"+toName+"» и пересядьте на "+toLine.name+".";
+  const ctx=sceneShell(panel,"ПЕРЕСАДКА // "+fromName.toUpperCase(),"МЕНЯЕМ<br><em>ЛИНИЮ МЕТРО.</em>",copy,"metro-scene",fromLine.name+" → "+toLine.name,"ПЕРЕЙТИ НА ДРУГУЮ ЛИНИЮ");
   drawPixelScene(ctx,"transfer",toLine.id+"|"+transfer.toStation);
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     const nextRide=itinerary[transferIndex+1];
     if(nextRide&&nextRide.type==="ride") startPlatform(code,start,itinerary,transferIndex+1);
-    else startEscalator(code,start);
+    else startMetroExit(code,start);
   });
 }
 
-function startEscalator(code,start){
+function startStationAccess(code,station,direction,onComplete){
+  if(stationHasEscalator(station)){
+    startEscalator(code,station,direction,onComplete);
+  } else {
+    startMetroStairs(code,station,direction,onComplete);
+  }
+}
+
+function startMetroExit(code,start){
+  const target=locationRoute(code).metroTarget.station;
+  startStationAccess(code,target,"up",()=>startStreet(code,start));
+}
+
+function startEscalator(code,station,direction="up",onComplete=null){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ВЫХОД ИЗ МЕТРО // ПОСЛЕДНИЙ УРОВЕНЬ","НАВЕРХ<br><em>К ГОРОДУ.</em>","Город остался далеко наверху. Встаньте на ступени эскалатора и поднимайтесь к выходу.","metro-scene","ВЫХОД · УРОВЕНЬ УЛИЦЫ","ДОБРАТЬСЯ ДО ВЕРХА");
-  drawPixelScene(ctx,"escalator","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startStreet(code,start));
+  const descending=direction==="down";
+  const title=descending?"ВНИЗ<br><em>ПО ЭСКАЛАТОРУ.</em>":"НАВЕРХ<br><em>К ГОРОДУ.</em>";
+  const copy=descending
+    ?"На этой станции к платформе ведёт эскалатор. Встаньте на ступени и спускайтесь под землю."
+    :"Город остался далеко наверху. Встаньте на ступени эскалатора и поднимайтесь к выходу.";
+  const goal=descending?"ДОБРАТЬСЯ ДО ПЛАТФОРМЫ":"ДОБРАТЬСЯ ДО ВЕРХА";
+  const ctx=sceneShell(panel,descending?"СПУСК НА ПЛАТФОРМУ":"ВЫХОД ИЗ МЕТРО",title,copy,"metro-scene",displayStation(station),goal);
+  drawPixelScene(ctx,"escalator",direction);
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    if(onComplete) onComplete();
+    else startStreet(code,station);
+  });
+}
+
+function startMetroStairs(code,station,direction,onComplete){
+  const panel=document.querySelector(".journey-panel");
+  const descending=direction==="down";
+  const title=descending?"СПУСКАЕМСЯ<br><em>ПО ЛЕСТНИЦЕ.</em>":"ПОДНИМАЕМСЯ<br><em>ПО ЛЕСТНИЦЕ.</em>";
+  const copy=descending
+    ?"Здесь нет эскалатора: к платформе ведёт обычная лестница. Лягушка перебирается по ступеням вниз."
+    :"На этой станции выход ведёт по лестнице. Поднимитесь к городскому уровню.";
+  const goal=descending?"СПУСТИТЬСЯ К ПОЕЗДУ":"ВЫЙТИ НА УЛИЦУ";
+  const ctx=sceneShell(panel,"ЛЕСТНИЧНЫЙ ПЕРЕХОД · "+displayStation(station),title,copy,"metro-scene",displayStation(station),goal);
+  drawPixelScene(ctx,"stairs",direction);
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    if(onComplete) onComplete();
+    else startStreet(code,station);
+  });
 }
 
 
@@ -996,21 +1076,22 @@ function startStreet(code,start){
 
 function startBusScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"IN TRANSIT // 05","THE CITY<br><em>FADES AWAY.</em>","Stay on board as the bus leaves the residential streets, crosses the city edge and follows the road toward the trees. The exit opens only at the end of the ride.","metro-scene","АВТОБУС 148 · IN TRANSIT","GET OFF THE АВТОБУС");
+  const ctx=sceneShell(panel,"В ПУТИ // 05","ГОРОД<br><em>ОСТАЁТСЯ ПОЗАДИ.</em>","Автобус проходит жилые кварталы и постепенно выходит к лесу. Двери откроются только на нужной остановке.","metro-scene","АВТОБУС № 148 · В ПУТИ","ВЫЙТИ ИЗ АВТОБУСА");
   drawPixelScene(ctx,"bus","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
 }
 
+
 function startShuvalovskyWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"NORTH OF THE CITY // 04","PAST THE<br><em>NEW BLOCKS.</em>","Leave the station behind. Walk between the tall residential buildings, courtyards and winter parking lots. The trees are getting closer.","metro-scene","ON FOOT · ПАРНАС","FOLLOW THE COURTYARD");
+  const ctx=sceneShell(panel,"СЕВЕР ГОРОДА // 04","МЕЖДУ<br><em>НОВЫМИ ДОМАМИ.</em>","Оставьте станцию позади. Идите между высокими жилыми домами, дворами и зимними парковками. Впереди всё больше деревьев.","metro-scene","ПЕШКОМ · ПАРНАС","ПРОЙТИ ЧЕРЕЗ ДВОРЫ");
   drawPixelScene(ctx,"courtyard","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
 }
 
 function startParkApproach(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"WOODLAND EDGE // 05","WHERE THE<br><em>FENCES END.</em>","The apartment blocks thin out. A darker line of old trees begins beyond the road. Find the entrance and follow the path inside.","metro-scene","ON FOOT · PARK EDGE","ENTER THE TREES");
+  const ctx=sceneShell(panel,"КРАЙ ЛЕСА // 05","ГДЕ<br><em>ЗАКАНЧИВАЮТСЯ ЗАБОРЫ.</em>","Панельные дома редеют. За дорогой начинается полоса старых деревьев. Найдите проход и войдите в парк.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","ВОЙТИ В ДЕРЕВЬЯ");
   drawPixelScene(ctx,"parkedge","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
 }
@@ -1097,17 +1178,19 @@ function startSuburbanTrain(code,start,fromStation="Финляндский во�
 
 function startKomarovoWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"КОМАРОВО // 07","К УЧАСТКУ<br><em>ЭКОЛОГИЧЕСКОЙ ТРОПЫ.</em>","Оставьте за спиной железнодорожную платформу и пройдите по тихим улицам к входу на природный маршрут.","metro-scene","КОМАРОВО · ПЕШКОМ","ВОЙТИ НА ЭКОТРОПУ");
+  const ctx=sceneShell(panel,"ПРИБРЕЖНЫЙ ПОСЁЛОК // 07","К УЧАСТКУ<br><em>ЭКОЛОГИЧЕСКОЙ ТРОПЫ.</em>","Оставьте за спиной железнодорожную платформу и пройдите по тихим улицам к входу на природный маршрут.","metro-scene","ПЕШКОМ · К ПРИРОДНОЙ ТРОПЕ","ВОЙТИ НА ЭКОТРОПУ");
   drawPixelScene(ctx,"komarovo","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyVilla(code,start));
 }
 
 function startKomarovskyVilla(code,start){
+  awakenForest();
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ЭКОТРОПА · 2,8 КМ // 08","ПАРК<br><em>ВИЛЛЫ РЕНО.</em>","Тропа проходит через заросший парк начала XX века. Здесь сохранилась система прудов бывшей усадьбы.","metro-scene","ПАРК И ПРУДЫ","ПРОЙТИ ДАЛЬШЕ");
+  const ctx=sceneShell(panel,"ЭКОТРОПА · 2,8 КМ // 08","СТАРЫЙ ПАРК<br><em>И ПРУДЫ.</em>","Тропа входит в старый усадебный парк. Среди деревьев сохранились пруды, дорожки и следы прежнего ландшафта.","metro-scene","СТАРЫЙ ПАРК И ПРУДЫ","ПРОЙТИ ДАЛЬШЕ");
   drawPixelScene(ctx,"villa","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyAntForest(code,start));
 }
+
 
 function startKomarovskyAntForest(code,start){
   const panel=document.querySelector(".journey-panel");
@@ -1146,15 +1229,16 @@ function startKomarovskyShore(code,start){
 
 
 function startForestScene(code,start){
-  const panel=document.querySelector(".journey-panel");
+  awakenForest();
   const coastal=code==="052";
   const copy=coastal
-    ?"The last pines give way to a pale open horizon. Follow the boardwalk to the edge of the water. The archive is ready to identify this place."
-    :"The road ends here. Snow gathers on the branches. The archive can finally reveal this place.";
-  const ctx=sceneShell(panel,"FIELD ЗАПИСЬ // LAST STAGE",coastal?"WHERE THE TREES<br><em>MEET THE WATER.</em>":"ВЫ<br><em>ПРИБЫЛИ.</em>",copy,"metro-scene","ЗАПИСЬ О МЕСТЕ · "+code,"REVEAL LOCATION");
+    ?"Сосны расступаются, впереди появляются песок и вода. Архив готов открыть это место."
+    :"Дорога заканчивается здесь. Снег задерживается на ветвях. Архив готов открыть это место.";
+  const ctx=sceneShell(document.querySelector(".journey-panel"),"ПОЛЕВАЯ ЗАПИСЬ // ПОСЛЕДНИЙ ЭТАП",coastal?"ГДЕ ЛЕС<br><em>ВСТРЕЧАЕТСЯ С ВОДОЙ.</em>":"ВЫ<br><em>ПРИБЫЛИ.</em>",copy,"metro-scene","ЗАПИСЬ О МЕСТЕ · "+code,"ОТКРЫТЬ МЕСТО");
   drawPixelScene(ctx,coastal?"shoreline":"forest","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
+  document.querySelector(".journey-panel #scene-next").addEventListener("click",()=>revealLocation(code));
 }
+
 
 function revealLocation(code){
   if (activeSceneCleanup) {
@@ -1179,8 +1263,8 @@ function revealLocation(code){
       terrain:"СОСНЫ · ЭКОТРОПА · БЕРЕГ ЗАЛИВА"
     }
   };
-  const record=archive[code]||{name:"UNKNOWN LOCATION",note:"Для этой записи пока нет полевых заметок.",terrain:"UNCLASSIFIED"};
-  panel.innerHTML='<p class="eyebrow">АРХИВНАЯ ЗАПИСЬ // '+code+' // RECOVERED</p><h2>ВЫ НАШЛИ<br><em>'+record.name+'.</em></h2><div class="archive-card"><div class="archive-stamp">ПОЛЕВОЙ<br>АРХИВ</div><span class="archive-label">ПОЛЕВЫЕ ЗАМЕТКИ</span><p>'+record.note+'</p><span class="archive-label">ЛАНДШАФТ</span><b>'+record.terrain+'</b><div class="archive-notes">'+(fieldNotes.length?'<span class="archive-label">RECOVERED ПОЛЕВЫЕ ЗАМЕТКИ · '+fieldNotes.length+'</span>'+fieldNotes.map(note=>'<div class="archive-note-entry"><b>'+note.title+'</b><p>'+note.text+'</p></div>').join(""):'<span class="archive-label">NO OPTIONAL ПОЛЕВЫЕ ЗАМЕТКИ RECOVERED</span>')+'</div><div class="archive-bottom"><span>ЗАПИСЬ О МЕСТЕ № '+code+'</span><span>СТАТУС · ПОСЕЩЕНО</span></div></div><p class="journey-copy">Путешествие завершено. Это место стало частью вашего архива.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ В АРХИВ ↗</button>';
+  const record=archive[code]||{name:"НЕИЗВЕСТНОЕ МЕСТО",note:"Для этой записи пока нет полевых заметок.",terrain:"НЕ КЛАССИФИЦИРОВАНО"};
+  panel.innerHTML='<p class="eyebrow">АРХИВНАЯ ЗАПИСЬ // '+code+' // RECOVERED</p><h2>ВЫ НАШЛИ<br><em>'+record.name+'.</em></h2><div class="archive-card"><div class="archive-stamp">ПОЛЕВОЙ<br>АРХИВ</div><span class="archive-label">ПОЛЕВЫЕ ЗАМЕТКИ</span><p>'+record.note+'</p><span class="archive-label">ЛАНДШАФТ</span><b>'+record.terrain+'</b><div class="archive-notes">'+(fieldNotes.length?'<span class="archive-label">НАЙДЕНО ПОЛЕВЫХ ЗАМЕТОК · '+fieldNotes.length+'</span>'+fieldNotes.map(note=>'<div class="archive-note-entry"><b>'+note.title+'</b><p>'+note.text+'</p></div>').join(""):'<span class="archive-label">ДОПОЛНИТЕЛЬНЫЕ ЗАМЕТКИ НЕ НАЙДЕНЫ</span>')+'</div><div class="archive-bottom"><span>ЗАПИСЬ О МЕСТЕ № '+code+'</span><span>СТАТУС · ПОСЕЩЕНО</span></div></div><p class="journey-copy">Путешествие завершено. Это место стало частью вашего архива.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ В АРХИВ ↗</button>';
   panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
 }
 
@@ -1209,24 +1293,26 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const panel=canvas.closest(".journey-panel");
+  frame.classList.toggle("forest-awake",worldColorUnlocked);
   const background=ctx.getImageData(0,0,canvas.width,canvas.height);
   const goals={
-    entrance:{x:480,y:405,marker:"ENTER",hint:"Подойдите к подсвеченному входу в метро."},
-    moscowstation:{x:784,y:390,marker:"METRO",hint:"Пересеките площадь и найдите подсвеченный вход в метро."},
-    platform:{x:795,y:378,marker:"BOARD",hint:"Идите вдоль цветной полосы к дверям поезда."},
+    entrance:{x:480,y:405,marker:"ВХОД",hint:"Подойдите к подсвеченному входу в метро."},
+    moscowstation:{x:784,y:390,marker:"МЕТРО",hint:"Пересеките площадь и найдите подсвеченный вход в метро."},
+    platform:{x:795,y:378,marker:"ПОСАДКА",hint:"Идите вдоль цветной полосы к дверям поезда."},
     train:{x:820,y:370,marker:"ДВЕРИ",hint:"Подойдите к дверям вагона."},
-    transfer:{x:780,y:365,marker:"CHANGE",hint:"Следуйте указателям к нужной линии метро."},
+    transfer:{x:780,y:365,marker:"ПЕРЕСАДКА",hint:"Следуйте указателям к нужной линии метро."},
     escalator:{x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."},
-    street:{x:750,y:215,marker:"STOP",hint:"Подойдите к автобусной остановке."},
-    bus:{x:842,y:365,marker:"EXIT",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
-    courtyard:{x:800,y:450,marker:"WALK",hint:"Идите по светлой дорожке между жилыми домами."},
-    parkedge:{x:480,y:245,marker:"ENTER",hint:"Найдите проход в ограждении и идите по тропе к деревьям."},
-    railstation:{x:780,y:410,marker:"PLATFORM",hint:"Follow the station signs to the suburban platforms."},
-    railplatform:{x:795,y:370,marker:"BOARD",hint:"Найдите платформу пригородных поездов северного направления."},
-    suburbantrain:{x:842,y:365,marker:"EXIT",hint:"The train is still moving. Watch the windows; the doors open when you arrive."},
-    komarovo:{x:500,y:455,marker:"TRAIL",hint:"Идите по тихой улице к краю леса."},
-    boardwalk:{x:520,y:470,marker:"TRAIL",hint:"Идите по деревянному настилу между соснами."},
-    forest:{x:500,y:468,marker:"TRAIL",hint:"Идите по светлой тропе между деревьями."},
+    stairs:{x:790,y:140,marker:"ЛЕСТНИЦА",hint:"Идите по ступеням к нужному уровню."},
+    street:{x:750,y:215,marker:"ОСТАНОВКА",hint:"Подойдите к автобусной остановке."},
+    bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
+    courtyard:{x:800,y:450,marker:"ПЕШКОМ",hint:"Идите по светлой дорожке между жилыми домами."},
+    parkedge:{x:480,y:245,marker:"ВХОД",hint:"Найдите проход в ограждении и идите по тропе к деревьям."},
+    railstation:{x:780,y:410,marker:"ПЛАТФОРМА",hint:"Следуйте указателям к пригородным платформам."},
+    railplatform:{x:795,y:370,marker:"ПОСАДКА",hint:"Найдите платформу пригородных поездов северного направления."},
+    suburbantrain:{x:842,y:365,marker:"ВЫХОД",hint:"Поезд ещё в пути. Следите за окнами: двери откроются по прибытии."},
+    komarovo:{x:500,y:455,marker:"ТРОПА",hint:"Идите по тихой улице к краю леса."},
+    boardwalk:{x:520,y:470,marker:"ТРОПА",hint:"Идите по деревянному настилу между соснами."},
+    forest:{x:500,y:468,marker:"ТРОПА",hint:"Идите по светлой тропе между деревьями."},
     shoreline:{x:500,y:270,marker:"БЕРЕГ",hint:"Идите по настилу к песчаному берегу."},
     villa:{x:780,y:420,marker:"ПРУД",hint:"Осмотрите старый парк и подойдите к прудам."},
     antforest:{x:780,y:410,marker:"ЛЕС",hint:"Продолжайте путь по старому ельнику."},
@@ -1237,56 +1323,60 @@ drawPixelScene = function(ctx,type,label) {
     parnasforest:{x:780,y:430,marker:"ОСТАНОВКА",hint:"Выйдите к дороге и найдите автобусную остановку."},
     pargolovostop:{x:780,y:360,marker:"АВТОБУС",hint:"Подойдите к автобусной остановке."}
   };
-  const goal=goals[type]||goals.forest;
+  const goal=type==="escalator"&&label==="down"
+    ? {x:240,y:420,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
+    : type==="escalator"
+      ? {x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."}
+      : goals[type]||goals.forest;
 
   const inspectables = {
     moscowstation:[
-      {id:"clock",x:480,y:260,marker:"ЧАСЫ",title:"THE ЧАСЫ THAT WAITS",text:"The minute hand moves, but the second hand hesitates at the same place. Nobody in the square seems to notice."}
+      {id:"clock",x:480,y:260,marker:"ЧАСЫ",title:"ЧАСЫ, КОТОРЫЕ ЖДУТ",text:"Минутная стрелка движется, но секундная каждый раз замирает на одном месте. Похоже, на площади никто этого не замечает."}
     ],
     entrance:[
-      {id:"poster",x:235,y:255,marker:"POSTER",title:"СЛОИ СТАРЫХ ОБЪЯВЛЕНИЙ",text:"Несколько бумажных объявлений лежат одно поверх другого. Верхний лист аккуратно сняли — остался только светлый прямоугольник."}
+      {id:"poster",x:235,y:255,marker:"АФИША",title:"СЛОИ СТАРЫХ ОБЪЯВЛЕНИЙ",text:"Несколько бумажных объявлений лежат одно поверх другого. Верхний лист аккуратно сняли — остался только светлый прямоугольник."}
     ],
     platform:[
-      {id:"diagram",x:145,y:160,marker:"MAP",title:"СХЕМА МАРШРУТА",text:"Поверх напечатанной схемы проведена тонкая зелёная линия. Она обрывается раньше, чем заканчивается бумага."}
+      {id:"diagram",x:145,y:160,marker:"СХЕМА",title:"СХЕМА МАРШРУТА",text:"Поверх напечатанной схемы проведена тонкая зелёная линия. Она обрывается раньше, чем заканчивается бумага."}
     ],
     train:[
-      {id:"reflection",x:625,y:250,marker:"GLASS",title:"ОТРАЖЕНИЕ В ОКНЕ",text:"На мгновение в окне отражается пустой вагон. Потом появляется ваш маленький зелёный силуэт — с задержкой в полсекунды."}
+      {id:"reflection",x:625,y:250,marker:"СТЕКЛО",title:"ОТРАЖЕНИЕ В ОКНЕ",text:"На мгновение в окне отражается пустой вагон. Потом появляется ваш маленький зелёный силуэт — с задержкой в полсекунды."}
     ],
     transfer:[
-      {id:"tile",x:310,y:430,marker:"TILE",title:"НЕПРАВИЛЬНАЯ ПЛИТКА",text:"Одна плитка теплее остальных. Под ней зелёная полоса продолжается туда, куда указатели не ведут."}
+      {id:"tile",x:310,y:430,marker:"ПЛИТКА",title:"НЕПРАВИЛЬНАЯ ПЛИТКА",text:"Одна плитка теплее остальных. Под ней зелёная полоса продолжается туда, куда указатели не ведут."}
     ],
     escalator:[
-      {id:"notice",x:165,y:315,marker:"NOTICE",title:"ОБЪЯВЛЕНИЕ ОБ ЭВАКУАЦИИ",text:"Бумага выцвела на солнце. На схеме нарисована дополнительная площадка, которой, кажется, нет на этой станции."}
+      {id:"notice",x:165,y:315,marker:"ОБЪЯВЛЕНИЕ",title:"ОБЪЯВЛЕНИЕ ОБ ЭВАКУАЦИИ",text:"Бумага выцвела на солнце. На схеме нарисована дополнительная площадка, которой, кажется, нет на этой станции."}
     ],
     street:[
-      {id:"timetable",x:650,y:170,marker:"PAPER",title:"ВЫЦВЕВШЕЕ РАСПИСАНИЕ",text:"Напечатанное время расплылось от сырости. Кто-то нарисовал от руки стрелку, указывающую прочь от города."}
+      {id:"timetable",x:650,y:170,marker:"БУМАГА",title:"ВЫЦВЕВШЕЕ РАСПИСАНИЕ",text:"Напечатанное время расплылось от сырости. Кто-то нарисовал от руки стрелку, указывающую прочь от города."}
     ],
     bus:[
-      {id:"ticket",x:180,y:370,marker:"TICKET",title:"БИЛЕТ НА ПОЛУ",text:"На билете нет ни слова. В бумагу вдавлена крошечная сосновая иголка, словно закладка."}
+      {id:"ticket",x:180,y:370,marker:"БИЛЕТ",title:"БИЛЕТ НА ПОЛУ",text:"На билете нет ни слова. В бумагу вдавлена крошечная сосновая иголка, словно закладка."}
     ],
     courtyard:[
-      {id:"noticeboard",x:155,y:275,marker:"BOARD",title:"ДОСКА ОБЪЯВЛЕНИЙ",text:"На доске объявления о ремонте, потерянных ключах и собрании, которое состоится завтра."}
+      {id:"noticeboard",x:155,y:275,marker:"ПОСАДКА",title:"ДОСКА ОБЪЯВЛЕНИЙ",text:"На доске объявления о ремонте, потерянных ключах и собрании, которое состоится завтра."}
     ],
     parkedge:[
-      {id:"fence",x:270,y:285,marker:"SIGN",title:"РЖАВЫЙ УКАЗАТЕЛЬ",text:"Краска облупилась. Остались только три слова: «НЕ СХОДИТЕ С ТРОПЫ»."}
+      {id:"fence",x:270,y:285,marker:"ЗНАК",title:"РЖАВЫЙ УКАЗАТЕЛЬ",text:"Краска облупилась. Остались только три слова: «НЕ СХОДИТЕ С ТРОПЫ»."}
     ],
     railstation:[
-      {id:"departures",x:480,y:135,marker:"BOARD",title:"ТАБЛО ОТПРАВЛЕНИЯ",text:"Все строки можно прочитать, кроме одной. В поле назначения медленно мигает курсор."}
+      {id:"departures",x:480,y:135,marker:"ПОСАДКА",title:"ТАБЛО ОТПРАВЛЕНИЯ",text:"Все строки можно прочитать, кроме одной. В поле назначения медленно мигает курсор."}
     ],
     railplatform:[
-      {id:"bench",x:235,y:390,marker:"BENCH",title:"ПУСТАЯ СКАМЕЙКА",text:"На скамейке аккуратно сложен шарф. Он сухой, хотя снег вокруг мокрый."}
+      {id:"bench",x:235,y:390,marker:"СКАМЕЙКА",title:"ПУСТАЯ СКАМЕЙКА",text:"На скамейке аккуратно сложен шарф. Он сухой, хотя снег вокруг мокрый."}
     ],
     suburbantrain:[
-      {id:"frost",x:270,y:240,marker:"GLASS",title:"ПРОТЁРТОЕ ОКНО",text:"Кто-то протёр на стекле маленький круг. За ним деревья словно повторяются в одном и том же порядке."}
+      {id:"frost",x:270,y:240,marker:"СТЕКЛО",title:"ПРОТЁРТОЕ ОКНО",text:"Кто-то протёр на стекле маленький круг. За ним деревья словно повторяются в одном и том же порядке."}
     ],
     komarovo:[
-      {id:"mailbox",x:205,y:345,marker:"BOX",title:"СТАРЫЙ ПОЧТОВЫЙ ЯЩИК",text:"В ящике лежит только открытка без адреса и марка страны, которой не существует."}
+      {id:"mailbox",x:205,y:345,marker:"ЯЩИК",title:"СТАРЫЙ ПОЧТОВЫЙ ЯЩИК",text:"В ящике лежит только открытка без адреса и марка страны, которой не существует."}
     ],
     boardwalk:[
-      {id:"marker",x:330,y:350,marker:"POST",title:"УКАЗАТЕЛЬ ТРОПЫ",text:"Деревянный указатель накренился к воде. Номер стёрт, но стрелка выглядит совсем новой."}
+      {id:"marker",x:330,y:350,marker:"СТОЛБИК",title:"УКАЗАТЕЛЬ ТРОПЫ",text:"Деревянный указатель накренился к воде. Номер стёрт, но стрелка выглядит совсем новой."}
     ],
     shoreline:[
-      {id:"float",x:215,y:275,marker:"FOUND",title:"ЧТО-ТО, ОСТАВЛЕННОЕ У ВОДЫ",text:"Между камнями лежит маленький стеклянный поплавок. Внутри только сухой воздух, а от самого стекла едва пахнет сосной."}
+      {id:"float",x:215,y:275,marker:"НАХОДКА",title:"ЧТО-ТО, ОСТАВЛЕННОЕ У ВОДЫ",text:"Между камнями лежит маленький стеклянный поплавок. Внутри только сухой воздух, а от самого стекла едва пахнет сосной."}
     ],
     forest:[
       {id:"prints",x:240,y:360,marker:"СЛЕДЫ",title:"СЛЕДЫ НА СНЕГУ",text:"Следы выходят из леса, один раз обходят кругом и обрываются. Обратной дорожки нет."}
@@ -1304,7 +1394,8 @@ drawPixelScene = function(ctx,type,label) {
   const discoveredHere=new Set();
   let activeObject=null;
 
-  const actor={x:type==="escalator"?240:125,y:type==="escalator"?420:405,facing:"right"};
+  const descendingEscalator=type==="escalator"&&label==="down";
+  const actor={x:type==="escalator"?(descendingEscalator?735:240):125,y:type==="escalator"?(descendingEscalator?130:420):405,facing:"right"};
   let jumpHeight=0,jumpVelocity=0;
   const escalatorPath=type==="escalator"?{a:{x:240,y:420},b:{x:735,y:130}}:null;
   const nextButton=panel.querySelector("#scene-next");
@@ -1314,7 +1405,7 @@ drawPixelScene = function(ctx,type,label) {
 
   const controls=document.createElement("div");
   controls.className="touch-controls";
-  controls.setAttribute("aria-label","Movement controls");
+  controls.setAttribute("aria-label","Управление движением");
   controls.innerHTML='<button type="button" data-dir="up" aria-label="Вверх">↑</button><button type="button" data-dir="left" aria-label="Влево">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Вправо">→</button><button type="button" data-action="jump" aria-label="Прыгнуть">ПРЫЖОК</button>';
   frame.append(controls);
 
@@ -1639,16 +1730,16 @@ drawPixelScene = function(ctx,type,label) {
     }
     drawGoal();
 
+    const happy=worldColorUnlocked;
     const bob=pressed.size&&Math.sin(walking)>.2?2:0;
-    ctx.fillStyle="rgba(8,18,12,.42)";
-    const frogY=actor.y-jumpHeight;
+    const frogY=actor.y-jumpHeight-(happy?2:0)+(happy?0:2);
     ctx.fillStyle="rgba(8,18,12,"+Math.max(.12,.42-jumpHeight/70)+")";
     ctx.fillRect(actor.x+2,actor.y+31,34,Math.max(3,7-jumpHeight/18));
     ctx.fillStyle="#6e963b";
     ctx.fillRect(actor.x+1,frogY+4+bob,34,25);
     ctx.fillRect(actor.x+3,frogY-5+bob,12,13);
     ctx.fillRect(actor.x+21,frogY-5+bob,12,13);
-    ctx.fillStyle="#a5d957";
+    ctx.fillStyle=happy?"#b8ee75":"#9fa69f";
     ctx.fillRect(actor.x+4,frogY+1+bob,10,9);
     ctx.fillRect(actor.x+22,frogY+1+bob,10,9);
     ctx.fillStyle="#111a13";
@@ -1665,9 +1756,25 @@ drawPixelScene = function(ctx,type,label) {
       ctx.fillRect(actor.x+7,frogY+3+bob,4,5);
       ctx.fillRect(actor.x+26,frogY+3+bob,4,5);
     }
+    ctx.fillStyle=happy?"#173522":"#343a37";
+    if(happy){
+      ctx.fillRect(actor.x+12,frogY+12+bob,3,3);
+      ctx.fillRect(actor.x+15,frogY+15+bob,9,3);
+      ctx.fillRect(actor.x+24,frogY+12+bob,3,3);
+    } else {
+      ctx.fillRect(actor.x+12,frogY+15+bob,3,3);
+      ctx.fillRect(actor.x+15,frogY+12+bob,9,3);
+      ctx.fillRect(actor.x+24,frogY+15+bob,3,3);
+    }
     ctx.fillStyle="#91c34a";
     ctx.fillRect(actor.x-2,frogY+20+bob,10,9);
     ctx.fillRect(actor.x+28,frogY+20+bob,10,9);
+    if(happy){
+      ctx.fillStyle="rgba(211,244,153,.82)";
+      ctx.fillRect(actor.x+3,frogY+17+bob,4,3);
+      ctx.fillRect(actor.x+29,frogY+17+bob,4,3);
+    }
+
   }
 
   function tick(time){
