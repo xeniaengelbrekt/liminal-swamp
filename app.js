@@ -646,12 +646,14 @@ function drawPixelScene(ctx,type,label) {
 
 
 function startMetroEntrance(code,start,itinerary){
+  const hasMetroRide=itinerary.some(item=>item.type==="ride"&&item.stops.length>0);
+  if(!hasMetroRide){startStreet(code,start);return;}
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"STATION ACCESS // 01","ENTER THE<br><em>UNDERGROUND.</em>","A familiar entrance, the cold street behind you, and a long way below ground. Find the illuminated doorway.","metro-scene","STATION · "+start.toUpperCase(),"ENTER STATION");
   drawPixelScene(ctx,"entrance",start);
   panel.querySelector("#scene-next").addEventListener("click",()=>{
-    const firstRide=itinerary.findIndex(item=>item.type==="ride");
-    if(firstRide<0){startEscalator(code,start);return;}
+    const firstRide=itinerary.findIndex(item=>item.type==="ride"&&item.stops.length>0);
+    if(firstRide<0){startStreet(code,start);return;}
     startPlatform(code,start,itinerary,firstRide);
   });
 }
@@ -942,7 +944,7 @@ drawPixelScene = function(ctx,type,label) {
         ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
       }
     }
-    if(type==="train"||type==="bus"){
+    if(type==="train"||type==="bus"||type==="suburbantrain"){
       ctx.fillStyle="rgba(183,243,75,.22)";
       for(let i=0;i<12;i++){
         const x=(i*113+ambience*(type==="train"?5:3))%(canvas.width+100)-50;
