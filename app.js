@@ -778,7 +778,7 @@ function startBusScene(code,start){
 
 function startShuvalovskyWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"NORTH OF THE CITY // 04","PAST THE<br><em>NEW BLOCKS.</em>","Leave the station behind. Walk between the tall residential buildings, courtyards and winter parking lots. The trees are getting closer.","metro-scene","ON FOOT · PARnas","FOLLOW THE COURTYARD");
+  const ctx=sceneShell(panel,"NORTH OF THE CITY // 04","PAST THE<br><em>NEW BLOCKS.</em>","Leave the station behind. Walk between the tall residential buildings, courtyards and winter parking lots. The trees are getting closer.","metro-scene","ON FOOT · PARNAS","FOLLOW THE COURTYARD");
   drawPixelScene(ctx,"courtyard","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
 }
