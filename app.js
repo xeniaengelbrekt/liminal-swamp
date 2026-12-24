@@ -949,7 +949,12 @@ function startMetroEntrance(code,start,itinerary){
     return;
   }
   const hasMetroRide=itinerary.some(item=>item.type==="ride"&&item.stops.length>0);
-  if(!hasMetroRide){startStreet(code,start);return;}
+  if(!hasMetroRide){
+    const accessType=locationRoute(code).afterMetro;
+    if(accessType==="walk"||accessType==="pargolovoParnas") startStreet(code,start);
+    else startMetroExit(code,start);
+    return;
+  }
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ВХОД В МЕТРО // 01","СПУСКАЙТЕСЬ<br><em>ПОД ЗЕМЛЮ.</em>","Найдите вход, пройдите через вестибюль и спуститесь к платформе. Способ спуска зависит от устройства станции.","metro-scene","СТАНЦИЯ · "+displayStation(start),"ВОЙТИ В МЕТРО");
   drawPixelScene(ctx,"entrance",start);
