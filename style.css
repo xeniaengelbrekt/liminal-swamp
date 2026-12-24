@@ -153,3 +153,16 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .touch-controls { gap:6px; max-width:100%; }
   .touch-controls button { flex-basis:64px; height:46px; }
 }
+
+
+.control-hint {
+  margin: 2px 0 10px;
+  color: #788779;
+  text-align: center;
+  font: 8px 'IBM Plex Mono', monospace;
+  letter-spacing: .13em;
+}
+.game-frame { position: relative; }
+@media (prefers-reduced-motion: reduce) {
+  .journey-panel { animation: none; }
+}
