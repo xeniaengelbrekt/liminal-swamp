@@ -1510,7 +1510,7 @@ drawPixelScene = function(ctx,type,label) {
     if(!discoveredHere.has(object.id)){
       discoveredHere.add(object.id);
       fieldNotes.push({title:object.title,text:object.text,scene:type});
-      traceCounter.textContent="НАХОДКИ В ЭТОЙ СЦЕНЕ // "+discoveredHere.size+" FOUND";
+      traceCounter.textContent="НАХОДКИ В ЭТОЙ СЦЕНЕ // "+discoveredHere.size+" НАЙДЕНО";
     }
     noteTitle.textContent=object.title;
     noteText.textContent=object.text;
