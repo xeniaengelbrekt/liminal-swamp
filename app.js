@@ -35,111 +35,211 @@ function showDepartureChoice(code) {
   panel.innerHTML = `
     <p class="eyebrow">RECORD ${code} // ACCESS GRANTED</p>
     <h2>HOW DOES YOUR<br><em>JOURNEY</em> BEGIN?</h2>
-    <p class="journey-copy">Choose your point of arrival. The destination remains classified.</p>
+    <p class="journey-copy">The destination is sealed. Choose where your journey begins.</p>
     <div class="choice-list">
-      <button class="choice" data-start="local"><span>01</span><b>I LIVE IN SAINT PETERSBURG</b><small>Start from the metro network</small></button>
+      <button class="choice" data-start="local"><span>01</span><b>I LIVE IN SAINT PETERSBURG</b><small>Start from a metro station</small></button>
       <button class="choice" data-start="visitor"><span>02</span><b>I ARRIVED FROM ANOTHER CITY</b><small>Start at Moskovsky Railway Station</small></button>
     </div>
-    <p class="hint">YOUR POSTCARD KNOWS THE DESTINATION. YOU CHOOSE THE BEGINNING.</p>`;
+    <p class="hint">THE ARCHIVE KNOWS THE WAY. YOU ONLY NEED TO FOLLOW IT.</p>`;
   entry.append(panel);
-  panel.querySelectorAll("[data-start]").forEach(button => {
-    button.addEventListener("click", () => {
-      if (button.dataset.start === "local") showStationChoice(code);
-      else showRouteIntro(code, "MOSKOVSKY RAILWAY STATION", "Arriving by train");
-    });
-  });
+  panel.querySelector('[data-start="local"]').addEventListener("click", () => showStationChoice(code));
+  panel.querySelector('[data-start="visitor"]').addEventListener("click", () => showRouteIntro(code, "MOSKOVSKY RAILWAY STATION", ["Arrive at the city", "Find the metro entrance"]));
 }
 
 const metroLines = [
-  { name: "LINE 1 · RED", stations: ["Девяткино","Гражданский проспект","Академическая","Политехническая","Площадь Мужества","Лесная","Выборгская","Площадь Ленина","Чернышевская","Площадь Восстания","Владимирская","Пушкинская","Технологический институт","Балтийская","Нарвская","Кировский завод","Автово","Ленинский проспект","Проспект Ветеранов"] },
-  { name: "LINE 2 · BLUE", stations: ["Парнас","Проспект Просвещения","Озерки","Удельная","Пионерская","Чёрная речка","Петроградская","Горьковская","Невский проспект","Сенная площадь","Технологический институт","Фрунзенская","Московские ворота","Электросила","Парк Победы","Московская","Звёздная","Купчино"] },
-  { name: "LINE 3 · GREEN", stations: ["Беговая","Зенит","Приморская","Василеостровская","Гостиный двор","Маяковская","Площадь Александра Невского","Елизаровская","Ломоносовская","Пролетарская","Обухово","Рыбацкое"] },
-  { name: "LINE 4 · ORANGE", stations: ["Горный институт","Спасская","Достоевская","Лиговский проспект","Площадь Александра Невского","Новочеркасская","Ладожская","Проспект Большевиков","Улица Дыбенко"] },
-  { name: "LINE 5 · VIOLET", stations: ["Комендантский проспект","Старая Деревня","Крестовский остров","Чкаловская","Спортивная","Адмиралтейская","Садовая","Звенигородская","Обводный канал","Волковская","Бухарестская","Международная","Проспект Славы","Дунайская","Шушары"] },
-  { name: "LINE 6 · BROWN", stations: ["Путиловская","Юго-Западная"] }
+ {id:"1",name:"LINE 1 · RED",stations:["Devyatkino","Grazhdansky Prospekt","Akademicheskaya","Polytekhnicheskaya","Ploshchad Muzhestva","Lesnaya","Vyborgskaya","Ploshchad Lenina","Chernyshevskaya","Ploshchad Vosstaniya","Vladimirskaya","Pushkinskaya","Tekhnologichesky Institut","Baltiyskaya","Narvskaya","Kirovsky Zavod","Avtovo","Leninsky Prospekt","Prospekt Veteranov"]},
+ {id:"2",name:"LINE 2 · BLUE",stations:["Parnas","Prospekt Prosveshcheniya","Ozerki","Udelnaya","Pionerskaya","Chyornaya Rechka","Petrogradskaya","Gorkovskaya","Nevsky Prospekt","Sennaya Ploshchad","Tekhnologichesky Institut","Frunzenskaya","Moskovskie Vorota","Elektrosila","Park Pobedy","Moskovskaya","Zvezdnaya","Kupchino"]},
+ {id:"3",name:"LINE 3 · GREEN",stations:["Begovaya","Zenit","Primorskaya","Vasileostrovskaya","Gostiny Dvor","Mayakovskaya","Ploshchad Aleksandra Nevskogo","Yelizarovskaya","Lomonosovskaya","Proletarskaya","Obukhovo","Rybatskoye"]},
+ {id:"4",name:"LINE 4 · ORANGE",stations:["Gorny Institut","Spasskaya","Dostoyevskaya","Ligovsky Prospekt","Ploshchad Aleksandra Nevskogo","Novocherkasskaya","Ladozhskaya","Prospekt Bolshevikov","Ulitsa Dybenko"]},
+ {id:"5",name:"LINE 5 · PURPLE",stations:["Komendantsky Prospekt","Staraya Derevnya","Krestovsky Ostrov","Chkalovskaya","Sportivnaya","Admiralteyskaya","Sadovaya","Zvenigorodskaya","Obvodny Kanal","Volkovskaya","Bukharestskaya","Mezhdunarodnaya","Prospekt Slavy","Dunayskaya","Shushary"]},
+ {id:"6",name:"LINE 6 · BROWN",stations:["Putilovskaya","Yugo-Zapadnaya"]}
 ];
 
-function showStationChoice(code) {
-  const panel = document.querySelector(".journey-panel");
-  const groups = metroLines.map(line => "<optgroup label=\"" + line.name + "\">" + line.stations.map(station => "<option value=\"" + station + "\" " + (station === "Проспект Просвещения" ? "selected" : "") + ">" + station + "</option>").join("") + "</optgroup>").join("");
-  panel.innerHTML = '<p class="eyebrow">LOCAL DEPARTURE // RECORD ' + code + '</p><h2>WHERE DO YOU<br><em>GET ON?</em></h2><p class="journey-copy">Choose any metro station in Saint Petersburg. The route will lead to Prospekt Prosveshcheniya, where the forest-bound bus departs.</p><label class="station-label" for="metro-station">YOUR METRO STATION</label><select id="metro-station" class="station-select">' + groups + '</select><p class="station-note">75 stations · 6 lines · including the new Krasnoselsko-Kalinin line.</p><button class="start-button" id="confirm-station">CONFIRM DEPARTURE ↗</button><button class="text-button" id="back-choice">← BACK</button>';
-  panel.querySelector("#confirm-station").addEventListener("click", () => {
-    const station = panel.querySelector("#metro-station").value;
-    const metroLeg = station === "Проспект Просвещения" ? "Already at Prospekt Prosveshcheniya" : "Metro from " + station + " to Prospekt Prosveshcheniya";
-    showRouteIntro(code, station.toUpperCase() + " METRO", metroLeg + " → bus 148 → Osinovaya Roshcha");
-  });
-  panel.querySelector("#back-choice").addEventListener("click", () => showDepartureChoice(code));
-}
-function showRouteIntro(code, start, route) {
-  const panel = document.querySelector(".journey-panel");
-  panel.innerHTML = `
-    <p class="eyebrow">ROUTE PREPARED // RECORD ${code}</p>
-    <h2>THE FOREST<br><em>IS CALLING.</em></h2>
-    <div class="route-ticket">
-      <span>STARTING POINT</span><b>${start}</b>
-      <span>KNOWN TRANSPORT</span><b>BUS 148 · TOWARDS OSINOVAYA ROSHCHA</b>
-      <span>ROUTE</span><b>${route}</b>
-    </div>
-    <p class="journey-copy">A real-world route, retold as a small pixel journey. Follow the signs and find the bus stop.</p>
-    <button class="start-button" id="begin-game">BEGIN JOURNEY ↗</button>`;
-  panel.querySelector("#begin-game").addEventListener("click", () => startWalkScene(code, start));
-}
-
-function startWalkScene(code, start) {
-  const panel = document.querySelector(".journey-panel");
-  panel.innerHTML = '<p class="eyebrow">FIELD SIMULATION // 001</p><h2>FIND THE<br><em>BUS STOP.</em></h2><p class="journey-copy">Use ← → or A / D to walk. On a phone, use the controls below. Find the glowing stop sign.</p><div class="game-frame"><canvas id="walk-game" width="640" height="360" aria-label="Pixel scene: a frog walking through a snowy city street"></canvas><div class="game-hud"><span>START: ' + start + '</span><span>DESTINATION: 001</span></div></div><div class="touch-controls"><button data-move="-1">←</button><button data-move="1">→</button></div><p id="game-message" class="game-message" aria-live="polite">THE CITY IS QUIET. KEEP WALKING.</p><button class="start-button" id="board-bus" hidden>BOARD BUS 148 ↗</button><button class="text-button" id="restart-game">↻ RESTART SCENE</button>';
-  const canvas=panel.querySelector("#walk-game"), ctx=canvas.getContext("2d"), message=panel.querySelector("#game-message"), boardButton=panel.querySelector("#board-bus");
-  let frogX=64, reached=false;
-  const draw=()=>{
-    ctx.fillStyle="#b8c5bb";ctx.fillRect(0,0,640,360);ctx.fillStyle="#7b8d82";ctx.fillRect(0,230,640,130);ctx.fillStyle="#dce5dc";ctx.fillRect(0,0,640,230);
-    for(let b=0;b<3;b++){const x=25+b*205;ctx.fillStyle="#687a72";ctx.fillRect(x,78,165,152);ctx.fillStyle="#87988d";ctx.fillRect(x+8,88,149,142);for(let r=0;r<4;r++)for(let c=0;c<5;c++){ctx.fillStyle=(r+c+b)%4===0?"#d7d69b":"#35483f";ctx.fillRect(x+18+c*27,101+r*29,13,17);}}
-    ctx.fillStyle="#eef0e8";ctx.fillRect(0,220,640,18);ctx.fillStyle="#59665f";ctx.fillRect(0,274,640,86);ctx.fillStyle="#d5d9c9";for(let x=0;x<640;x+=70)ctx.fillRect(x,314,35,3);
-    ctx.fillStyle="#293d34";ctx.fillRect(525,175,5,65);ctx.fillStyle="#b7f34b";ctx.fillRect(510,155,35,30);ctx.fillStyle="#142016";ctx.fillRect(520,160,15,20);ctx.font="bold 12px monospace";ctx.fillText("BUS",512,149);
-    ctx.fillStyle="#1e3426";ctx.fillRect(frogX+5,249,30,8);ctx.fillStyle="#8ebd48";ctx.fillRect(frogX,220,40,27);ctx.fillRect(frogX+3,213,13,12);ctx.fillRect(frogX+24,213,13,12);ctx.fillStyle="#101611";ctx.fillRect(frogX+8,217,4,5);ctx.fillRect(frogX+28,217,4,5);
-    if(reached){ctx.fillStyle="rgba(10,18,12,.82)";ctx.fillRect(90,92,460,125);ctx.fillStyle="#b7f34b";ctx.font="bold 20px monospace";ctx.fillText("BUS STOP FOUND",215,132);ctx.fillStyle="#e7eadf";ctx.font="12px monospace";ctx.fillText("THE BUS IS WAITING.",245,158);ctx.fillText("BOARD WHEN YOU ARE READY.",218,180);}
+function metroPath(from) {
+  const graph = new Map();
+  const add = (a,b,line) => {
+    if(!graph.has(a)) graph.set(a,[]);
+    graph.get(a).push({to:b,line});
   };
-  const boardBus=()=>{if(!reached)return;window.removeEventListener("keydown",keydown);startBusScene(code,start);};
-  const move=direction=>{if(reached)return;frogX=Math.max(8,Math.min(570,frogX+direction*12));if(frogX>=485){reached=true;message.textContent="STOP FOUND. THE BUS TO OSINOVAYA ROSHCHA IS WAITING.";boardButton.hidden=false;}draw();};
-  const keydown=event=>{if(["ArrowLeft","ArrowRight","a","d","A","D"].includes(event.key))event.preventDefault();if(event.key==="ArrowRight"||event.key.toLowerCase()==="d")move(1);if(event.key==="ArrowLeft"||event.key.toLowerCase()==="a")move(-1);if(reached&&(event.key==="Enter"||event.key===" "))boardBus();};
-  window.addEventListener("keydown",keydown);
-  panel.querySelectorAll("[data-move]").forEach(button=>{button.addEventListener("click",()=>move(Number(button.dataset.move)));button.addEventListener("pointerdown",()=>{button.dataset.timer=String(window.setInterval(()=>move(Number(button.dataset.move)),130));});["pointerup","pointerleave","pointercancel"].forEach(name=>button.addEventListener(name,()=>{if(button.dataset.timer)window.clearInterval(Number(button.dataset.timer));}));});
-  boardButton.addEventListener("click",boardBus);panel.querySelector("#restart-game").addEventListener("click",()=>{window.removeEventListener("keydown",keydown);startWalkScene(code,start);});draw();
+  metroLines.forEach(line => {
+    line.stations.forEach((station,i) => {
+      if(i>0) add(station,line.stations[i-1],line.id);
+      if(i<line.stations.length-1) add(station,line.stations[i+1],line.id);
+    });
+  });
+  const interchanges = [
+    ["Ploshchad Vosstaniya","Mayakovskaya"],
+    ["Nevsky Prospekt","Gostiny Dvor"],
+    ["Sennaya Ploshchad","Spasskaya"],
+    ["Dostoyevskaya","Vladimirskaya"],
+    ["Ploshchad Aleksandra Nevskogo","Ploshchad Aleksandra Nevskogo"],
+    ["Tekhnologichesky Institut","Tekhnologichesky Institut"],
+    ["Sadovaya","Sennaya Ploshchad"],
+    ["Sadovaya","Spasskaya"],
+    ["Zvenigorodskaya","Pushkinskaya"],
+    ["Sportivnaya","Admiralteyskaya"]
+  ];
+  interchanges.forEach(([a,b])=>{if(a!==b){add(a,b,"transfer");add(b,a,"transfer");}});
+  const target="Prospekt Prosveshcheniya";
+  const dist=new Map([[from,0]]), prev=new Map(), visited=new Set();
+  while(true){
+    let current=null, best=Infinity;
+    for(const [node,d] of dist){if(!visited.has(node)&&d<best){best=d;current=node;}}
+    if(current===null||current===target)break;
+    visited.add(current);
+    (graph.get(current)||[]).forEach(edge=>{
+      const cost=best+(edge.line==="transfer"?1:1);
+      if(cost<(dist.get(edge.to)??Infinity)){dist.set(edge.to,cost);prev.set(edge.to,{from:current,line:edge.line});}
+    });
+  }
+  if(!dist.has(target)) return [from,target];
+  const path=[target];let cursor=target;
+  while(cursor!==from){const p=prev.get(cursor);if(!p)break;cursor=p.from;path.unshift(cursor);}
+  return path;
 }
 
+function showStationChoice(code) {
+  const panel=document.querySelector(".journey-panel");
+  const groups=metroLines.map(line=>'<optgroup label="'+line.name+'">'+line.stations.map(station=>'<option value="'+station+'" '+(station==="Parnas"?"selected":"")+'>'+station+'</option>').join("")+'</optgroup>').join("");
+  panel.innerHTML='<p class="eyebrow">LOCAL DEPARTURE // RECORD '+code+'</p><h2>WHERE DO YOU<br><em>GET ON?</em></h2><p class="journey-copy">Choose your starting station. The archive will guide you to the next connection.</p><label class="station-label" for="metro-station">YOUR METRO STATION</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">SAINT PETERSBURG METRO · SELECT A STATION</p><button class="start-button" id="confirm-station">PLAN MY JOURNEY ↗</button><button class="text-button" id="back-choice">← BACK</button>';
+  panel.querySelector("#confirm-station").addEventListener("click",()=>{
+    const station=panel.querySelector("#metro-station").value;
+    const path=metroPath(station);
+    const steps=path.length>1?path.slice(1).map((name,i)=>"Stop "+(i+1)+": "+name):["You are already at the required station"];
+    showRouteIntro(code,station,steps);
+  });
+  panel.querySelector("#back-choice").addEventListener("click",()=>showDepartureChoice(code));
+}
+
+function showRouteIntro(code,start,steps) {
+  const panel=document.querySelector(".journey-panel");
+  const route=steps.map((step,i)=>'<div class="route-step"><span>0'+(i+1)+'</span><b>'+step+'</b></div>').join("");
+  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">Your destination remains hidden. First, reach the transfer point shown below.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>YOUR FIRST CONNECTIONS</span>'+route+'</div><p class="journey-copy">The route will unfold one stage at a time. Watch the signs. Do not skip ahead.</p><button class="start-button" id="begin-game">ENTER THE METRO ↗</button>';
+  panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,steps));
+}
+
+function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText,buttonAction) {
+  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>RECORD IN PROGRESS</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next">'+buttonText+' ↗</button></div>';
+  return panel.querySelector("#"+canvasId).getContext("2d");
+}
+
+function drawPixelScene(ctx,type,label) {
+  const w=960,h=540;
+  const rect=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b);};
+  rect(0,0,w,h,"#18221b");
+  if(type==="entrance"){
+    rect(0,0,w,330,"#27362e");rect(0,330,w,210,"#68766b");
+    rect(120,80,720,260,"#111a14");rect(145,105,670,225,"#344b3b");
+    rect(180,130,600,185,"#17241b");rect(230,90,500,35,"#b7f34b");
+    ctx.fillStyle="#101611";ctx.font="bold 27px monospace";ctx.fillText("METRO",430,117);
+    for(let i=0;i<13;i++){rect(175+i*48,340,25,200,i%2?"#7d897c":"#56665a");}
+    rect(370,230,220,110,"#101611");rect(390,245,180,95,"#b7f34b");
+    ctx.fillStyle="#101611";ctx.font="bold 22px monospace";ctx.fillText("M",465,305);
+    ctx.fillStyle="#dce5dc";ctx.font="18px monospace";ctx.fillText("FOLLOW THE SIGNS",355,420);
+  } else if(type==="platform"){
+    rect(0,0,w,350,"#26352c");rect(0,350,w,190,"#68776b");
+    rect(0,70,w,24,"#b7f34b");rect(0,105,w,190,"#17231a");
+    for(let i=0;i<12;i++){rect(25+i*80,125,48,140,"#405546");rect(34+i*80,135,30,110,"#1b2b20");}
+    rect(0,320,w,12,"#d4d8c8");rect(0,332,w,8,"#b7f34b");
+    rect(100,185,170,75,"#101611");ctx.fillStyle="#b7f34b";ctx.font="bold 21px monospace";ctx.fillText(label,116,230);
+    rect(700,130,10,180,"#dce5dc");rect(670,110,70,30,"#b7f34b");ctx.fillStyle="#101611";ctx.font="15px monospace";ctx.fillText("EXIT",680,131);
+    ctx.fillStyle="#e7eadf";ctx.font="17px monospace";ctx.fillText("PLEASE STAND BEHIND THE LINE",275,480);
+  } else if(type==="train"){
+    rect(0,0,w,h,"#8a9b8c");rect(0,0,w,90,"#24342a");
+    for(let i=0;i<10;i++){const x=i*100;rect(x,105,72,235,"#dce5dc");rect(x+8,113,56,219,i%2?"#728b78":"#526c5a");}
+    rect(0,355,w,185,"#1a281e");rect(0,370,w,15,"#b7f34b");
+    rect(60,405,840,100,"#344638");rect(70,415,820,20,"#687d6b");
+    ctx.fillStyle="#b7f34b";ctx.font="bold 26px monospace";ctx.fillText("NEXT STATION",80,465);
+    ctx.fillStyle="#e7eadf";ctx.font="23px monospace";ctx.fillText(label,360,465);
+  } else if(type==="escalator"){
+    rect(0,0,w,h,"#1b2920");rect(0,0,w,100,"#344a39");
+    for(let i=0;i<13;i++){const y=120+i*30;rect(170+i*18,y,620-i*36,18,i%2?"#77877a":"#526557");}
+    rect(145,105,15,400,"#b7f34b");rect(800,105,15,400,"#b7f34b");
+    ctx.fillStyle="#e7eadf";ctx.font="bold 23px monospace";ctx.fillText("STREET LEVEL ↑",350,75);
+  } else if(type==="street"){
+    rect(0,0,w,270,"#c7d4ca");rect(0,270,w,270,"#67766b");
+    for(let i=0;i<5;i++){rect(i*205+15,80,175,190,"#718477");rect(i*205+28,95,149,175,"#8da092");for(let j=0;j<4;j++)rect(i*205+42+j*32,120,15,28,"#344b3b");}
+    rect(0,270,w,16,"#edf0e7");rect(0,390,w,150,"#4d5b52");
+    rect(725,185,10,115,"#17251b");rect(695,150,70,42,"#b7f34b");ctx.fillStyle="#101611";ctx.font="bold 18px monospace";ctx.fillText("BUS",705,178);
+    ctx.fillStyle="#101611";ctx.font="20px monospace";ctx.fillText("BUS STOP",680,130);
+  } else if(type==="bus"){
+    rect(0,0,w,h,"#152219");rect(30,35,900,300,"#b7c8b8");rect(55,55,850,260,"#dce5dc");
+    for(let i=0;i<13;i++){const x=i*80-20;ctx.fillStyle="#263f30";ctx.beginPath();ctx.moveTo(x,310);ctx.lineTo(x+38,65+(i%3)*25);ctx.lineTo(x+76,310);ctx.fill();}
+    rect(0,350,w,190,"#26332a");rect(70,390,820,24,"#b7f34b");rect(70,414,820,100,"#344638");
+    ctx.fillStyle="#e7eadf";ctx.font="bold 22px monospace";ctx.fillText("PLEASE MIND THE GAP",95,475);
+  } else if(type==="forest"){
+    rect(0,0,w,h,"#dce5d8");
+    for(let i=0;i<16;i++){const x=i*65-15;rect(x+25,115,13,340,"#263f30");ctx.fillStyle="#263f30";ctx.beginPath();ctx.moveTo(x,300);ctx.lineTo(x+32,35);ctx.lineTo(x+64,300);ctx.fill();}
+    ctx.fillStyle="#b8c8ae";ctx.beginPath();ctx.moveTo(300,540);ctx.lineTo(410,180);ctx.lineTo(560,180);ctx.lineTo(720,540);ctx.fill();
+    rect(0,500,w,40,"#263f30");
+  }
+  if(type!=="forest"){
+    // The little traveller: a simple pixel frog silhouette, never a destination clue.
+    rect(115,410,70,16,"#1e3426");rect(125,360,55,50,"#8ebd48");rect(130,345,17,20,"#8ebd48");rect(160,345,17,20,"#8ebd48");rect(136,350,6,8,"#101611");rect(165,350,6,8,"#101611");
+  } else {
+    rect(460,430,55,45,"#8ebd48");rect(465,418,17,18,"#8ebd48");rect(493,418,17,18,"#8ebd48");rect(470,423,5,7,"#101611");rect(498,423,5,7,"#101611");
+  }
+}
+
+function startMetroEntrance(code,start,steps){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"UNDERGROUND ACCESS // 01","DOWN INTO THE<br><em>UNDERGROUND.</em>","Find the entrance and follow the blue line signs. The city is still above you.", "metro-scene","METRO ENTRANCE","GO DOWN",()=>startPlatform(code,start,steps));
+  drawPixelScene(ctx,"entrance","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startPlatform(code,start,steps));
+}
+function startPlatform(code,start,steps){
+  const panel=document.querySelector(".journey-panel");
+  const first=steps.find(x=>x.startsWith("Stop"))||"Prospekt Prosveshcheniya";
+  const target=first.split(": ").slice(1).join(": ");
+  const ctx=sceneShell(panel,"BLUE LINE // 02","WAIT FOR THE<br><em>TRAIN.</em>","Find the correct platform. The display will show your next station.", "metro-scene","BLUE LINE · "+target,"BOARD THE TRAIN",()=>startTrain(code,start,steps,0));
+  drawPixelScene(ctx,"platform",target.toUpperCase());
+  panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,steps,0));
+}
+function startTrain(code,start,steps,index){
+  const panel=document.querySelector(".journey-panel");
+  const stop=steps[index]||"Prospekt Prosveshcheniya";
+  const ctx=sceneShell(panel,"IN TRANSIT // BLUE LINE","ONE STOP<br><em>AT A TIME.</em>","The train moves through the tunnel. Watch the station display. Get off at the correct stop.", "metro-scene","NEXT STOP · "+stop.toUpperCase(),"ARRIVE AT STATION",()=>startEscalator(code,start));
+  drawPixelScene(ctx,"train",stop.toUpperCase());
+  panel.querySelector("#scene-next").addEventListener("click",()=>startEscalator(code,start));
+}
+function startEscalator(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"STATION EXIT // 03","BACK TO THE<br><em>DAYLIGHT.</em>","Follow the exit signs. The escalator carries you up, away from the platforms.", "metro-scene","EXIT TO STREET LEVEL","GO OUTSIDE",()=>startStreet(code,start));
+  drawPixelScene(ctx,"escalator","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startStreet(code,start));
+}
+function startStreet(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"STREET LEVEL // 04","FIND THE<br><em>BUS STOP.</em>","The air is colder here. Look for the stop sign and wait for the right bus.", "metro-scene","BUS ROUTE · 148","BOARD THE BUS",()=>startBusScene(code,start));
+  drawPixelScene(ctx,"street","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startBusScene(code,start));
+}
 function startBusScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  panel.innerHTML='<p class="eyebrow">TRANSIT LOG // 148</p><h2>THE CITY<br><em>FADES AWAY.</em></h2><p class="journey-copy">The bus rattles north. Panel buildings give way to low houses, then to the dark line of trees.</p><div class="game-frame"><canvas id="bus-game" width="640" height="360" aria-label="Pixel art bus interior looking out at a snowy forest road"></canvas><div class="game-hud"><span>ROUTE 148</span><span>OSINOVAYA ROSHCHA · APPROACHING</span></div></div><p class="game-message">A FEW STOPS LATER, THE WINDOWS TURN DARK WITH PINE TREES.</p><button class="start-button" id="leave-bus">GET OFF THE BUS ↗</button>';
-  const ctx=panel.querySelector("#bus-game").getContext("2d");ctx.fillStyle="#17221b";ctx.fillRect(0,0,640,360);ctx.fillStyle="#d8e2d7";ctx.fillRect(0,0,640,180);
-  for(let i=0;i<13;i++){const x=i*55-10;ctx.fillStyle="#263f30";ctx.beginPath();ctx.moveTo(x,205);ctx.lineTo(x+28,65+(i%3)*20);ctx.lineTo(x+56,205);ctx.fill();ctx.fillStyle="#e8eee6";ctx.fillRect(x+23,75+(i%3)*20,10,7);}
-  ctx.fillStyle="#28332d";ctx.fillRect(0,205,640,155);ctx.fillStyle="#59645b";ctx.fillRect(0,220,640,140);ctx.fillStyle="#b7f34b";ctx.fillRect(0,0,8,360);ctx.fillRect(632,0,8,360);ctx.fillStyle="#d6b77c";ctx.fillRect(40,245,560,12);ctx.fillStyle="#1c2a21";ctx.fillRect(40,257,560,103);ctx.fillStyle="#b7f34b";ctx.font="bold 18px monospace";ctx.fillText("148",70,295);ctx.fillStyle="#e7eadf";ctx.font="12px monospace";ctx.fillText("OSINOVAYA ROSHCHA",70,322);
-  panel.querySelector("#leave-bus").addEventListener("click",()=>startForestScene(code,start));
+  const ctx=sceneShell(panel,"IN TRANSIT // 05","THE CITY<br><em>FADES AWAY.</em>","The bus rattles on. Buildings grow sparse. Dark tree silhouettes begin to fill the windows.", "metro-scene","BUS · 148 · EN ROUTE","GET OFF THE BUS",()=>startForestScene(code,start));
+  drawPixelScene(ctx,"bus","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
 }
-
 function startForestScene(code,start){
   const panel=document.querySelector(".journey-panel");
-  panel.innerHTML='<p class="eyebrow">LOCATION RECORD // 001</p><h2>THE TREES<br><em>ARE CLOSER NOW.</em></h2><p class="journey-copy">You step off the bus. The road is behind you. Follow the snowy path into Osinovaya Roshcha.</p><div class="game-frame"><canvas id="forest-game" width="640" height="360" aria-label="Pixel art snowy path through a pine forest"></canvas><div class="game-hud"><span>LOCATION 001</span><span>OSINOVAYA ROSHCHA</span></div></div><div class="touch-controls"><button data-move="-1">←</button><button data-move="1">→</button></div><p id="forest-message" class="game-message">THE FOREST BEGINS JUST BEYOND THE ROAD.</p><button class="text-button" id="restart-route">↻ RESTART JOURNEY</button>';
-  const canvas=panel.querySelector("#forest-game"),ctx=canvas.getContext("2d");let frogX=40,found=false;
-  const draw=()=>{ctx.fillStyle="#dce5d8";ctx.fillRect(0,0,640,360);for(let i=0;i<12;i++){const x=i*58-12;ctx.fillStyle="#253d2b";ctx.fillRect(x+20,80,10,190);ctx.beginPath();ctx.moveTo(x,180);ctx.lineTo(x+25,35);ctx.lineTo(x+50,180);ctx.fill();ctx.beginPath();ctx.moveTo(x+2,225);ctx.lineTo(x+25,85);ctx.lineTo(x+48,225);ctx.fill();}ctx.fillStyle="#b8c8ae";ctx.beginPath();ctx.moveTo(235,360);ctx.lineTo(275,170);ctx.lineTo(355,170);ctx.lineTo(420,360);ctx.fill();ctx.fillStyle="#8ebd48";ctx.fillRect(frogX,285,38,26);ctx.fillRect(frogX+3,278,12,12);ctx.fillRect(frogX+24,278,12,12);ctx.fillStyle="#101611";ctx.fillRect(frogX+8,282,4,5);ctx.fillRect(frogX+28,282,4,5);if(found){ctx.fillStyle="rgba(10,18,12,.8)";ctx.fillRect(100,105,440,90);ctx.fillStyle="#b7f34b";ctx.font="bold 20px monospace";ctx.fillText("WELCOME TO THE FOREST",135,145);ctx.fillStyle="#e7eadf";ctx.font="12px monospace";ctx.fillText("LOCATION RECORD 001 // FOUND",185,171);}};
-  const move=direction=>{if(found)return;frogX=Math.max(15,Math.min(570,frogX+direction*14));if(frogX>520){found=true;panel.querySelector("#forest-message").textContent="YOU HAVE REACHED THE FIRST FOREST RECORD.";}draw();};
-  const keydown=event=>{if(["ArrowLeft","ArrowRight","a","d","A","D"].includes(event.key))event.preventDefault();if(event.key==="ArrowRight"||event.key.toLowerCase()==="d")move(1);if(event.key==="ArrowLeft"||event.key.toLowerCase()==="a")move(-1);};window.addEventListener("keydown",keydown);
-  panel.querySelectorAll("[data-move]").forEach(button=>{button.addEventListener("click",()=>move(Number(button.dataset.move)));button.addEventListener("pointerdown",()=>{button.dataset.timer=String(window.setInterval(()=>move(Number(button.dataset.move)),130));});["pointerup","pointerleave","pointercancel"].forEach(name=>button.addEventListener(name,()=>{if(button.dataset.timer)window.clearInterval(Number(button.dataset.timer));}));});
-  panel.querySelector("#restart-route").addEventListener("click",()=>{window.removeEventListener("keydown",keydown);startWalkScene(code,start);});draw();
+  const ctx=sceneShell(panel,"FIELD RECORD // 06","YOU HAVE<br><em>ARRIVED.</em>","The road ends here. Snow gathers on the branches. The archive can finally reveal this place.", "metro-scene","LOCATION RECORD · "+code,"REVEAL LOCATION",()=>revealLocation(code));
+  drawPixelScene(ctx,"forest","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
+function revealLocation(code){
+  const panel=document.querySelector(".journey-panel");
+  const names={"001":"OSINOVAYA ROSHCHA"};
+  const name=names[code]||"UNKNOWN LOCATION";
+  panel.innerHTML='<p class="eyebrow">ARCHIVE RECORD // '+code+'</p><h2>YOU FOUND<br><em>'+name+'.</em></h2><p class="journey-copy">The journey is complete. This place is now part of your archive.</p><div class="route-ticket"><span>LOCATION RECORD</span><b>'+code+'</b><span>STATUS</span><b>VISITED</b></div><button class="start-button" id="return-home">RETURN TO ARCHIVE ↗</button>';
+  panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+}
+
 form.addEventListener("submit", event => {
   event.preventDefault();
-  const code = input.value.trim();
-  if (!/^\d{3}$/.test(code)) {
-    showFeedback("INVALID CODE FORMAT", "Please enter the three digits printed on your postcard.", "LOCATION RECORDS REQUIRE EXACTLY THREE DIGITS.", true);
-    input.focus(); return;
-  }
-  if (code === "404") {
-    showFeedback("ANOMALY RECORD RECOGNIZED", "FOREST NOT FOUND.", "This record is known to the archive. Its destination remains classified.", true); return;
-  }
-  if (!records.has(code)) {
-    showFeedback("ERROR 404 // RECORD NOT FOUND", "No location record matches this code.", "Check the number on your postcard and try again.", true); return;
-  }
-  if (code !== "001") {
-    showFeedback("RECORD FOUND // " + code, "This location is registered in the archive.", "ROUTE ACCESS: NOT YET AVAILABLE. The archive is still mapping this destination."); return;
-  }
+  const code=input.value.trim();
+  if(!/^\d{3}$/.test(code)){showFeedback("INVALID CODE FORMAT","Enter the three digits printed on your postcard.","LOCATION RECORDS REQUIRE EXACTLY THREE DIGITS.",true);input.focus();return;}
+  if(code==="404"){showFeedback("ANOMALY RECORD RECOGNIZED","FOREST NOT FOUND.","This record is known to the archive. Its destination remains classified.",true);return;}
+  if(!records.has(code)){showFeedback("ERROR 404 // RECORD NOT FOUND","No location record matches this code.","Check the number on your postcard and try again.",true);return;}
+  if(code!=="001"){showFeedback("RECORD FOUND // "+code,"This location is registered in the archive.","ROUTE ACCESS: NOT YET AVAILABLE. The archive is still mapping this destination.");return;}
   showDepartureChoice(code);
 });
