@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101611">
-  <title>LIMINAL SWAMP — Postal Exploration Service</title>
-  <meta name="description" content="A small archive of journeys to unknown places.">
+  <title>LIMINAL SWAMP — Почтовая служба исследований</title>
+  <meta name="description" content="Архив небольших путешествий к неизвестным местам.">
   <link rel="stylesheet" href="./style.css">
   <script src="./app.js" defer></script>
 </head>
 <body>
   <main class="shell">
     <header class="topline">
-      <a class="wordmark" href="./" aria-label="Liminal Swamp home">LIMINAL SWAMP<span>POSTAL EXPLORATION SERVICE</span></a>
-      <span class="system-status"><i></i> ARCHIVE SYSTEM ONLINE</span>
+      <a class="wordmark" href="./" aria-label="На главную LIMINAL SWAMP">LIMINAL SWAMP<span>ПОЧТОВАЯ СЛУЖБА ИССЛЕДОВАНИЙ</span></a>
+      <span class="system-status"><i></i> АРХИВНАЯ СИСТЕМА В СЕТИ</span>
     </header>
 
     <section class="entry" aria-labelledby="page-title">
@@ -21,26 +21,26 @@
         <span class="frog-eye left"></span><span class="frog-eye right"></span>
         <span class="frog-mouth"></span>
       </div>
-      <p class="eyebrow">INCOMING POSTAL RECORD</p>
-      <h1 id="page-title">A PLACE IS<br><em>WAITING</em> FOR YOU.</h1>
-      <p class="intro">Every postcard carries a location code.<br>Enter the code to access its journey.</p>
+      <p class="eyebrow">ВХОДЯЩАЯ ПОЧТОВАЯ ЗАПИСЬ</p>
+      <h1 id="page-title">ГДЕ-ТО<br><em>ЖДЁТ</em> ТЕБЯ МЕСТО.</h1>
+      <p class="intro">На каждой открытке есть код места.<br>Введите его, чтобы начать путешествие.</p>
 
       <form id="code-form" novalidate>
-        <label for="location-code">LOCATION RECORD NUMBER</label>
+        <label for="location-code">НОМЕР ЗАПИСИ О МЕСТЕ</label>
         <div class="input-row">
           <input id="location-code" name="code" type="text" inputmode="numeric" autocomplete="off"
             maxlength="3" pattern="[0-9]{3}" placeholder="000" aria-describedby="code-help feedback" required>
-          <button type="submit">ACCESS <span aria-hidden="true">↗</span></button>
+          <button type="submit">ОТКРЫТЬ <span aria-hidden="true">↗</span></button>
         </div>
-        <p id="code-help" class="hint">THREE DIGITS · FOUND ON YOUR POSTCARD</p>
+        <p id="code-help" class="hint">ТРИ ЦИФРЫ · ИЩИТЕ НА ОТКРЫТКЕ</p>
       </form>
 
       <section id="feedback" class="feedback" aria-live="polite" hidden></section>
     </section>
 
     <footer class="footer">
-      <span>FIELD ARCHIVE // SPB</span>
-      <span>UNKNOWN PLACES AWAIT.</span>
+      <span>ПОЛЕВОЙ АРХИВ // СПБ</span>
+      <span>НЕИЗВЕСТНЫЕ МЕСТА ЖДУТ.</span>
       <span class="version">BUILD 001.0</span>
     </footer>
   </main>
