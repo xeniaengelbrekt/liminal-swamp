@@ -227,6 +227,10 @@ function startForestScene(code,start){
   panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
 function revealLocation(code){
+  if (activeSceneCleanup) {
+    activeSceneCleanup();
+    activeSceneCleanup = null;
+  }
   const panel=document.querySelector(".journey-panel");
   const names={"001":"OSINOVAYA ROSHCHA"};
   const name=names[code]||"UNKNOWN LOCATION";
@@ -250,7 +254,7 @@ form.addEventListener("submit", event => {
 // every scene with the keyboard or the on-screen controls.
 let activeSceneCleanup = null;
 const baseDrawPixelScene = drawPixelScene;
-drawPixelScene = function(ctx, type, label) {
+drawPixelScene = function(ctx, type, label, options = {}) {
   if (activeSceneCleanup) activeSceneCleanup();
   baseDrawPixelScene(ctx, type, label);
 
@@ -258,6 +262,19 @@ drawPixelScene = function(ctx, type, label) {
   const frame = canvas.parentElement;
   const background = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const actor = { x: type === "forest" ? 460 : 125, y: type === "forest" ? 430 : 390 };
+  const goals = {
+    entrance: { x: 760, y: 405, label: "ENTRANCE" },
+    platform: { x: 700, y: 300, label: "PLATFORM" },
+    train: { x: 820, y: 365, label: "DOOR" },
+    escalator: { x: 780, y: 435, label: "EXIT" },
+    street: { x: 750, y: 280, label: "STOP" },
+    bus: { x: 820, y: 390, label: "DOOR" },
+    forest: { x: 720, y: 430, label: "TRAIL" }
+  };
+  const goal = options.goal || goals[type] || goals.forest;
+  const nextButton = canvas.closest(".journey-panel").querySelector("#scene-next");
+  let nearGoal = false;
+  nextButton.disabled = true;
   const pressed = new Set();
   let raf = 0;
   let last = 0;
@@ -272,11 +289,27 @@ drawPixelScene = function(ctx, type, label) {
   controlHint.className = "control-hint";
   controlHint.textContent = "MOVE WITH WASD / ARROW KEYS";
   frame.append(controlHint);
+  const gameMessage = document.createElement("p");
+  gameMessage.className = "game-message";
+  gameMessage.setAttribute("aria-live", "polite");
+  gameMessage.textContent = "EXPLORE THE AREA. FIND THE GREEN SIGNAL.";
+  frame.append(gameMessage);
+  const interactButton = document.createElement("button");
+  interactButton.type = "button";
+  interactButton.className = "interact-button";
+  interactButton.textContent = "E // INTERACT";
+  interactButton.disabled = true;
+  frame.append(interactButton);
+  const activate = () => {
+    if (!nextButton.disabled) nextButton.click();
+  };
+  interactButton.addEventListener("click", activate);
 
   const onKeyDown = event => {
     const key = event.key.toLowerCase();
     const map = { arrowup:"up", w:"up", arrowdown:"down", s:"down", arrowleft:"left", a:"left", arrowright:"right", d:"right" };
     if (map[key]) { event.preventDefault(); pressed.add(map[key]); }
+    if (key === "e" && !event.repeat) { event.preventDefault(); activate(); }
   };
   const onKeyUp = event => {
     const key = event.key.toLowerCase();
@@ -325,6 +358,18 @@ drawPixelScene = function(ctx, type, label) {
         ctx.fillRect(x, y, 34 + (i % 3) * 18, 2);
       }
     }
+    const pulse = .5 + Math.sin(ambienceTick * .055) * .5;
+    ctx.fillStyle = "rgba(183,243,75," + (.10 + pulse * .12) + ")";
+    ctx.fillRect(goal.x - 28, goal.y - 42, 56, 32);
+    ctx.fillStyle = "#b7f34b";
+    ctx.fillRect(goal.x - 24, goal.y - 38, 48, 24);
+    ctx.fillStyle = "#101611";
+    ctx.font = "bold 10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("E", goal.x, goal.y - 21);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(183,243,75,.75)";
+    ctx.fillRect(goal.x - 2, goal.y - 12, 4, 30);
     const bob = Math.sin(walking) > 0 ? 2 : 0;
     ctx.fillStyle = "rgba(12,24,15,.35)";
     ctx.fillRect(actor.x - 3, actor.y + 35, 38, 6);
@@ -350,6 +395,15 @@ drawPixelScene = function(ctx, type, label) {
     if (pressed.has("down")) actor.y += speed;
     actor.x = Math.max(12, Math.min(canvas.width - 48, actor.x));
     actor.y = Math.max(90, Math.min(canvas.height - 42, actor.y));
+    const inRange = Math.hypot(actor.x + 17 - goal.x, actor.y + 22 - goal.y) < 62;
+    if (inRange !== nearGoal) {
+      nearGoal = inRange;
+      nextButton.disabled = !nearGoal;
+      interactButton.disabled = !nearGoal;
+      gameMessage.textContent = nearGoal
+        ? "SIGNAL FOUND // PRESS E OR INTERACT TO CONTINUE."
+        : "EXPLORE THE AREA. FIND THE GREEN SIGNAL.";
+    }
     if (pressed.size) walking += .22 * dt;
     drawFrog();
     raf = requestAnimationFrame(tick);
@@ -362,6 +416,8 @@ drawPixelScene = function(ctx, type, label) {
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("keyup", onKeyUp);
     window.removeEventListener("blur", onBlur);
+    interactButton.removeEventListener("click", activate);
     controls.remove();
+    interactButton.remove();
   };
 };
