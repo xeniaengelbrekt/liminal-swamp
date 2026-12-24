@@ -77,7 +77,7 @@ function metroPath(from) {
     ["Sadovaya","Sennaya Ploshchad"],
     ["Sadovaya","Spasskaya"],
     ["Zvenigorodskaya","Pushkinskaya"],
-    ["Sportivnaya","Admiralteyskaya"]
+    ["Kirovsky Zavod","Putilovskaya"]
   ];
   interchanges.forEach(([a,b])=>{if(a!==b){add(a,b,"transfer");add(b,a,"transfer");}});
   const target="Prospekt Prosveshcheniya";
