@@ -400,3 +400,98 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .archive-card p { margin-right:82px; font-size:13px; }
   .archive-bottom { flex-direction:column; }
 }
+
+
+/* Optional world inspection and recovered field notes */
+.inspect-button {
+  display:block;
+  width:min(100% - 24px, 360px);
+  min-height:40px;
+  margin:4px auto 7px;
+  border:1px solid rgba(183,243,75,.55);
+  background:rgba(183,243,75,.08);
+  color:var(--green);
+  font:700 8px 'IBM Plex Mono',monospace;
+  letter-spacing:.14em;
+}
+.inspect-button:hover:not(:disabled) {
+  background:var(--green);
+  color:#101611;
+}
+.inspect-button:disabled {
+  opacity:.3;
+  cursor:not-allowed;
+}
+.trace-counter {
+  margin:2px auto 6px;
+  color:#718276;
+  text-align:center;
+  font:7px 'IBM Plex Mono',monospace;
+  letter-spacing:.16em;
+}
+.field-note {
+  position:absolute;
+  z-index:5;
+  left:50%;
+  top:50%;
+  width:min(82%,540px);
+  transform:translate(-50%,-50%);
+  padding:22px 24px 18px;
+  border:1px solid rgba(183,243,75,.68);
+  background:rgba(13,22,16,.97);
+  box-shadow:0 12px 55px rgba(0,0,0,.62),inset 0 0 0 4px rgba(183,243,75,.035);
+  color:#e7eadf;
+}
+.field-note[hidden] { display:none !important; }
+.field-note-label {
+  display:block;
+  margin-bottom:13px;
+  color:var(--green);
+  font:8px 'IBM Plex Mono',monospace;
+  letter-spacing:.18em;
+}
+.field-note strong {
+  display:block;
+  margin-bottom:9px;
+  font:700 13px 'IBM Plex Mono',monospace;
+  letter-spacing:.06em;
+}
+.field-note p {
+  margin:0 0 18px;
+  color:#c2cec1;
+  font:13px/1.65 'Space Grotesk',sans-serif;
+}
+.field-note-close {
+  min-height:34px;
+  padding:0 13px;
+  border:1px solid rgba(183,243,75,.45);
+  background:transparent;
+  color:var(--green);
+  font:8px 'IBM Plex Mono',monospace;
+  letter-spacing:.14em;
+}
+.archive-notes {
+  margin-top:18px;
+  padding-top:10px;
+  border-top:1px dashed rgba(183,243,75,.22);
+}
+.archive-note-entry {
+  margin:10px 0 13px;
+  padding-left:10px;
+  border-left:2px solid rgba(183,243,75,.35);
+}
+.archive-note-entry b {
+  color:#d5dfd1;
+  font-size:8px;
+}
+.archive-note-entry p {
+  margin:4px 0 0;
+  max-width:100%;
+  color:#8fa092;
+  font-size:11px;
+}
+@media (max-width:600px) {
+  .field-note { width:calc(100% - 24px); padding:18px 16px 14px; }
+  .field-note p { font-size:12px; }
+  .inspect-button { width:calc(100% - 16px); }
+}
