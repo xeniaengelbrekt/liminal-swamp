@@ -842,9 +842,25 @@ function revealLocation(code){
     activeSceneCleanup = null;
   }
   const panel=document.querySelector(".journey-panel");
-  const names={"001":"OSINOVAYA ROSHCHA","893":"SHUVALOVSKY PARK","052":"KOMAROVSKY BEREG"};
-  const name=names[code]||"UNKNOWN LOCATION";
-  panel.innerHTML='<p class="eyebrow">ARCHIVE RECORD // '+code+'</p><h2>YOU FOUND<br><em>'+name+'.</em></h2><p class="journey-copy">The journey is complete. This place is now part of your archive.</p><div class="route-ticket"><span>LOCATION RECORD</span><b>'+code+'</b><span>STATUS</span><b>VISITED</b></div><button class="start-button" id="return-home">RETURN TO ARCHIVE ↗</button>';
+  const archive={
+    "001":{
+      name:"OSINOVAYA ROSHCHA",
+      note:"A quiet pine woodland beyond the northern edge of the city.",
+      terrain:"PINE WOODS · WINTER ROAD · SNOW"
+    },
+    "893":{
+      name:"SHUVALOVSKY PARK",
+      note:"An old landscape park hidden behind the new residential quarter.",
+      terrain:"OLD TREES · HILLS · RESIDENTIAL EDGE"
+    },
+    "052":{
+      name:"KOMAROVSKY BEREG",
+      note:"A coastal pine forest, wooden ecological paths and the open water beyond.",
+      terrain:"PINES · BOARDWALK · GULF SHORE"
+    }
+  };
+  const record=archive[code]||{name:"UNKNOWN LOCATION",note:"The archive has no field notes for this record.",terrain:"UNCLASSIFIED"};
+  panel.innerHTML='<p class="eyebrow">ARCHIVE RECORD // '+code+' // RECOVERED</p><h2>YOU FOUND<br><em>'+record.name+'.</em></h2><div class="archive-card"><div class="archive-stamp">FIELD<br>RECORD</div><span class="archive-label">FIELD NOTES</span><p>'+record.note+'</p><span class="archive-label">TERRAIN</span><b>'+record.terrain+'</b><div class="archive-bottom"><span>LOCATION RECORD № '+code+'</span><span>STATUS · VISITED</span></div></div><p class="journey-copy">The journey is complete. This place is now part of your archive.</p><button class="start-button" id="return-home">RETURN TO ARCHIVE ↗</button>';
   panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
 }
 
