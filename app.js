@@ -208,8 +208,11 @@ function showRouteIntro(code,start,itinerary) {
     : route.afterMetro==="walk" ? "ON FOOT FROM THE STATION"
     : route.afterMetro==="rail" ? "FINLYANDSKY RAILWAY STATION"
     : "BUS ROUTE 148";
+  const routeDetails=firstRide
+    ? '<span>FIRST LINE</span><b>'+line.name+'</b><span>NEXT STOP</span><b>'+firstConnection.toUpperCase()+'</b>'
+    : '<span>FIRST CONNECTION</span><b>'+firstConnection+'</b>';
   const startAction=firstRide?"ENTER THE METRO ↗":"START THE JOURNEY ↗";
-  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">The destination remains hidden. The archive will show each next step only when you need it.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b><span>FIRST CONNECTION</span><b>'+(line?line.name:firstConnection)+'</b><span>NEXT STOP</span><b>'+firstConnection.toUpperCase()+'</b><p class="route-note">Transfer instructions will appear at the correct station.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
+  panel.innerHTML='<p class="eyebrow">ROUTE PREPARED // RECORD '+code+'</p><h2>FOLLOW THE<br><em>GREEN SIGNAL.</em></h2><p class="journey-copy">The destination remains hidden. The archive will show each next step only when you need it.</p><div class="route-ticket"><span>STARTING POINT</span><b>'+start.toUpperCase()+'</b>'+routeDetails+'<p class="route-note">Transfer instructions will appear at the correct station.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
 }
 
@@ -498,7 +501,7 @@ function drawPixelScene(ctx,type,label) {
     rect(385,230,190,20,"#263a30");
     rect(401,214,158,17,"#718678");
     rect(420,215,120,13,"#b7f34b");
-    txt("PARK",480,226,10,"#17231d","center");
+    txt("TRAIL",480,226,10,"#17231d","center");
     for(let i=0;i<20;i++) rect((i*47)%960,15+(i*79)%250,3,3,"#eff2e8");
   } else if(type==="railstation"){
     rect(0,0,w,h,"#24342d");
@@ -577,7 +580,7 @@ function drawPixelScene(ctx,type,label) {
     rect(440,401,5,91,"#18251d");
     sign(302,17,356,"VYBORG DIRECTION",label.toUpperCase(),"#a98262");
     for(let i=0;i<12;i++){
-      const x=(i*111+ambience)%960;
+      const x=(i*111)%960;
       rect(x,320-(i%3)*15,32,2,"rgba(183,243,75,.38)");
     }
   } else if(type==="komarovo"){
@@ -753,7 +756,7 @@ function startShuvalovskyWalk(code,start){
 
 function startParkApproach(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"EDGE OF THE PARK // 05","WHERE THE<br><em>FENCES END.</em>","The apartment blocks thin out. A darker line of old trees begins beyond the road. Find the entrance and follow the path inside.","metro-scene","ON FOOT · PARK EDGE","ENTER THE TREES");
+  const ctx=sceneShell(panel,"WOODLAND EDGE // 05","WHERE THE<br><em>FENCES END.</em>","The apartment blocks thin out. A darker line of old trees begins beyond the road. Find the entrance and follow the path inside.","metro-scene","ON FOOT · PARK EDGE","ENTER THE TREES");
   drawPixelScene(ctx,"parkedge","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
 }
@@ -768,7 +771,7 @@ function startFinlandskyStation(code,start){
 function startSuburbanPlatform(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"VYBORG DIRECTION // 05","WAIT FOR THE<br><em>SUBURBAN TRAIN.</em>","The platform opens toward the tracks. Check the board for a train stopping at the coast-side station shown in your sealed route.","metro-scene","FINLYANDSKY · SUBURBAN","BOARD THE TRAIN");
-  drawPixelScene(ctx,"railplatform","SEA LINE");
+  drawPixelScene(ctx,"railplatform","NORTHBOUND");
   panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanTrain(code,start));
 }
 
@@ -781,7 +784,7 @@ function startSuburbanTrain(code,start){
 
 function startKomarovoWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"COASTAL SETTLEMENT // 07","THROUGH THE<br><em>PINE STREETS.</em>","Leave the railway platform and follow the quiet streets toward the shore-side trail. The forest begins between the houses.","metro-scene","ON FOOT · KOMAROVO","FIND THE TRAIL");
+  const ctx=sceneShell(panel,"COASTAL SETTLEMENT // 07","THROUGH THE<br><em>PINE STREETS.</em>","Leave the railway platform and follow the quiet streets toward the shore-side trail. The forest begins between the houses.","metro-scene","ON FOOT · FIELD ROUTE","FIND THE TRAIL");
   drawPixelScene(ctx,"komarovo","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoBoardwalk(code,start));
 }
