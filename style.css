@@ -495,3 +495,74 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .field-note p { font-size:12px; }
   .inspect-button { width:calc(100% - 16px); }
 }
+
+
+/* The city stays monochrome until the first step into the protected woodland. */
+.game-frame {
+  transition: filter 1.8s ease;
+}
+.game-frame:not(.forest-awake) {
+  filter: grayscale(1);
+}
+.game-frame.forest-awake {
+  filter: grayscale(0);
+}
+
+/* Clear movement pad with a dedicated jump action. */
+.touch-controls {
+  display:grid;
+  grid-template-columns:repeat(3,58px) 92px;
+  grid-template-rows:48px 48px;
+  gap:5px;
+  width:max-content;
+  max-width:100%;
+  justify-content:center;
+  align-items:center;
+  margin:12px auto 5px;
+}
+.touch-controls button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:58px;
+  min-width:58px;
+  height:46px;
+  padding:0;
+  font:600 19px 'IBM Plex Mono',monospace;
+  user-select:none;
+  -webkit-user-select:none;
+  touch-action:none;
+}
+.touch-controls button[data-dir="up"] {grid-column:2;grid-row:1;}
+.touch-controls button[data-dir="left"] {grid-column:1;grid-row:2;}
+.touch-controls button[data-dir="down"] {grid-column:2;grid-row:2;}
+.touch-controls button[data-dir="right"] {grid-column:3;grid-row:2;}
+.touch-controls button[data-action="jump"] {
+  grid-column:4;
+  grid-row:1 / span 2;
+  width:92px;
+  min-width:92px;
+  height:99px;
+  font-size:9px;
+  line-height:1.4;
+  letter-spacing:.04em;
+  white-space:normal;
+}
+.rail-choice small {line-height:1.65;}
+@media (max-width:600px) {
+  .touch-controls {
+    grid-template-columns:repeat(3,52px) minmax(70px,82px);
+    grid-template-rows:46px 46px;
+    gap:4px;
+  }
+  .touch-controls button {
+    width:52px;
+    min-width:52px;
+    height:44px;
+  }
+  .touch-controls button[data-action="jump"] {
+    width:100%;
+    min-width:70px;
+    height:94px;
+  }
+}
