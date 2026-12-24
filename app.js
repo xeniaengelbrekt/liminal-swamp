@@ -219,6 +219,7 @@ function showRouteIntro(code,start,itinerary) {
 
 
 let journeyStage=0;
+const fieldNotes=[];
 function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText) {
   journeyStage+=1;
   const stageLabel="STAGE "+String(journeyStage).padStart(2,"0");
@@ -919,7 +920,7 @@ function revealLocation(code){
     }
   };
   const record=archive[code]||{name:"UNKNOWN LOCATION",note:"The archive has no field notes for this record.",terrain:"UNCLASSIFIED"};
-  panel.innerHTML='<p class="eyebrow">ARCHIVE RECORD // '+code+' // RECOVERED</p><h2>YOU FOUND<br><em>'+record.name+'.</em></h2><div class="archive-card"><div class="archive-stamp">FIELD<br>RECORD</div><span class="archive-label">FIELD NOTES</span><p>'+record.note+'</p><span class="archive-label">TERRAIN</span><b>'+record.terrain+'</b><div class="archive-bottom"><span>LOCATION RECORD № '+code+'</span><span>STATUS · VISITED</span></div></div><p class="journey-copy">The journey is complete. This place is now part of your archive.</p><button class="start-button" id="return-home">RETURN TO ARCHIVE ↗</button>';
+  panel.innerHTML='<p class="eyebrow">ARCHIVE RECORD // '+code+' // RECOVERED</p><h2>YOU FOUND<br><em>'+record.name+'.</em></h2><div class="archive-card"><div class="archive-stamp">FIELD<br>RECORD</div><span class="archive-label">FIELD NOTES</span><p>'+record.note+'</p><span class="archive-label">TERRAIN</span><b>'+record.terrain+'</b><div class="archive-notes">'+(fieldNotes.length?'<span class="archive-label">RECOVERED FIELD NOTES · '+fieldNotes.length+'</span>'+fieldNotes.map(note=>'<div class="archive-note-entry"><b>'+note.title+'</b><p>'+note.text+'</p></div>').join(""):'<span class="archive-label">NO OPTIONAL FIELD NOTES RECOVERED</span>')+'</div><div class="archive-bottom"><span>LOCATION RECORD № '+code+'</span><span>STATUS · VISITED</span></div></div><p class="journey-copy">The journey is complete. This place is now part of your archive.</p><button class="start-button" id="return-home">RETURN TO ARCHIVE ↗</button>';
   panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
 }
 
@@ -969,6 +970,64 @@ drawPixelScene = function(ctx,type,label) {
     shoreline:{x:500,y:270,marker:"SHORE",hint:"Follow the boardwalk to the pale edge of the water."}
   };
   const goal=goals[type]||goals.forest;
+
+  const inspectables = {
+    moscowstation:[
+      {id:"clock",x:480,y:260,marker:"CLOCK",title:"THE CLOCK THAT WAITS",text:"The minute hand moves, but the second hand hesitates at the same place. Nobody in the square seems to notice."}
+    ],
+    entrance:[
+      {id:"poster",x:235,y:255,marker:"POSTER",title:"A LAYER OF OLD POSTERS",text:"Several paper notices overlap here. The top one has been torn away carefully, leaving only a pale rectangle underneath."}
+    ],
+    platform:[
+      {id:"diagram",x:145,y:160,marker:"MAP",title:"THE ROUTE DIAGRAM",text:"One thin green line has been drawn over the printed map. It ends before the edge of the paper."}
+    ],
+    train:[
+      {id:"reflection",x:625,y:250,marker:"GLASS",title:"THE WINDOW REFLECTION",text:"For a moment, the reflection shows an empty carriage. Then your little green silhouette appears, half a second late."}
+    ],
+    transfer:[
+      {id:"tile",x:310,y:430,marker:"TILE",title:"THE MISPLACED TILE",text:"A single floor tile is warmer than the rest. Beneath it, the green stripe continues in a direction the signs do not show."}
+    ],
+    escalator:[
+      {id:"notice",x:165,y:315,marker:"NOTICE",title:"THE EMERGENCY NOTICE",text:"The paper is sun-faded. The diagram shows an extra landing that does not seem to exist in this station."}
+    ],
+    street:[
+      {id:"timetable",x:650,y:170,marker:"PAPER",title:"THE WEATHERED TIMETABLE",text:"The printed times have blurred in the damp. Someone has added a small hand-drawn arrow pointing away from the city."}
+    ],
+    bus:[
+      {id:"ticket",x:180,y:370,marker:"TICKET",title:"A TICKET ON THE FLOOR",text:"The ticket is blank on both sides. A tiny pine needle is pressed into the paper as if it were a bookmark."}
+    ],
+    courtyard:[
+      {id:"noticeboard",x:155,y:275,marker:"BOARD",title:"THE COURTYARD NOTICEBOARD",text:"A row of announcements advertises repairs, lost keys and a meeting that took place tomorrow."}
+    ],
+    parkedge:[
+      {id:"fence",x:270,y:285,marker:"SIGN",title:"THE RUSTED SIGN",text:"The paint has peeled away. Only three words remain: KEEP THE PATH."}
+    ],
+    railstation:[
+      {id:"departures",x:480,y:135,marker:"BOARD",title:"THE DEPARTURES BOARD",text:"Every row is readable except one. Its destination field is filled with a slow blinking cursor."}
+    ],
+    railplatform:[
+      {id:"bench",x:235,y:390,marker:"BENCH",title:"THE EMPTY BENCH",text:"A scarf is folded neatly on the bench. It is dry, although the snow around it is not."}
+    ],
+    suburbantrain:[
+      {id:"frost",x:270,y:240,marker:"GLASS",title:"A CLEAR PATCH IN THE FROST",text:"Someone has wiped a small circle in the window. Beyond it, the trees seem to repeat in exactly the same order."}
+    ],
+    komarovo:[
+      {id:"mailbox",x:205,y:345,marker:"BOX",title:"THE OLD MAILBOX",text:"The mailbox is empty except for a postcard with no address and a stamp from a country that does not exist."}
+    ],
+    boardwalk:[
+      {id:"marker",x:330,y:350,marker:"POST",title:"THE TRAIL MARKER",text:"A wooden marker leans toward the water. Its number has been scratched out, but the arrow is still fresh."}
+    ],
+    shoreline:[
+      {id:"float",x:215,y:275,marker:"FOUND",title:"SOMETHING LEFT BY THE WATER",text:"A small glass float rests between the stones. It is full of dry air and smells faintly of pine."}
+    ],
+    forest:[
+      {id:"prints",x:240,y:360,marker:"TRACE",title:"FOOTPRINTS IN THE SNOW",text:"The footprints arrive from the trees, circle once, and stop. There is no return trail."}
+    ]
+  };
+  const sceneObjects=inspectables[type]||[];
+  const discoveredHere=new Set();
+  let activeObject=null;
+
   const actor={x:125,y:type==="escalator"?420:405,facing:"right"};
   const nextButton=panel.querySelector("#scene-next");
   const originalButtonText=nextButton.textContent.trim();
@@ -992,6 +1051,28 @@ drawPixelScene = function(ctx,type,label) {
   message.textContent=goal.hint;
   frame.append(message);
 
+  const inspectButton=document.createElement("button");
+  inspectButton.type="button";
+  inspectButton.className="inspect-button";
+  inspectButton.textContent="INSPECT OBJECT";
+  inspectButton.disabled=true;
+  frame.append(inspectButton);
+
+  const notePanel=document.createElement("div");
+  notePanel.className="field-note";
+  notePanel.hidden=true;
+  notePanel.setAttribute("aria-live","polite");
+  notePanel.innerHTML='<span class="field-note-label">FIELD NOTE // RECOVERED</span><strong></strong><p></p><button type="button" class="field-note-close">CLOSE NOTE</button>';
+  frame.append(notePanel);
+  const noteTitle=notePanel.querySelector("strong");
+  const noteText=notePanel.querySelector("p");
+  notePanel.querySelector(".field-note-close").addEventListener("click",()=>notePanel.hidden=true);
+
+  const traceCounter=document.createElement("p");
+  traceCounter.className="trace-counter";
+  traceCounter.textContent="OPTIONAL TRACE // 0 FOUND";
+  frame.append(traceCounter);
+
   const clampActor=()=>{
     actor.x=Math.max(16,Math.min(canvas.width-48,actor.x));
     actor.y=Math.max(78,Math.min(canvas.height-48,actor.y));
@@ -1009,7 +1090,11 @@ drawPixelScene = function(ctx,type,label) {
     const key=event.key.toLowerCase();
     const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
     if(map[key]){event.preventDefault();pressed.add(map[key]);}
-    if(key==="e"&&!event.repeat&&!nextButton.disabled){event.preventDefault();nextButton.click();}
+    if(key==="e"&&!event.repeat){
+      event.preventDefault();
+      if(activeObject){inspectObject(activeObject);}
+      else if(!nextButton.disabled){nextButton.click();}
+    }
   };
   const onKeyUp=event=>{
     const key=event.key.toLowerCase();
@@ -1034,7 +1119,38 @@ drawPixelScene = function(ctx,type,label) {
     button.addEventListener("pointercancel",stop);
   });
 
+  function inspectObject(object){
+    if(!object) return;
+    if(!discoveredHere.has(object.id)){
+      discoveredHere.add(object.id);
+      fieldNotes.push({title:object.title,text:object.text,scene:type});
+      traceCounter.textContent="OPTIONAL TRACE // "+discoveredHere.size+" FOUND";
+    }
+    noteTitle.textContent=object.title;
+    noteText.textContent=object.text;
+    notePanel.hidden=false;
+    message.textContent="FIELD NOTE RECOVERED // "+object.title;
+    message.classList.add("is-active");
+    inspectButton.textContent="READ FIELD NOTE";
+  }
+  inspectButton.addEventListener("click",()=>inspectObject(activeObject));
+
   function drawGoal() {
+    sceneObjects.forEach((object,index)=>{
+      if(discoveredHere.has(object.id)) return;
+      const pulse=.5+Math.sin(ambience*.08+index)*.5;
+      ctx.fillStyle="rgba(183,243,75,"+(.08+pulse*.11)+")";
+      ctx.fillRect(object.x-18,object.y-22,36,32);
+      ctx.fillStyle="#253a2d";
+      ctx.fillRect(object.x-13,object.y-17,26,22);
+      ctx.fillStyle="#b7f34b";
+      ctx.font="bold 10px monospace";
+      ctx.textAlign="center";
+      ctx.fillText("?",object.x,object.y-2);
+      ctx.textAlign="left";
+      ctx.fillStyle="rgba(183,243,75,.72)";
+      ctx.fillRect(object.x-1,object.y+6,3,7);
+    });
     if(type==="bus"&&busDoorProgress<1) return;
     if(type==="suburbantrain"&&railDoorProgress<1) return;
     const pulse=.5+Math.sin(ambience*.07)*.5;
@@ -1272,6 +1388,20 @@ drawPixelScene = function(ctx,type,label) {
     clampActor();
     const reached=Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
     if(reached!==nearGoal) nearGoal=reached;
+    let closest=null,closestDistance=Infinity;
+    sceneObjects.forEach(object=>{
+      if(discoveredHere.has(object.id)) return;
+      const distance=Math.hypot(actor.x+17-object.x,actor.y+15-object.y);
+      if(distance<64&&distance<closestDistance){closest=object;closestDistance=distance;}
+    });
+    activeObject=closest;
+    inspectButton.disabled=!activeObject;
+    if(activeObject){
+      inspectButton.textContent="INSPECT // "+activeObject.marker;
+      message.textContent="OBJECT FOUND // PRESS E OR INSPECT TO READ.";
+    } else {
+      inspectButton.textContent="INSPECT OBJECT";
+    }
     const trainReady=type!=="platform"||ambience>=165;
     if(type==="train"&&nearGoal) doorProgress=Math.min(1,doorProgress+.06);
     else if(!nearGoal) doorProgress=0;
@@ -1287,7 +1417,9 @@ drawPixelScene = function(ctx,type,label) {
     const canProceed=nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady;
     nextButton.disabled=!canProceed;
     nextButton.textContent=canProceed?originalButtonText:"FIND THE GREEN MARKER";
-    if(!nearGoal){
+    if(activeObject){
+      message.textContent="OBJECT FOUND // PRESS E OR INSPECT TO READ.";
+    } else if(!nearGoal){
       message.textContent=goal.hint;
     } else if(type==="platform"&&!trainReady){
       message.textContent="TRAIN APPROACHING // WAIT ON THE PLATFORM.";
@@ -1318,5 +1450,8 @@ drawPixelScene = function(ctx,type,label) {
     window.removeEventListener("keyup",onKeyUp);
     window.removeEventListener("blur",onBlur);
     controls.remove();
+    inspectButton.remove();
+    notePanel.remove();
+    traceCounter.remove();
   };
 };
