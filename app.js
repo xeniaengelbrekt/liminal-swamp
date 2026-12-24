@@ -480,9 +480,10 @@ function startTransfer(code,start,itinerary,transferIndex){
   const transfer=itinerary[transferIndex];
   const fromLine=metroLine(transfer.fromLine);
   const toLine=metroLine(transfer.toLine);
-  const heading="LINE "+toLine.id+" · "+toLine.name.split("·")[1].trim();
-  const direction=transfer.fromStation.toUpperCase()+" → "+transfer.toStation.toUpperCase();
-  const copy="This is your transfer. Follow the signs through the underground passage and change to the "+toLine.name+".";
+  const sameStation=transfer.fromStation===transfer.toStation;
+  const copy=sameStation
+    ? "Stay inside the station and follow the signs for "+toLine.name+"."
+    : "Follow the underground passage from "+transfer.fromStation+" to "+transfer.toStation+", then change to "+toLine.name+".";
   const ctx=sceneShell(panel,"INTERCHANGE // "+transfer.fromStation.toUpperCase(),"CHANGE<br><em>THE LINE.</em>",copy,"metro-scene",fromLine.name+"  →  "+toLine.name,"FOLLOW TRANSFER SIGNS");
   drawPixelScene(ctx,"transfer",toLine.id+"|"+transfer.toStation);
   panel.querySelector("#scene-next").addEventListener("click",()=>{
