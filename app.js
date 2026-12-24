@@ -243,3 +243,96 @@ form.addEventListener("submit", event => {
   if(code!=="001"){showFeedback("RECORD FOUND // "+code,"This location is registered in the archive.","ROUTE ACCESS: NOT YET AVAILABLE. The archive is still mapping this destination.");return;}
   showDepartureChoice(code);
 });
+
+
+// --- Playable traveller layer ------------------------------------------------
+// The original scenes remain the backdrop; the frog can now be moved inside
+// every scene with the keyboard or the on-screen controls.
+let activeSceneCleanup = null;
+const baseDrawPixelScene = drawPixelScene;
+drawPixelScene = function(ctx, type, label) {
+  if (activeSceneCleanup) activeSceneCleanup();
+  baseDrawPixelScene(ctx, type, label);
+
+  const canvas = ctx.canvas;
+  const frame = canvas.parentElement;
+  const background = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const actor = { x: type === "forest" ? 460 : 125, y: type === "forest" ? 430 : 390 };
+  const pressed = new Set();
+  let raf = 0;
+  let last = 0;
+  let walking = 0;
+
+  const controls = document.createElement("div");
+  controls.className = "touch-controls";
+  controls.setAttribute("aria-label", "Movement controls");
+  controls.innerHTML = '<button type="button" data-dir="up" aria-label="Move up">↑</button><button type="button" data-dir="left" aria-label="Move left">←</button><button type="button" data-dir="down" aria-label="Move down">↓</button><button type="button" data-dir="right" aria-label="Move right">→</button>';
+  frame.append(controls);
+
+  const onKeyDown = event => {
+    const key = event.key.toLowerCase();
+    const map = { arrowup:"up", w:"up", arrowdown:"down", s:"down", arrowleft:"left", a:"left", arrowright:"right", d:"right" };
+    if (map[key]) { event.preventDefault(); pressed.add(map[key]); }
+  };
+  const onKeyUp = event => {
+    const key = event.key.toLowerCase();
+    const map = { arrowup:"up", w:"up", arrowdown:"down", s:"down", arrowleft:"left", a:"left", arrowright:"right", d:"right" };
+    if (map[key]) pressed.delete(map[key]);
+  };
+  const onBlur = () => pressed.clear();
+  window.addEventListener("keydown", onKeyDown);
+  window.addEventListener("keyup", onKeyUp);
+  window.addEventListener("blur", onBlur);
+
+  controls.querySelectorAll("button").forEach(button => {
+    const dir = button.dataset.dir;
+    const start = event => { event.preventDefault(); pressed.add(dir); };
+    const stop = event => { event.preventDefault(); pressed.delete(dir); };
+    button.addEventListener("pointerdown", start);
+    button.addEventListener("pointerup", stop);
+    button.addEventListener("pointerleave", stop);
+    button.addEventListener("pointercancel", stop);
+  });
+
+  function drawFrog() {
+    ctx.putImageData(background, 0, 0);
+    const bob = Math.sin(walking) > 0 ? 2 : 0;
+    ctx.fillStyle = "rgba(12,24,15,.35)";
+    ctx.fillRect(actor.x - 3, actor.y + 35, 38, 6);
+    ctx.fillStyle = "#8ebd48";
+    ctx.fillRect(actor.x + 3, actor.y + bob, 28, 22);
+    ctx.fillRect(actor.x, actor.y - 7 + bob, 10, 12);
+    ctx.fillRect(actor.x + 23, actor.y - 7 + bob, 10, 12);
+    ctx.fillStyle = "#101611";
+    ctx.fillRect(actor.x + 3, actor.y - 4 + bob, 4, 5);
+    ctx.fillRect(actor.x + 25, actor.y - 4 + bob, 4, 5);
+    ctx.fillStyle = "#8ebd48";
+    ctx.fillRect(actor.x - 2, actor.y + 17 + bob, 9, 8);
+    ctx.fillRect(actor.x + 25, actor.y + 17 + bob, 9, 8);
+  }
+
+  function tick(time) {
+    const dt = Math.min((time - (last || time)) / 16.67, 2);
+    last = time;
+    const speed = 3.2 * dt;
+    if (pressed.has("left")) actor.x -= speed;
+    if (pressed.has("right")) actor.x += speed;
+    if (pressed.has("up")) actor.y -= speed;
+    if (pressed.has("down")) actor.y += speed;
+    actor.x = Math.max(12, Math.min(canvas.width - 48, actor.x));
+    actor.y = Math.max(90, Math.min(canvas.height - 42, actor.y));
+    if (pressed.size) walking += .22 * dt;
+    drawFrog();
+    raf = requestAnimationFrame(tick);
+  }
+  drawFrog();
+  raf = requestAnimationFrame(tick);
+
+  activeSceneCleanup = () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("keyup", onKeyUp);
+    window.removeEventListener("blur", onBlur);
+    controls.remove();
+  };
+};
