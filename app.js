@@ -173,12 +173,8 @@ function drawPixelScene(ctx,type,label) {
     ctx.fillStyle="#b8c8ae";ctx.beginPath();ctx.moveTo(300,540);ctx.lineTo(410,180);ctx.lineTo(560,180);ctx.lineTo(720,540);ctx.fill();
     rect(0,500,w,40,"#263f30");
   }
-  if(type!=="forest"){
-    // The little traveller: a simple pixel frog silhouette, never a destination clue.
-    rect(115,410,70,16,"#1e3426");rect(125,360,55,50,"#8ebd48");rect(130,345,17,20,"#8ebd48");rect(160,345,17,20,"#8ebd48");rect(136,350,6,8,"#101611");rect(165,350,6,8,"#101611");
-  } else {
-    rect(460,430,55,45,"#8ebd48");rect(465,418,17,18,"#8ebd48");rect(493,418,17,18,"#8ebd48");rect(470,423,5,7,"#101611");rect(498,423,5,7,"#101611");
-  }
+  // The moving traveller is drawn by the playable layer below.
+  // Keep the scene background free of a second, stationary frog.
 }
 
 function startMetroEntrance(code,start,steps){
