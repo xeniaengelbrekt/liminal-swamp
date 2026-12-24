@@ -436,6 +436,199 @@ function drawPixelScene(ctx,type,label) {
     rect(75,405,810,8,"#829688");
     sign(330,370,300,"IN TRANSIT","NEXT STOP","#b7f34b");
     for(let i=0;i<13;i++) rect(i*76+20,500,38,7,"#607568");
+  } else if(type==="courtyard"){
+    rect(0,0,w,h,"#9eafa3");
+    rect(0,0,w,335,"#b8c5b8");
+    rect(0,335,w,205,"#606f65");
+    for(let i=0;i<4;i++){
+      const x=i*250-40;
+      rect(x,72,218,285,"#56685e");
+      rect(x+10,84,198,273,"#829287");
+      rect(x+22,98,174,258,"#708277");
+      rect(x+28,110,162,20,"#52675a");
+      for(let row=0;row<5;row++) for(let col=0;col<4;col++){
+        const wx=x+37+col*38, wy=145+row*39;
+        rect(wx,wy,25,24,"#263b31");
+        rect(wx+3,wy+3,19,17,(row+col)%3===0?"#d1cda8":"#9eafa0");
+        rect(wx+12,wy,3,24,"#4c6054");
+      }
+      rect(x+4,352,210,14,"#394a40");
+    }
+    rect(0,420,w,120,"#45554b");
+    poly([[310,540],[390,340],[510,340],[680,540]],"#9fae9f");
+    poly([[360,540],[430,360],[480,360],[585,540]],"#d5d9c9");
+    for(let i=0;i<4;i++){
+      rect(82+i*235,385,90,35,"#303c35");
+      rect(94+i*235,373,64,17,"#758477");
+      rect(105+i*235,378,18,10,"#b6c4b5");
+      rect(137+i*235,378,18,10,"#b6c4b5");
+      rect(91+i*235,418,7,10,"#17231d");
+      rect(158+i*235,418,7,10,"#17231d");
+    }
+    for(let i=0;i<7;i++){
+      const x=45+i*145;
+      rect(x,267,7,135,"#263a2e");
+      rect(x-12,252,31,20,"#b8c9b8");
+      rect(x-8,256,23,12,"#e2e5d7");
+    }
+    for(let i=0;i<35;i++) rect((i*71)%960,30+(i*53)%500,2,2,"#e5e9dd");
+  } else if(type==="parkedge"){
+    rect(0,0,w,h,"#aebeb1");
+    rect(0,0,w,310,"#c7d2c7");
+    rect(0,310,w,230,"#52645a");
+    for(let i=0;i<18;i++){
+      const x=i*58-15;
+      tree(x+20,410+(i%3)*16,.76+(i%4)*.1,i%3?"#31533e":"#3f6848");
+    }
+    rect(0,397,w,143,"#5e7165");
+    poly([[320,540],[405,280],[560,280],[700,540]],"#d6dfd3");
+    poly([[405,540],[450,315],[520,315],[620,540]],"#a9b9a8");
+    for(let i=0;i<7;i++){
+      const x=i*145+20;
+      rect(x,245,8,168,"#35483d");
+      rect(x+29,245,8,168,"#35483d");
+      rect(x+3,265,32,7,"#9aa99b");
+    }
+    rect(385,230,190,20,"#263a30");
+    rect(401,214,158,17,"#718678");
+    rect(420,215,120,13,"#b7f34b");
+    txt("PARK",480,226,10,"#17231d","center");
+    for(let i=0;i<20;i++) rect((i*47)%960,15+(i*79)%250,3,3,"#eff2e8");
+  } else if(type==="railstation"){
+    rect(0,0,w,h,"#24342d");
+    rect(0,0,w,540,"#33483e");
+    rect(0,0,w,105,"#17231d");
+    for(let i=0;i<9;i++){
+      rect(i*112,0,9,355,"#788a7d");
+      rect(i*112+12,0,5,355,"#3d5648");
+    }
+    poly([[0,0],[150,0],[310,220],[310,330],[260,330],[260,240]],"#64776a");
+    poly([[960,0],[810,0],[650,220],[650,330],[700,330],[700,240]],"#64776a");
+    rect(0,320,w,220,"#617267");
+    rect(0,315,w,12,"#cbd5c8");
+    rect(0,330,w,8,"#b7f34b");
+    for(let i=0;i<7;i++){
+      rect(55+i*130,155,80,150,"#263b30");
+      rect(63+i*130,163,64,134,"#9aab9e");
+      rect(70+i*130,170,50,120,"#435e4e");
+    }
+    rect(300,82,360,104,"#111c16");
+    rect(314,94,332,80,"#293e33");
+    txt("SUBURBAN RAIL",480,125,23,"#e7eadf","center");
+    txt("DEPARTURES",480,155,13,"#b7f34b","center");
+    rect(398,208,164,92,"#d4d9c9");
+    rect(410,220,140,68,"#2b4034");
+    txt("CLOCK",480,260,16,"#b7f34b","center");
+    rect(0,440,w,100,"#35463b");
+    for(let i=0;i<14;i++) rect(i*75,445,3,95,"#809084");
+    for(let i=0;i<20;i++) rect((i*83)%960,25+(i*37)%120,3,3,"#e7eadf");
+  } else if(type==="railplatform"){
+    rect(0,0,w,h,"#82968a");
+    rect(0,0,w,330,"#9eafa2");
+    rect(0,330,w,210,"#26382d");
+    rect(0,320,w,18,"#d4ddce");
+    rect(0,338,w,7,"#b7f34b");
+    for(let i=0;i<7;i++){
+      const x=i*165-30;
+      rect(x,20,7,310,"#293c30");
+      line(x,22,x+120,170,"#394e40",4);
+      line(x+120,170,x+240,22,"#394e40",4);
+    }
+    rect(0,375,w,165,"#485a4f");
+    rect(0,396,w,144,"#17231c");
+    for(let i=0;i<12;i++){
+      rect(i*86,410,70,6,"#8d9c8d");
+      rect(i*86,436,70,4,"#5a6d60");
+    }
+    rect(70,170,820,170,"#293d32");
+    rect(85,184,790,148,"#b6c4b7");
+    rect(110,200,740,130,"#405c49");
+    for(let i=0;i<9;i++){
+      rect(125+i*81,210,65,112,"#d3ddce");
+      rect(132+i*81,217,51,98,"#6e8978");
+    }
+    rect(0,340,w,8,"#dce4d6");
+    sign(80,48,330,"VYBORG DIRECTION",label.toUpperCase(),"#a98262");
+    rect(740,165,10,170,"#17231d");
+    rect(715,139,65,35,"#b7f34b");
+    txt("TRACK",747,162,10,"#17231d","center");
+  } else if(type==="suburbantrain"){
+    rect(0,0,w,h,"#18251d");
+    rect(0,0,w,75,"#101a14");
+    rect(0,75,w,22,"#a98262");
+    for(let i=0;i<6;i++){
+      const x=35+i*150;
+      rect(x,120,128,220,"#dae3d8");
+      rect(x+8,128,112,204,"#81978a");
+      rect(x+16,137,96,185,"#345442");
+      tree(x+65,300,.54,i%2?"#426849":"#314f3b");
+      rect(x+12,129,5,198,"#e7eee2");
+    }
+    rect(0,350,w,190,"#1d2b22");
+    rect(0,369,w,12,"#a98262");
+    rect(45,401,870,91,"#364a3b");
+    rect(60,410,840,9,"#6d8272");
+    rect(440,401,5,91,"#18251d");
+    sign(302,17,356,"VYBORG DIRECTION",label.toUpperCase(),"#a98262");
+    for(let i=0;i<12;i++){
+      const x=(i*111+ambience)%960;
+      rect(x,320-(i%3)*15,32,2,"rgba(183,243,75,.38)");
+    }
+  } else if(type==="komarovo"){
+    rect(0,0,w,h,"#aebfb2");
+    rect(0,0,w,320,"#c4d2c5");
+    rect(0,320,w,220,"#65786c");
+    for(let i=0;i<12;i++){
+      const x=i*88-16;
+      tree(x+28,390+(i%3)*12,.72+(i%3)*.1,i%2?"#31563e":"#3f6749");
+    }
+    for(let i=0;i<4;i++){
+      const x=70+i*230;
+      rect(x,235,150,115,"#66594b");
+      poly([[x-12,245],[x+75,168],[x+162,245]],"#3a4b3b");
+      rect(x+12,253,126,97,"#b9b59f");
+      rect(x+25,270,33,36,"#344b3b");
+      rect(x+91,270,33,36,"#344b3b");
+      rect(x+70,296,22,54,"#604a35");
+      rect(x+30,278,23,21,"#a9c1b2");
+      rect(x+96,278,23,21,"#a9c1b2");
+    }
+    poly([[340,540],[415,355],[550,355],[660,540]],"#d1d9cb");
+    poly([[420,540],[463,370],[518,370],[590,540]],"#b3c2b3");
+    rect(0,470,w,70,"#405348");
+    for(let i=0;i<5;i++){
+      const x=120+i*175;
+      rect(x,335,5,130,"#273c30");
+      rect(x-14,324,33,18,"#d9dfcf");
+      rect(x-10,328,25,9,"#b7f34b");
+    }
+    for(let i=0;i<26;i++) rect((i*73)%960,20+(i*61)%290,3,3,"#eff2e9");
+  } else if(type==="boardwalk"){
+    rect(0,0,w,h,"#9eafa2");
+    rect(0,0,w,540,"#c4d1c4");
+    for(let i=0;i<18;i++){
+      const x=i*60-15;
+      tree(x+20,435+(i%3)*12,.95+(i%4)*.1,i%3?"#31563e":"#426c4d");
+    }
+    poly([[365,540],[420,260],[540,260],[690,540]],"#51463c");
+    poly([[390,540],[438,270],[520,270],[650,540]],"#b79d76");
+    poly([[416,540],[457,284],[505,284],[612,540]],"#d4c19b");
+    for(let i=0;i<12;i++){
+      const y=520-i*22;
+      const left=420+i*3;
+      const right=610-i*5;
+      rect(left,y,right-left,5,i%2?"#9c815b":"#c4aa7e");
+      rect(left,y+5,4,12,"#705b43");
+      rect(right-4,y+5,4,12,"#705b43");
+    }
+    line(413,520,454,274,"#ddd8c6",7);
+    line(618,520,528,274,"#ddd8c6",7);
+    for(let i=0;i<8;i++){
+      const x=40+i*128;
+      rect(x,430,5,72,"#d9e3d6");
+      rect(x-13,420,32,12,"#d3dbcd");
+    }
+    for(let i=0;i<30;i++) rect((i*61)%960,15+(i*67)%510,2,2,"#f1f3eb");
   } else if(type==="forest"){
     rect(0,0,w,h,"#b9cabc");
     rect(0,0,w,540,"#d0dbcf");
@@ -567,20 +760,20 @@ function startFinlandskyStation(code,start){
 function startSuburbanPlatform(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"VYBORG DIRECTION // 05","WAIT FOR THE<br><em>SUBURBAN TRAIN.</em>","The platform opens toward the tracks. Check the board for a train stopping at the coast-side station shown in your sealed route.","metro-scene","FINLYANDSKY · SUBURBAN","BOARD THE TRAIN");
-  drawPixelScene(ctx,"railplatform","KOMAROVO");
+  drawPixelScene(ctx,"railplatform","SEA LINE");
   panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanTrain(code,start));
 }
 
 function startSuburbanTrain(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"OUTBOUND // 06","THE CITY<br><em>FALLS BEHIND.</em>","The train follows the Gulf-side railway through small stations, pine woods and low winter light. Keep an eye on the destination board.","metro-scene","VYBORG DIRECTION · NEXT STOP","ARRIVE AT THE PLATFORM");
-  drawPixelScene(ctx,"suburbantrain","KOMAROVO");
+  const ctx=sceneShell(panel,"OUTBOUND // 06","THE CITY<br><em>FALLS BEHIND.</em>","The train follows the northern railway through small stations, pine woods and low winter light. Keep an eye on the destination board.","metro-scene","VYBORG DIRECTION · NEXT STOP","ARRIVE AT THE PLATFORM");
+  drawPixelScene(ctx,"suburbantrain","NEXT STOP");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoWalk(code,start));
 }
 
 function startKomarovoWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"COASTAL SETTLEMENT // 07","THROUGH THE<br><em>PINE STREETS.</em>","Leave the railway platform and follow the quiet streets toward Morskaya Street. The forest begins between the houses.","metro-scene","ON FOOT · KOMAROVO","FIND THE TRAIL");
+  const ctx=sceneShell(panel,"COASTAL SETTLEMENT // 07","THROUGH THE<br><em>PINE STREETS.</em>","Leave the railway platform and follow the quiet streets toward the shore-side trail. The forest begins between the houses.","metro-scene","ON FOOT · KOMAROVO","FIND THE TRAIL");
   drawPixelScene(ctx,"komarovo","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoBoardwalk(code,start));
 }
@@ -648,6 +841,13 @@ drawPixelScene = function(ctx,type,label) {
     escalator:{x:790,y:105,marker:"EXIT",hint:"Walk up the moving escalator toward the street."},
     street:{x:750,y:215,marker:"STOP",hint:"Walk to the bus stop sign."},
     bus:{x:820,y:380,marker:"DOOR",hint:"Move to the bus doors to get off."},
+    courtyard:{x:800,y:450,marker:"WALK",hint:"Follow the pale path between the apartment blocks."},
+    parkedge:{x:480,y:245,marker:"ENTER",hint:"Find the opening in the fence and follow the path into the trees."},
+    railstation:{x:780,y:410,marker:"PLATFORM",hint:"Follow the station signs to the suburban platforms."},
+    railplatform:{x:795,y:370,marker:"BOARD",hint:"Go to the platform marked for the northbound train."},
+    suburbantrain:{x:820,y:370,marker:"DOOR",hint:"Move toward the carriage doors."},
+    komarovo:{x:500,y:455,marker:"TRAIL",hint:"Follow the quiet lane toward the forest edge."},
+    boardwalk:{x:520,y:470,marker:"TRAIL",hint:"Follow the raised wooden boardwalk between the pines."},
     forest:{x:500,y:468,marker:"TRAIL",hint:"Follow the pale path between the trees."}
   };
   const goal=goals[type]||goals.forest;
