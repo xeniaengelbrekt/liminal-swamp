@@ -949,7 +949,7 @@ function startMetroEntrance(code,start,itinerary){
     return;
   }
   const hasMetroRide=itinerary.some(item=>item.type==="ride"&&item.stops.length>0);
-  if(!hasMetroRide){startMetroExit(code,start);return;}
+  if(!hasMetroRide){startStreet(code,start);return;}
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ВХОД В МЕТРО // 01","СПУСКАЙТЕСЬ<br><em>ПОД ЗЕМЛЮ.</em>","Найдите вход, пройдите через вестибюль и спуститесь к платформе. Способ спуска зависит от устройства станции.","metro-scene","СТАНЦИЯ · "+displayStation(start),"ВОЙТИ В МЕТРО");
   drawPixelScene(ctx,"entrance",start);
@@ -1185,7 +1185,6 @@ function startKomarovoWalk(code,start){
 }
 
 function startKomarovskyVilla(code,start){
-  awakenForest();
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ЭКОТРОПА · 2,8 КМ // 08","СТАРЫЙ ПАРК<br><em>И ПРУДЫ.</em>","Тропа входит в старый усадебный парк. Среди деревьев сохранились пруды, дорожки и следы прежнего ландшафта.","metro-scene","СТАРЫЙ ПАРК И ПРУДЫ","ПРОЙТИ ДАЛЬШЕ");
   drawPixelScene(ctx,"villa","");
@@ -1194,6 +1193,7 @@ function startKomarovskyVilla(code,start){
 
 
 function startKomarovskyAntForest(code,start){
+  awakenForest();
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"СТАРОВОЗРАСТНЫЙ ЛЕС // 09","ЕЛЬНИК<br><em>И МУРАВЕЙНИКИ.</em>","Вы вошли в старый еловый лес. Здесь особенно много гнёзд северного лесного муравья — они образуют целые группы, похожие на маленькие города.","metro-scene","СЕВЕРНЫЙ ЛЕСНОЙ МУРАВЕЙ","ОСМОТРЕТЬ ЛЕС");
   drawPixelScene(ctx,"antforest","");
@@ -1327,7 +1327,7 @@ drawPixelScene = function(ctx,type,label) {
   const goal=type==="escalator"&&label==="down"
     ? {x:240,y:420,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
     : type==="stairs"&&label==="down"
-      ? {x:125,y:405,marker:"НИЗ",hint:"Спускайтесь по лестнице к платформе."}
+      ? {x:250,y:450,marker:"НИЗ",hint:"Спускайтесь по лестнице к платформе."}
       : type==="escalator"
         ? {x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."}
         : goals[type]||goals.forest;
@@ -1399,8 +1399,8 @@ drawPixelScene = function(ctx,type,label) {
 
   const descendingAccess=(type==="escalator"||type==="stairs")&&label==="down";
   const actor={
-    x:type==="escalator"?(descendingAccess?735:240):type==="stairs"?(descendingAccess?790:125):125,
-    y:type==="escalator"?(descendingAccess?130:420):type==="stairs"?(descendingAccess?140:405):405,
+    x:type==="escalator"?(descendingAccess?735:240):type==="stairs"?(descendingAccess?790:250):125,
+    y:type==="escalator"?(descendingAccess?130:420):type==="stairs"?(descendingAccess?140:450):405,
     facing:"right"
   };
   let jumpHeight=0,jumpVelocity=0;
