@@ -166,3 +166,45 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .journey-panel { animation: none; }
 }
+
+
+/* Exploration objective and interaction feedback */
+.game-frame .game-message {
+  min-height: 34px;
+  margin: 8px 12px 4px;
+  padding: 8px 10px;
+  border-top: 1px solid rgba(183,243,75,.18);
+  color: #b7f34b;
+  text-align: center;
+  font: 8px/1.7 'IBM Plex Mono', monospace;
+  letter-spacing: .08em;
+}
+.interact-button {
+  display: block;
+  width: min(100% - 24px, 360px);
+  height: 44px;
+  margin: 4px auto 12px;
+  border: 1px solid rgba(183,243,75,.65);
+  background: rgba(183,243,75,.1);
+  color: var(--green);
+  font-size: 9px;
+  letter-spacing: .16em;
+}
+.interact-button:hover:not(:disabled) {
+  background: var(--green);
+  color: #101611;
+}
+.interact-button:disabled,
+.start-button:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+  filter: saturate(.35);
+}
+.start-button:disabled:hover {
+  background: var(--green);
+  color: #111810;
+}
+@media (max-width: 600px) {
+  .game-frame .game-message { font-size: 7px; margin-inline: 8px; }
+  .interact-button { width: calc(100% - 16px); }
+}
