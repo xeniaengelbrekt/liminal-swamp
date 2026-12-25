@@ -382,6 +382,17 @@ function updateJourneyClock() {
 function applyTimeOfDayTint(ctx) {
   const state=updateJourneyClock();
   const {now,solar}=state;
+  const month=localCalendarParts(now).month;
+  // Seasonal grading follows the real date at the destination, not the player's device location.
+  const seasonTint=month===12||month<=2
+    ? "rgba(105,145,194,.13)"
+    : month>=3&&month<=5
+      ? "rgba(151,183,137,.055)"
+      : month>=6&&month<=8
+        ? "rgba(231,190,115,.055)"
+        : "rgba(188,128,83,.095)";
+  ctx.fillStyle=seasonTint;
+  ctx.fillRect(0,0,960,540);
   if(solar.sunset===null) return;
   if(now>solar.sunset || (solar.sunrise!==null && now<solar.sunrise)) {
     const darkness=now < solar.sunrise ? 0.32 :Math.min(.38,.12+((now-solar.sunset)/3600000)*.045);
