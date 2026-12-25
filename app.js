@@ -1326,7 +1326,7 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"259",destination:"ДИБУНЫ / ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит у Осиновой Рощи."},
         {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Можно выйти у остановки Осиновая Роща."},
         {kind:"АВТОБУС",number:"109",destination:"ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит через нужный транспортный узел."},
-        {kind:"АВТОБУС",number:"110",destination:"ТАНКОВЫЙ ВОЕННЫЙ ГОРОДОК",valid:false,reason:"Этот рейс уходит в сторону от выбранного входа."},
+        {kind:"АВТОБУС",number:"110",destination:"ТАНКОВЫЙ ВОЕННЫЙ ГОРОДОК",valid:true,reason:"Маршрут проходит через остановку Осиновая Роща."},
         {kind:"АВТОБУС",number:"434",destination:"45-Й КИЛОМЕТР",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
         {kind:"АВТОБУС",number:"435",destination:"ЕЛИЗАВЕТИНКА",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
         {kind:"АВТОБУС",number:"439",destination:"НОВОЕ СЕРТОЛОВО",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
@@ -1567,7 +1567,11 @@ function startSuburbanTrain(code,start,fromStation="Финляндский во�
 
 function startKomarovoWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"КОМАРОВО // ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПО МОРСКОЙ<br><em>УЛИЦЕ К БЕРЕГУ.</em>","От станции Комарово пройдите по Морской улице к главному входу на экотропу. Здесь заканчивается дорога к месту на открытке.","metro-scene","ПЕШКОМ · СТАНЦИЯ КОМАРОВО → ГЛАВНЫЙ ВХОД","ПРИЙТИ К МЕСТУ");
+  const busAccess=["bus211","bus211e","bus211Begovaya","bus211eBegovaya","bus680","k680","k305","k400","bus827"].includes(selectedRailAccess);
+  const copy=busAccess
+    ?"От автобусной остановки в Комарово продолжите путь пешком к выбранному входу на экотропу. Разные маршруты приводят к разным точкам прибытия."
+    :"От станции Комарово пройдите по Морской улице к главному входу на экотропу. Здесь заканчивается дорога к месту на открытке.";
+  const ctx=sceneShell(panel,"КОМАРОВО // ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПО МОРСКОЙ<br><em>УЛИЦЕ К БЕРЕГУ.</em>",copy,"metro-scene","КОМАРОВО · ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПРИЙТИ К МЕСТУ");
   drawPixelScene(ctx,"komarovo","");
   panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
