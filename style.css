@@ -1193,3 +1193,24 @@ button:hover { color: #c6d3b8; border-color: #c6d3b8; }
 @media (prefers-reduced-motion: reduce) {
   .crt-screen::after { animation: none; display: none; }
 }
+
+
+/* Bus-stop interaction: the arriving vehicle's route and destination are readable at a glance. */
+.bus-stop-status {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid rgba(183,243,75,.28);
+  background: #111a14;
+  color: #d7e5d5;
+  font: 700 11px/1.6 "IBM Plex Mono", monospace;
+  letter-spacing: .045em;
+}
+.bus-stop-status::before {
+  content: "ROUTE SCAN // ";
+  color: #b7f34b;
+}
+.route-note {
+  margin: 14px 0;
+  color: #a9b9a9;
+  font: 10px/1.6 "IBM Plex Mono", monospace;
+}
