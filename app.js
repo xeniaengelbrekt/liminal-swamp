@@ -1249,14 +1249,135 @@ function startStreet(code,start){
   const route=locationRoute(code);
   if(route.afterMetro==="walk"){startShuvalovskyWalk(code,start);return;}
   if(route.afterMetro==="finlandsky"||route.afterMetro==="rail"){startFinlandskyStation(code,start);return;}
+  if(route.afterMetro==="lanskaya"){startLanskayaStation(code,start);return;}
   if(route.afterMetro==="udelnaya"){startUdelnayaStation(code,start);return;}
+  if(route.afterMetro==="ozerki"){startOzerkiRailStation(code,start);return;}
   if(route.afterMetro==="shuvalovo"){startShuvalovoWalk(code,start);return;}
   if(route.afterMetro==="pargolovoBus"){startPargolovoBusStop(code,start);return;}
   if(route.afterMetro==="pargolovoParnas"){startPargolovoWalk(code,start);return;}
+  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"){
+    startBusStopScene(code,start,code==="052"?selectedRailAccess:selectedRouteAccess);return;
+  }
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"НА УЛИЦЕ // 04","НАЙДИТЕ<br><em>АВТОБУСНУЮ ОСТАНОВКУ.</em>","Вы вышли на северной окраине города. Найдите остановку автобуса, который продолжит путь за жилыми кварталами.","metro-scene","АВТОБУС № 148","СЕСТЬ В АВТОБУС");
+  const ctx=sceneShell(panel,"НА УЛИЦЕ // 04","НАЙДИТЕ<br><em>АВТОБУСНУЮ ОСТАНОВКУ.</em>","Вы вышли на северной окраине города. Найдите остановку автобуса, который продолжит путь за жилыми кварталами.","metro-scene","АВТОБУСНАЯ ОСТАНОВКА","ПРОДОЛЖИТЬ ПУТЬ");
   drawPixelScene(ctx,"street","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startBusScene(code,start));
+  panel.querySelector("#scene-next").addEventListener("click",()=>startBusStopScene(code,start,"prosveshcheniya"));
+}
+
+
+function startLanskayaStation(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"ЖЕЛЕЗНОДОРОЖНАЯ СТАНЦИЯ // 04","ПРОМЕЖУТОЧНАЯ<br><em>ПОСАДКА.</em>","Выйдите к платформам станции «Ланская» и проверьте табло Выборгского направления.","metro-scene","СТАНЦИЯ «ЛАНСКАЯ»","НАЙТИ ЭЛЕКТРИЧКУ");
+  drawPixelScene(ctx,"railstation","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanPlatform(code,start,"Ланская"));
+}
+
+
+function startOzerkiRailStation(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"ЖЕЛЕЗНОДОРОЖНАЯ ПЛАТФОРМА // 04","НЕ ТО<br><em>ЖЕ САМОЕ, ЧТО МЕТРО.</em>","Рядом с районом Озерков проходит железная дорога. Найдите платформу Выборгского направления и проверьте остановки электрички.","metro-scene","ЖЕЛЕЗНОДОРОЖНАЯ ПЛАТФОРМА «ОЗЕРКИ»","НАЙТИ ЭЛЕКТРИЧКУ");
+  drawPixelScene(ctx,"railstation","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanPlatform(code,start,"Озерки"));
+}
+
+
+function busStopConfig(code,access){
+  const routes={
+    "001":{
+      parnas:{stop:"МЕТРО «ПАРНАС»",buses:[
+        {kind:"АВТОБУС",number:"148",destination:"ОСИНОВАЯ РОЩА",valid:true,reason:"Этот маршрут проходит через нужную остановку."},
+        {kind:"АВТОБУС",number:"148",destination:"В ОБРАТНУЮ СТОРОНУ",valid:false,reason:"Автобус уходит обратно к городской конечной."},
+        {kind:"АВТОБУС",number:"104",destination:"УЛИЦА ЖЕНИ ЕГОРОВОЙ",valid:false,reason:"Этот рейс не довезёт до выбранной точки."}
+      ]},
+      prosveshcheniya:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
+        {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:false,reason:"Автобус уходит в другую сторону."},
+        {kind:"АВТОБУС",number:"148",destination:"ОСИНОВАЯ РОЩА",valid:true,reason:"Маршрут проходит через Осиновую Рощу."},
+        {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Можно выйти у Осиновой Рощи."},
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут проходит через Осиновую Рощу."}
+      ]},
+      ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
+        {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:false,reason:"Этот рейс не подходит к выбранному входу."},
+        {kind:"АВТОБУС",number:"259",destination:"ДИБУНЫ / ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит у Осиновой Рощи."},
+        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Можно выйти у остановки Осиновая Роща."}
+      ]}
+    },
+    "893":{
+      parnas:{stop:"МЕТРО «ПАРНАС»",buses:[
+        {kind:"АВТОБУС",number:"104",destination:"УЛИЦА ЖЕНИ ЕГОРОВОЙ",valid:false,reason:"Этот рейс не нужен: к парку отсюда удобнее пройти пешком."},
+        {kind:"АВТОБУС",number:"148",destination:"ШУВАЛОВСКИЙ ПАРК",valid:true,reason:"Маршрут проходит у парка."}
+      ]},
+      prosveshcheniya:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
+        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот рейс не довезёт до нужной остановки."},
+        {kind:"АВТОБУС",number:"148",destination:"ШУВАЛОВСКИЙ ПАРК",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"173",destination:"СЕВЕРНЫЕ КВАРТАЛЫ",valid:true,reason:"Маршрут проходит у парка."},
+        {kind:"АВТОБУС",number:"397",destination:"ПАРГОЛОВО",valid:true,reason:"Выходите у Шуваловского парка."},
+        {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"434",destination:"СЕВЕРНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"676",destination:"СЕВЕРНЫЕ КВАРТАЛЫ",valid:true,reason:"Остановка у парка."}
+      ]},
+      ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
+        {kind:"ТРАМВАЙ",number:"58",destination:"УНИВЕРСАМ «ПЕРЕКРЁСТОК»",valid:true,reason:"Подойдёт с коротким пешим участком до парка."},
+        {kind:"АВТОБУС",number:"109",destination:"ПЕСОЧНЫЙ",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"109Б",destination:"ПМК",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"259",destination:"ДИБУНЫ",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот автобус идёт в другую сторону."}
+      ]}
+    },
+    "052":{
+      bus211:{stop:"МЕТРО «ЧЁРНАЯ РЕЧКА»",buses:[
+        {kind:"АВТОБУС",number:"211",destination:"ЧЁРНАЯ РЕЧКА",valid:false,reason:"Это обратное направление. Нужен автобус в сторону Зеленогорска."},
+        {kind:"АВТОБУС",number:"211Э",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Экспресс проходит через Комарово."},
+        {kind:"АВТОБУС",number:"211",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через остановку Комаровский берег."}
+      ]},
+      bus211e:{stop:"МЕТРО «ЧЁРНАЯ РЕЧКА»",buses:[
+        {kind:"АВТОБУС",number:"211",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через Комарово."},
+        {kind:"АВТОБУС",number:"211Э",destination:"ЧЁРНАЯ РЕЧКА",valid:false,reason:"Это обратное направление."},
+        {kind:"АВТОБУС",number:"211Э",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Экспресс проходит через Комарово."}
+      ]},
+      bus680:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
+        {kind:"АВТОБУС",number:"148",destination:"ПАРНАС",valid:false,reason:"Этот рейс не идёт к Комаровскому берегу."},
+        {kind:"АВТОБУС",number:"680",destination:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",valid:false,reason:"Это обратное направление."},
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Комаровский берег."}
+      ]}
+    }
+  };
+  return routes[code]?.[access]||routes["001"].prosveshcheniya;
+}
+
+
+function startBusStopScene(code,start,access){
+  const config=busStopConfig(code,access);
+  const panel=document.querySelector(".journey-panel");
+  const title=code==="001"?"АВТОБУС К ОСИНОВОЙ РОЩЕ":code==="893"?"АВТОБУС ИЛИ ПЕШКОМ К ПАРКУ":"НАЗЕМНЫЙ МАРШРУТ К КОМАРОВО";
+  const copy="Остановка: "+config.stop+". Автобусы подъезжают один за другим. Смотрите на номер и конечную остановку: часть рейсов проходит мимо нужного направления.";
+  const ctx=sceneShell(panel,"ОЖИДАНИЕ ТРАНСПОРТА // "+config.stop,title,"СМОТРИТЕ<br><em>НА ТАБЛИЧКУ МАРШРУТА.</em>"+copy,"metro-scene",config.stop,"СЕСТЬ В ПОДХОДЯЩИЙ ТРАНСПОРТ");
+  drawPixelScene(ctx,"busstop",JSON.stringify(config.buses));
+  const frame=panel.querySelector(".game-frame");
+  const status=document.createElement("p");
+  status.className="bus-stop-status";
+  status.setAttribute("aria-live","polite");
+  status.textContent="ЛЯГУШКА ИЩЕТ ОСТАНОВКУ. ПОДОЙДИТЕ К ЗНАКУ И ДОЖДИТЕСЬ ТРАНСПОРТА.";
+  frame.querySelector(".game-hud").after(status);
+  if(code==="893"&&access==="parnas"){
+    const walk=document.createElement("button");
+    walk.type="button";walk.className="text-button";walk.textContent="ПРОЙТИ ПЕШКОМ ОТ ПАРНАСА";
+    panel.querySelector(".scene-actions").append(walk);
+    walk.addEventListener("click",()=>startShuvalovskyWalk(code,start));
+  }
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    const bus=JSON.parse(ctx.canvas.dataset.busStopCurrent||"null");
+    if(!bus||!bus.valid)return;
+    const label=bus.kind+" № "+bus.number+" · "+bus.destination;
+    const after=code==="001"
+      ?()=>startForestScene(code,start)
+      :code==="893"
+        ?()=>startParkApproach(code,start)
+        :()=>startKomarovoWalk(code,start);
+    startBusScene(code,start,after,label);
+  });
 }
 
 
