@@ -360,6 +360,8 @@ function formatClock(timestamp) {
 function updateJourneyClock() {
   const now=journeyNow();
   const solar=getSolarTimes(now);
+  const month=localCalendarParts(now).month;
+  journeyClock.season=month===12||month<=2?"winter":month<=5?"spring":month<=8?"summer":"autumn";
   const currentSecond=Math.floor(now/1000);
   if(currentSecond===journeyClock.lastHudSecond) return {now,solar};
   journeyClock.lastHudSecond=currentSecond;
@@ -1703,11 +1705,35 @@ drawPixelScene = function(ctx,type,label) {
     ctx.putImageData(background,0,0);
     ambience++;
     if(type==="street"||type==="forest"){
-      ctx.fillStyle="rgba(239,246,233,.72)";
-      for(let i=0;i<24;i++){
-        const x=(i*137+ambience*.18)%canvas.width;
-        const y=(i*83+ambience*(.45+(i%4)*.12))%canvas.height;
-        ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
+      const season=journeyClock.season||"winter";
+      if(season==="winter"){
+        ctx.fillStyle="rgba(239,246,250,.78)";
+        for(let i=0;i<24;i++){
+          const x=(i*137+ambience*.18)%canvas.width;
+          const y=(i*83+ambience*(.45+(i%4)*.12))%canvas.height;
+          ctx.fillRect(x,y,i%5===0?3:2,i%5===0?3:2);
+        }
+      } else if(season==="autumn"){
+        for(let i=0;i<13;i++){
+          const x=(i*173+ambience*.22)%canvas.width;
+          const y=(i*67+ambience*(.25+(i%3)*.1))%canvas.height;
+          ctx.fillStyle=i%2?"rgba(191,139,82,.68)":"rgba(208,170,105,.72)";
+          ctx.fillRect(x,y,4,2);ctx.fillRect(x+1,y+2,2,2);
+        }
+      } else if(season==="summer"){
+        ctx.fillStyle="rgba(242,211,142,.12)";
+        for(let i=0;i<8;i++){
+          const x=(i*131+ambience*.35)%canvas.width;
+          const y=320+(i%3)*24;
+          ctx.fillRect(x,y,34,2);
+        }
+      } else {
+        ctx.fillStyle="rgba(221,238,218,.35)";
+        for(let i=0;i<12;i++){
+          const x=(i*149+ambience*.2)%canvas.width;
+          const y=(i*73+ambience*.22)%canvas.height;
+          ctx.fillRect(x,y,2,2);
+        }
       }
     }
     if(type==="platform"){
