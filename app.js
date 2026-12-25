@@ -262,6 +262,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
 
 
 function showRouteIntro(code,start,itinerary) {
+  beginJourneyClock(code);
   journeyStage=0;
   worldColorUnlocked=false;
   const panel=document.querySelector(".journey-panel");
@@ -291,12 +292,108 @@ function showRouteIntro(code,start,itinerary) {
 
 let journeyStage=0;
 let worldColorUnlocked=false;
+
+const journeyClock = { code:"001", offsetMs:0, lastWallMs:Date.now() };
+const journeyCoordinates = {
+  "001": { lat:60.080, lon:30.230, name:"ОСИНОВАЯ РОЩА" },
+  "893": { lat:60.080, lon:30.280, name:"ШУВАЛОВСКИЙ ПАРК" },
+  "052": { lat:60.180, lon:29.800, name:"КОМАРОВО" }
+};
+const SPB_TIME_ZONE = "Europe/Moscow";
+
+function beginJourneyClock(code) {
+  journeyClock.code = code;
+  journeyClock.offsetMs = 0;
+  journeyClock.lastWallMs = Date.now();
+}
+function journeyNow() {
+  return Date.now() + journeyClock.offsetMs;
+}
+function solarEventUtc(year, month, day, latitude, longitude, sunrise) {
+  const date = new Date(Date.UTC(year, month-1, day));
+  const start = new Date(Date.UTC(year,0,1));
+  const dayOfYear = Math.floor((date-start)/86400000)+1;
+  const longitudeHour = longitude/15;
+  const t = dayOfYear + (((sunrise?6:18)-longitudeHour)/24);
+  const meanAnomaly = 0.9856*t - 3.289;
+  let trueLongitude = meanAnomaly + 1.916*Math.sin(meanAnomaly*Math.PI/180) + 0.020*Math.sin(2*meanAnomaly*Math.PI/180) + 282.634;
+  trueLongitude = (trueLongitude+360)%360;
+  let rightAscension = Math.atan(0.91764*Math.tan(trueLongitude*Math.PI/180))*180/Math.PI;
+  rightAscension = (rightAscension+360)%360;
+  rightAscension += Math.floor(trueLongitude/90)*90 - Math.floor(rightAscension/90)*90;
+  rightAscension /= 15;
+  const sinDeclination = 0.39782*Math.sin(trueLongitude*Math.PI/180);
+  const cosDeclination = Math.cos(Math.asin(sinDeclination));
+  const cosHourAngle = (Math.cos(90.833*Math.PI/180)-sinDeclination*Math.sin(latitude*Math.PI/180))/(cosDeclination*Math.cos(latitude*Math.PI/180));
+  if (cosHourAngle>1 || cosHourAngle< -1) return null;
+  let hourAngle = sunrise ? 360-Math.acos(cosHourAngle)*180/Math.PI : Math.acos(cosHourAngle)*180/Math.PI;
+  hourAngle /= 15;
+  const localMeanTime = hourAngle + rightAscension - 0.06571*t - 6.622;
+  let utcHour = (localMeanTime-longitudeHour+24)%24;
+  return Date.UTC(year,month-1,day) + utcHour*3600000;
+}
+function localCalendarParts(timestamp) {
+  const parts = new Intl.DateTimeFormat("en-CA",{
+    timeZone:SPB_TIME_ZONE,year:"numeric",month:"2-digit",day:"2-digit"
+  }).formatToParts(new Date(timestamp));
+  const values = Object.fromEntries(parts.map(part=>[part.type,part.value]));
+  return {year:Number(values.year),month:Number(values.month),day:Number(values.day)};
+}
+function getSolarTimes(timestamp) {
+  const point=journeyCoordinates[journeyClock.code]||journeyCoordinates["001"];
+  const date=localCalendarParts(timestamp);
+  return {
+    sunrise:solarEventUtc(date.year,date.month,date.day,point.lat,point.lon,true),
+    sunset:solarEventUtc(date.year,date.month,date.day,point.lat,point.lon,false)
+  };
+}
+function formatClock(timestamp) {
+  return new Intl.DateTimeFormat("ru-RU",{
+    timeZone:SPB_TIME_ZONE,hour:"2-digit",minute:"2-digit"
+  }).format(new Date(timestamp));
+}
+function updateJourneyClock() {
+  const now=journeyNow();
+  const solar=getSolarTimes(now);
+  const local=document.querySelector("#journey-local-time");
+  const sunset=document.querySelector("#journey-sunset-countdown");
+  if(local) local.textContent="МЕСТНОЕ ВРЕМЯ · "+formatClock(now);
+  if(sunset) {
+    if(solar.sunset===null) sunset.textContent="ПОЛЯРНЫЙ ДЕНЬ / НОЧЬ";
+    else if(now>=solar.sunset) sunset.textContent="ЗАКАТ УЖЕ НАСТУПИЛ · "+formatClock(solar.sunset);
+    else {
+      const remaining=Math.max(0,Math.floor((solar.sunset-now)/1000));
+      const hours=String(Math.floor(remaining/3600)).padStart(2,"0");
+      const minutes=String(Math.floor((remaining%3600)/60)).padStart(2,"0");
+      const seconds=String(remaining%60).padStart(2,"0");
+      sunset.textContent="ДО ЗАКАТА · "+hours+":"+minutes+":"+seconds;
+    }
+  }
+  return {now,solar};
+}
+function applyTimeOfDayTint(ctx) {
+  const state=updateJourneyClock();
+  const {now,solar}=state;
+  if(solar.sunset===null) return;
+  if(now>solar.sunset) {
+    const darkness=Math.min(.38,.12+((now-solar.sunset)/3600000)*.045);
+    ctx.fillStyle="rgba(17,29,57,"+darkness.toFixed(3)+")";
+    ctx.fillRect(0,0,960,540);
+  } else {
+    const minutes=(solar.sunset-now)/60000;
+    if(minutes<110) {
+      const warmth=(1-minutes/110)*.15;
+      ctx.fillStyle="rgba(231,155,111,"+warmth.toFixed(3)+")";
+      ctx.fillRect(0,0,960,540);
+    }
+  }
+}
 function awakenForest(){worldColorUnlocked=true;}
 const fieldNotes=[];
 function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText) {
   journeyStage+=1;
   const stageLabel="ЭТАП "+String(journeyStage).padStart(2,"0");
-  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>'+stageLabel+' · ЗАПИСЬ СОБИРАЕТСЯ</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next" disabled>'+buttonText+'</button></div>';
+  panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="journey-clock"><span id="journey-local-time">МЕСТНОЕ ВРЕМЯ</span><strong id="journey-sunset-countdown">ДО ЗАКАТА</strong></div><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>'+stageLabel+' · ЗАПИСЬ СОБИРАЕТСЯ</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next" disabled>'+buttonText+'</button></div>';
   return panel.querySelector("#"+canvasId).getContext("2d");
 }
 
@@ -582,42 +679,43 @@ function drawPixelScene(ctx,type,label) {
     rect(0,500,w,40,"#b8a17e");
     sign(82,65,300,"ПЕСЧАНЫЕ ДЮНЫ","ПРИМОРСКИЕ РАСТЕНИЯ","#b7f34b");
   } else if(type==="shuvalovo"){
-    rect(0,0,w,h,"#aabbb0");
-    rect(0,0,w,280,"#bdc9bd");
-    rect(0,280,w,260,"#718477");
-    for(let i=0;i<5;i++){
-      const x=i*195-20;
-      rect(x,100,170,220,"#64796d");
-      rect(x+12,112,146,208,"#8da092");
-      for(let j=0;j<4;j++)for(let k=0;k<3;k++){
-        rect(x+24+k*40,132+j*44,20,25,"#344b3b");
-        rect(x+28+k*40,136+j*44,12,17,"#b7c8b7");
-      }
-    }
-    rect(0,350,w,190,"#5c8887");
-    poly([[0,370],[190,345],[400,365],[620,340],[960,360],[960,390],[0,400]],"#b8c5b8");
-    poly([[0,430],[130,410],[270,420],[430,395],[590,410],[760,395],[960,415],[960,540],[0,540]],"#63786b");
-    tree(160,420,.82,"#31563e");tree(800,418,.95,"#3d6748");
-    sign(600,82,265,"ДОРОГА К СТАНЦИИ","ОЗЁРКИ · ШУВАЛОВО","#b7f34b");
+    // Top-down route from Ozerki through residential streets and past the lake.
+    rect(0,0,w,h,"#748477");
+    rect(0,0,w,540,"#748477");
+    rect(0,0,960,540,"#778a7b");
+    rect(0,65,960,76,"#4e6255");
+    rect(0,65,960,7,"#c1cbbb"); rect(0,134,960,7,"#c1cbbb");
+    rect(0,270,960,66,"#4c6256");
+    rect(0,270,960,6,"#c4cec0"); rect(0,330,960,6,"#c4cec0");
+    // Lake on the upper side of the route.
+    poly([[560,0],[960,0],[960,250],[865,244],[790,226],[720,234],[650,205],[600,160]],"#668f91");
+    poly([[585,0],[960,0],[960,28],[620,28]],"#a8c0b7");
+    for(let i=0;i<8;i++){const x=620+i*43;rect(x,70+(i%3)*26,28,3,"#b8d0c3");}
+    // Apartment blocks and courtyards.
+    const blocks=[[45,165,190,85],[285,155,190,95],[60,365,220,105],[330,370,180,100],[650,370,245,105]];
+    blocks.forEach(([x,y,bw,bh],i)=>{rect(x,y,bw,bh,"#a8b5a6");rect(x+10,y+10,bw-20,bh-20,i%2?"#63796a":"#718575");for(let xx=x+22;xx<x+bw-20;xx+=34)for(let yy=y+20;yy<y+bh-15;yy+=28){rect(xx,yy,17,15,"#263c31");rect(xx+3,yy+3,11,9,"#bdc9b9");}});
+    // Walkway to the railway station runs between blocks.
+    poly([[0,405],[960,405],[960,465],[0,465]],"#c4c9b8");
+    poly([[0,425],[960,425],[960,447],[0,447]],"#d7d9c9");
+    for(let i=0;i<11;i++){const x=40+i*86;rect(x,475,6,25,"#2b4534");rect(x-9,465,24,16,"#315b3c");}
+    sign(700,20,220,"К СТАНЦИИ","ШУВАЛОВО","#b7f34b");
   } else if(type==="parnaswalk"){
-    rect(0,0,w,h,"#9eafa3");
-    rect(0,0,w,325,"#bac8bb");
-    rect(0,325,w,215,"#596d60");
-    for(let i=0;i<6;i++){
-      const x=i*166-10;
-      rect(x,70,145,260,"#64796e");
-      rect(x+10,82,125,248,"#8ea092");
-      for(let r=0;r<4;r++)for(let c=0;c<3;c++){
-        rect(x+22+c*34,104+r*49,20,30,"#31473b");
-        rect(x+26+c*34,108+r*49,12,22,"#b8c8b8");
-      }
-      rect(x+5,318,135,12,"#3b4e42");
-    }
-    poly([[250,540],[390,315],[560,315],[720,540]],"#c7c9b0");
-    poly([[360,540],[440,330],[525,330],[620,540]],"#9da995");
-    for(let i=0;i<7;i++) tree(70+i*135,435,.7+(i%3)*.1,"#31563e");
-    sign(645,90,245,"ПЕШИЙ ПУТЬ","К ЛЕСНОЙ ОСТАНОВКЕ","#b7f34b");
-  } else if(type==="parnasforest"){
+    // Top-down walk from Parnas through panel blocks toward Shuvalovo Park.
+    rect(0,0,w,h,"#748477");
+    rect(0,0,w,540,"#748477");
+    rect(0,65,960,76,"#4c6053");
+    rect(0,65,960,7,"#c5cdbf");rect(0,134,960,7,"#c5cdbf");
+    rect(0,390,960,78,"#53675a");
+    rect(0,390,960,7,"#c7d0c1");rect(0,461,960,7,"#c7d0c1");
+    const blocks=[[25,170,210,165],[270,165,205,170],[520,160,190,175],[755,165,180,170]];
+    blocks.forEach(([x,y,bw,bh],i)=>{rect(x,y,bw,bh,"#aab6a8");rect(x+9,y+9,bw-18,bh-18,i%2?"#667b6d":"#748879");for(let xx=x+22;xx<x+bw-18;xx+=34)for(let yy=y+22;yy<y+bh-16;yy+=34){rect(xx,yy,18,18,"#263b31");rect(xx+3,yy+3,12,12,"#c0cbbb");}});
+    // The path threads between courtyards, ponds and tree strips.
+    poly([[0,265],[960,265],[960,325],[0,325]],"#c4c9b8");
+    poly([[0,284],[960,284],[960,306],[0,306]],"#d8dacb");
+    poly([[0,410],[960,410],[960,448],[0,448]],"#c5cbb9");
+    for(let i=0;i<16;i++){const x=28+i*61;rect(x,350,27,24,"#315a3b");rect(x+5,342,17,11,"#426d49");}
+    sign(690,20,230,"ПЕШКОМ К ПАРКУ","ШУВАЛОВО","#b7f34b");
+  } else if(type==="parnasforest"){  } else if(type==="parnasforest"){
     rect(0,0,w,h,"#9eb3a4");
     rect(0,0,w,540,"#334f3b");
     for(let i=0;i<20;i++) tree(i*54-5,445+(i%3)*14,.9+(i%3)*.14,i%2?"#284b36":"#3c6847");
@@ -703,42 +801,34 @@ function drawPixelScene(ctx,type,label) {
     sign(330,370,300,"В ПУТИ","СЛЕДУЮЩАЯ ОСТАНОВКА","#b7f34b");
     for(let i=0;i<13;i++) rect(i*76+20,500,38,7,"#607568");
   } else if(type==="courtyard"){
-    rect(0,0,w,h,"#9eafa3");
-    rect(0,0,w,335,"#b8c5b8");
-    rect(0,335,w,205,"#606f65");
-    for(let i=0;i<4;i++){
-      const x=i*250-40;
-      rect(x,72,218,285,"#56685e");
-      rect(x+10,84,198,273,"#829287");
-      rect(x+22,98,174,258,"#708277");
-      rect(x+28,110,162,20,"#52675a");
-      for(let row=0;row<5;row++) for(let col=0;col<4;col++){
-        const wx=x+37+col*38, wy=145+row*39;
-        rect(wx,wy,25,24,"#263b31");
-        rect(wx+3,wy+3,19,17,(row+col)%3===0?"#d1cda8":"#9eafa0");
-        rect(wx+12,wy,3,24,"#4c6054");
-      }
-      rect(x+4,352,210,14,"#394a40");
+    // Top-down residential blocks and courtyard paths.
+    rect(0,0,w,h,"#68796d");
+    rect(0,0,w,540,"#778779");
+    rect(0,0,960,92,"#4b5c51");
+    rect(0,92,960,12,"#c4cdbf");
+    rect(0,435,960,105,"#4b5c51");
+    rect(0,435,960,10,"#c4cdbf");
+    rect(35,25,240,155,"#a3afa1"); rect(47,37,216,131,"#63766a");
+    rect(315,22,260,158,"#aab6a7"); rect(327,34,236,134,"#697b6d");
+    rect(650,18,270,168,"#aab6a7"); rect(662,30,246,144,"#63766a");
+    for(let x=58;x<260;x+=42) for(let y=52;y<155;y+=42){rect(x,y,22,22,"#263b31");rect(x+4,y+4,14,14,"#b7c5b5");}
+    for(let x=340;x<555;x+=43) for(let y=50;y<155;y+=42){rect(x,y,23,22,"#263b31");rect(x+4,y+4,15,14,"#c1cbbd");}
+    for(let x=685;x<900;x+=43) for(let y=48;y<160;y+=42){rect(x,y,23,22,"#263b31");rect(x+4,y+4,15,14,"#b7c5b5");}
+    // Courtyard lanes connect the blocks; the route runs east.
+    poly([[0,260],[960,260],[960,355],[0,355]],"#b5bba9");
+    poly([[0,286],[960,286],[960,325],[0,325]],"#d0d2bd");
+    rect(0,205,960,12,"#56685a"); rect(0,390,960,12,"#56685a");
+    for(let i=0;i<15;i++){
+      const x=35+i*65;
+      ctx.fillStyle="#315b3c";ctx.fillRect(x,225,28,28);ctx.fillRect(x+5,216,18,12);
+      ctx.fillStyle="#4a6e4a";ctx.fillRect(x+5,232,18,16);
     }
-    rect(0,420,w,120,"#45554b");
-    poly([[310,540],[390,340],[510,340],[680,540]],"#9fae9f");
-    poly([[360,540],[430,360],[480,360],[585,540]],"#d5d9c9");
-    for(let i=0;i<4;i++){
-      rect(82+i*235,385,90,35,"#303c35");
-      rect(94+i*235,373,64,17,"#758477");
-      rect(105+i*235,378,18,10,"#b6c4b5");
-      rect(137+i*235,378,18,10,"#b6c4b5");
-      rect(91+i*235,418,7,10,"#17231d");
-      rect(158+i*235,418,7,10,"#17231d");
+    for(let i=0;i<12;i++){
+      const x=45+i*78;
+      ctx.fillStyle="#315b3c";ctx.fillRect(x,365,25,27);ctx.fillRect(x+4,356,17,12);
     }
-    for(let i=0;i<7;i++){
-      const x=45+i*145;
-      rect(x,267,7,135,"#263a2e");
-      rect(x-12,252,31,20,"#b8c9b8");
-      rect(x-8,256,23,12,"#e2e5d7");
-    }
-    for(let i=0;i<35;i++) rect((i*71)%960,30+(i*53)%500,2,2,"#e5e9dd");
-  } else if(type==="parkedge"){
+    rect(0,475,960,3,"#a9b5a5");
+  } else if(type==="parkedge"){  } else if(type==="parkedge"){
     rect(0,0,w,h,"#aebeb1");
     rect(0,0,w,310,"#c7d2c7");
     rect(0,310,w,230,"#52645a");
@@ -841,35 +931,25 @@ function drawPixelScene(ctx,type,label) {
       rect(x,320-(i%3)*15,32,2,"rgba(183,243,75,.38)");
     }
   } else if(type==="komarovo"){
-    rect(0,0,w,h,"#aebfb2");
-    rect(0,0,w,320,"#c4d2c5");
-    rect(0,320,w,220,"#65786c");
-    for(let i=0;i<12;i++){
-      const x=i*88-16;
-      tree(x+28,390+(i%3)*12,.72+(i%3)*.1,i%2?"#31563e":"#3f6749");
-    }
-    for(let i=0;i<4;i++){
-      const x=70+i*230;
-      rect(x,235,150,115,"#66594b");
-      poly([[x-12,245],[x+75,168],[x+162,245]],"#3a4b3b");
-      rect(x+12,253,126,97,"#b9b59f");
-      rect(x+25,270,33,36,"#344b3b");
-      rect(x+91,270,33,36,"#344b3b");
-      rect(x+70,296,22,54,"#604a35");
-      rect(x+30,278,23,21,"#a9c1b2");
-      rect(x+96,278,23,21,"#a9c1b2");
-    }
-    poly([[340,540],[415,355],[550,355],[660,540]],"#d1d9cb");
-    poly([[420,540],[463,370],[518,370],[590,540]],"#b3c2b3");
-    rect(0,470,w,70,"#405348");
-    for(let i=0;i<5;i++){
-      const x=120+i*175;
-      rect(x,335,5,130,"#273c30");
-      rect(x-14,324,33,18,"#d9dfcf");
-      rect(x-10,328,25,9,"#b7f34b");
-    }
-    for(let i=0;i<26;i++) rect((i*73)%960,20+(i*61)%290,3,3,"#eff2e9");
-  } else if(type==="boardwalk"){
+    // Top-down arrival: Komarovo station, Morskaya Street, main eco-trail entrance.
+    rect(0,0,w,h,"#718477");
+    rect(0,0,w,540,"#718477");
+    rect(0,20,960,95,"#4d6255");
+    rect(0,20,960,7,"#c5d0c1");rect(0,108,960,7,"#c5d0c1");
+    // Station building and platform at the western edge.
+    rect(40,150,210,125,"#aab8a9");rect(52,162,186,101,"#5e7668");
+    rect(74,180,58,55,"#263e32");rect(148,180,58,55,"#263e32");
+    sign(52,125,190,"СТАНЦИЯ","КОМАРОВО","#a98262");
+    rect(0,300,960,82,"#c1c5b1");rect(0,300,960,7,"#e0e4d7");rect(0,375,960,7,"#e0e4d7");
+    rect(0,325,960,26,"#d4d3bf");
+    // Morskaya Street leads east; settlement plots and pines border it.
+    const houses=[[290,160],[440,175],[610,150],[760,180]];
+    houses.forEach(([x,y],i)=>{rect(x,y,92,70,"#a7b5a7");rect(x+8,y+8,76,54,i%2?"#6c8173":"#7d9181");rect(x+30,y+22,30,34,"#354c3d");});
+    for(let i=0;i<11;i++){const x=280+i*62;rect(x,410,7,48,"#344b38");rect(x-9,400,25,22,"#315a3c");}
+    // The destination is the main trail entrance, not the walk along the trail itself.
+    sign(690,235,220,"ГЛАВНЫЙ ВХОД","ЭКОТРОПА","#b7f34b");
+    rect(770,325,5,75,"#283e31");rect(745,314,55,18,"#b7f34b");
+  } else if(type==="boardwalk"){  } else if(type==="boardwalk"){
     rect(0,0,w,h,"#9eafa2");
     rect(0,0,w,540,"#c4d1c4");
     for(let i=0;i<18;i++){
@@ -1184,9 +1264,9 @@ function startSuburbanTrain(code,start,fromStation="Финляндский во�
 
 function startKomarovoWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ПРИБРЕЖНЫЙ ПОСЁЛОК // 07","К УЧАСТКУ<br><em>ЭКОЛОГИЧЕСКОЙ ТРОПЫ.</em>","Оставьте за спиной железнодорожную платформу и пройдите по тихим улицам к входу на природный маршрут.","metro-scene","ПЕШКОМ · К ПРИРОДНОЙ ТРОПЕ","ВОЙТИ НА ЭКОТРОПУ");
+  const ctx=sceneShell(panel,"КОМАРОВО // ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПО МОРСКОЙ<br><em>УЛИЦЕ К БЕРЕГУ.</em>","От станции Комарово пройдите по Морской улице к главному входу на экотропу. Здесь заканчивается дорога к месту на открытке.","metro-scene","ПЕШКОМ · СТАНЦИЯ КОМАРОВО → ГЛАВНЫЙ ВХОД","ПРИЙТИ К МЕСТУ");
   drawPixelScene(ctx,"komarovo","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyVilla(code,start));
+  panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
 
 function startKomarovskyVilla(code,start){
@@ -1316,7 +1396,7 @@ drawPixelScene = function(ctx,type,label) {
     railstation:{x:780,y:410,marker:"ПЛАТФОРМА",hint:"Следуйте указателям к пригородным платформам."},
     railplatform:{x:795,y:370,marker:"ПОСАДКА",hint:"Найдите платформу пригородных поездов северного направления."},
     suburbantrain:{x:842,y:365,marker:"ВЫХОД",hint:"Поезд ещё в пути. Следите за окнами: двери откроются по прибытии."},
-    komarovo:{x:500,y:455,marker:"ТРОПА",hint:"Идите по тихой улице к краю леса."},
+    komarovo:{x:770,y:340,marker:"ВХОД",hint:"Идите по Морской улице к главному входу на экотропу."},
     boardwalk:{x:520,y:470,marker:"ТРОПА",hint:"Идите по деревянному настилу между соснами."},
     forest:{x:500,y:468,marker:"ТРОПА",hint:"Идите по светлой тропе между деревьями."},
     shoreline:{x:500,y:270,marker:"БЕРЕГ",hint:"Идите по настилу к песчаному берегу."},
@@ -1741,6 +1821,7 @@ drawPixelScene = function(ctx,type,label) {
       }
     }
     drawGoal();
+    applyTimeOfDayTint(ctx);
 
     const happy=worldColorUnlocked;
     const bob=pressed.size&&Math.sin(walking)>.2?2:0;
@@ -1792,6 +1873,10 @@ drawPixelScene = function(ctx,type,label) {
   function tick(time){
     const dt=Math.min((time-(last||time))/16.67,2);
     last=time;
+    const frameMs=dt*16.67;
+    const transportScale=type==="suburbantrain"?480:type==="bus"?180:type==="train"?90:1;
+    if(transportScale>1) journeyClock.offsetMs += frameMs*(transportScale-1);
+    updateJourneyClock();
     if(jumpHeight>0||jumpVelocity>0){
       jumpHeight+=jumpVelocity*dt;
       jumpVelocity-=.72*dt;
