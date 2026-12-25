@@ -123,6 +123,8 @@ function locationRoute(code){
       pargolovoParnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:"pargolovoParnas"},
       bus211:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211"},
       bus211e:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211e"},
+      bus211Begovaya:{metroTarget:{lineId:"3",station:"Begovaya"},afterMetro:"bus211Begovaya"},
+      bus211eBegovaya:{metroTarget:{lineId:"3",station:"Begovaya"},afterMetro:"bus211eBegovaya"},
       bus680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"bus680"},
       k680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"k680"},
       k305:{metroTarget:{lineId:"2",station:"Staraya Derevnya"},afterMetro:"k305"},
@@ -290,6 +292,8 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
     {id:"pargolovo",name:"Парголово",desc:"Можно подъехать автобусом от Проспекта Просвещения или пройти от Парнаса."},
     {id:"bus211",name:"Автобус № 211",desc:"От «Чёрной речки» через Беговую до Комарово."},
     {id:"bus211e",name:"Автобус № 211Э",desc:"Экспресс от «Чёрной речки» в сторону Зеленогорска; выход у Комарово."},
+    {id:"bus211Begovaya",name:"Автобус № 211 от «Беговой»",desc:"Можно сесть на остановке у метро «Беговая»."},
+    {id:"bus211eBegovaya",name:"Автобус № 211Э от «Беговой»",desc:"Экспресс в сторону Зеленогорска от остановки у метро «Беговая»."},
     {id:"bus680",name:"Автобус № 680",desc:"От «Проспекта Просвещения» через Комарово в сторону Рощино."},
     {id:"k680",name:"Маршрутка К-680",desc:"От «Проспекта Просвещения» через Парголово, Осиновую Рощу и Комарово."},
     {id:"k305",name:"Маршрутка К-305",desc:"От «Старой Деревни» через Комарово."},
@@ -1276,7 +1280,7 @@ function startStreet(code,start){
   if(route.afterMetro==="shuvalovo"){startShuvalovoWalk(code,start);return;}
   if(route.afterMetro==="pargolovoBus"){startPargolovoBusStop(code,start);return;}
   if(route.afterMetro==="pargolovoParnas"){startPargolovoWalk(code,start);return;}
-  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"||route.afterMetro==="k305"||route.afterMetro==="k400"||route.afterMetro==="bus827"||route.afterMetro==="k680"){
+  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"||route.afterMetro==="k305"||route.afterMetro==="k400"||route.afterMetro==="bus827"||route.afterMetro==="k680"||route.afterMetro==="bus211Begovaya"||route.afterMetro==="bus211eBegovaya"){
     startBusStopScene(code,start,code==="052"?selectedRailAccess:selectedRouteAccess);return;
   }
   const panel=document.querySelector(".journey-panel");
@@ -1370,6 +1374,16 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"211",destination:"ЧЁРНАЯ РЕЧКА",valid:false,reason:"Это обратное направление. Нужен автобус в сторону Зеленогорска."},
         {kind:"АВТОБУС",number:"211Э",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Экспресс проходит через Комарово."},
         {kind:"АВТОБУС",number:"211",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через остановку Комаровский берег."}
+      ]},
+      bus211Begovaya:{stop:"МЕТРО «БЕГОВАЯ»",buses:[
+        {kind:"АВТОБУС",number:"211",destination:"БЕГОВАЯ",valid:false,reason:"Это обратное направление."},
+        {kind:"АВТОБУС",number:"211Э",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Экспресс проходит через Комарово."},
+        {kind:"АВТОБУС",number:"211",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через Комаровский берег."}
+      ]},
+      bus211eBegovaya:{stop:"МЕТРО «БЕГОВАЯ»",buses:[
+        {kind:"АВТОБУС",number:"211Э",destination:"БЕГОВАЯ",valid:false,reason:"Это обратное направление."},
+        {kind:"АВТОБУС",number:"211",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через Комарово."},
+        {kind:"АВТОБУС",number:"211Э",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Экспресс проходит через Комарово."}
       ]},
       bus211e:{stop:"МЕТРО «ЧЁРНАЯ РЕЧКА»",buses:[
         {kind:"АВТОБУС",number:"211",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через Комарово."},
