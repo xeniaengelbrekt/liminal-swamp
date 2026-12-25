@@ -1098,6 +1098,19 @@ function drawPixelScene(ctx,type,label) {
     rect(0,503,w,37,"#273c2e");
     for(let i=0;i<24;i++) rect((i*73)%960,30+(i*91)%420,3,3,"#f1f3eb");
   }
+  if(type==="busstop"){
+    rect(0,0,w,h,"#26372d");rect(0,0,w,245,"#35483d");
+    for(let i=0;i<8;i++){
+      const x=i*128-14;rect(x,48,100,174,i%2?"#41584a":"#3b5144");rect(x+10,60,80,150,"#536b5b");
+      for(let row=0;row<3;row++)for(let col=0;col<2;col++){rect(x+18+col*38,76+row*42,24,28,"#263a2e");rect(x+21+col*38,79+row*42,18,22,"#718b78");}
+      rect(x+5,220,90,8,"#1b281f");
+    }
+    rect(0,245,w,80,"#6e8172");rect(0,325,w,215,"#303a34");rect(0,325,w,8,"#c6d1c4");rect(0,365,w,175,"#465149");
+    for(let i=0;i<30;i++)rect(i*37,410+(i%3)*36,20,3,"#59645c");
+    rect(735,170,7,210,"#d4dfd1");rect(704,174,70,7,"#d4dfd1");rect(696,130,86,58,"#17231d");rect(701,135,76,48,"#a8b8a8");rect(706,140,66,8,"#314b3b");txt("АВТОБУС",739,158,10,"#f0f3e9","center");
+    rect(714,194,50,54,"#1a281f");rect(719,199,40,44,"#c2d0c2");for(let i=0;i<4;i++)rect(723,205+i*8,31,2,"#52675a");
+    sign(45,34,270,"ОСТАНОВКА","СМОТРИТЕ НА ТАБЛИЧКУ","#b7f34b");rect(620,380,190,4,"#dbe4d8");for(let i=0;i<5;i++)rect(640+i*34,392,18,3,"#87978a");
+  }
   // 16-bit finish: restrained tile dithering, clustered highlights and a beveled screen edge.
   ctx.save();
   for(let y=8;y<532;y+=8){
@@ -1599,6 +1612,7 @@ drawPixelScene = function(ctx,type,label) {
 
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
+  const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
   const panel=canvas.closest(".journey-panel");
   frame.classList.toggle("forest-awake",worldColorUnlocked);
   const background=ctx.getImageData(0,0,canvas.width,canvas.height);
@@ -1789,6 +1803,18 @@ drawPixelScene = function(ctx,type,label) {
     if(key===" "&&!event.repeat){event.preventDefault();doJump();}
     if(key==="e"&&!event.repeat){
       event.preventDefault();
+      if(type==="busstop"){
+        const current=JSON.parse(canvas.dataset.busStopCurrent||"null");
+        if(!nearGoal){message.textContent="ПОДОЙДИТЕ К ОСТАНОВКЕ И ДОЖДИТЕСЬ АВТОБУСА.";return;}
+        if(canvas.dataset.busStopReady!=="1"){message.textContent="АВТОБУС ЕЩЁ НЕ ОСТАНОВИЛСЯ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО МОМЕНТА.";return;}
+        if(!current||!current.valid){
+          message.textContent=current?current.reason:"МАРШРУТ НЕ РАСПОЗНАН.";
+          const status=frame.querySelector(".bus-stop-status");if(status)status.textContent="НЕ ПОДХОДИТ · № "+(current?.number||"?")+" · ЖДИТЕ СЛЕДУЮЩИЙ АВТОБУС.";
+          return;
+        }
+        if(!nextButton.disabled)nextButton.click();
+        return;
+      }
       if(activeObject){inspectObject(activeObject);}
       else if(!nextButton.disabled){nextButton.click();}
     }
@@ -1953,6 +1979,27 @@ drawPixelScene = function(ctx,type,label) {
     }
 
     // Moving scenery outside the bus windows: blocks, low houses, then pine forest.
+    if(type==="busstop"){
+      const buses=busStopBuses,cycle=240,phase=ambience%cycle;
+      const index=buses.length?Math.floor(ambience/cycle)%buses.length:0;
+      const bus=buses[index]||{kind:"АВТОБУС",number:"?",destination:"МАРШРУТ"};
+      const ready=phase>=82&&phase<154;
+      const busX=phase<82?960-(phase/82)*370:phase<154?590:590+((phase-154)/86)*370;
+      canvas.dataset.busStopIndex=String(index);canvas.dataset.busStopReady=ready?"1":"0";canvas.dataset.busStopCurrent=JSON.stringify(bus);
+      ctx.fillStyle="#101a14";ctx.fillRect(busX+6,289,258,104);
+      ctx.fillStyle=bus.kind==="ТРАМВАЙ"?"#7d6a4b":"#b9c9b8";ctx.fillRect(busX,282,258,104);
+      ctx.fillStyle=bus.kind==="ТРАМВАЙ"?"#a88a5b":"#dce6d8";ctx.fillRect(busX+8,289,242,14);
+      ctx.fillStyle="#263b30";ctx.fillRect(busX+15,309,172,46);
+      for(let i=0;i<4;i++){ctx.fillStyle="#a9c2b1";ctx.fillRect(busX+21+i*40,315,31,31);}
+      ctx.fillStyle="#17231d";ctx.fillRect(busX+195,309,48,69);
+      ctx.fillStyle="#b7f34b";ctx.fillRect(busX+201,315,36,22);
+      ctx.fillStyle="#17231d";ctx.font="bold 13px monospace";ctx.textAlign="center";ctx.fillText(String(bus.number),busX+219,331);
+      ctx.fillStyle="#18231d";ctx.font="bold 9px monospace";ctx.fillText(String(bus.destination).slice(0,18),busX+129,302);ctx.textAlign="left";
+      ctx.fillStyle="#111a14";ctx.fillRect(busX+29,377,42,18);ctx.fillRect(busX+190,377,42,18);
+      ctx.fillStyle="#8a9b8e";ctx.fillRect(busX+34,380,32,12);ctx.fillRect(busX+195,380,32,12);
+      if(ready){ctx.fillStyle="#b7f34b";ctx.fillRect(busX+195,350,48,4);ctx.fillStyle="#f1f3e8";ctx.font="bold 10px monospace";ctx.fillText("ОСТАНОВКА",busX+130,270);}
+    }
+
     if(type==="bus"){
       const phase=Math.min(3,Math.floor(ambience/90));
       ctx.save();
@@ -2150,9 +2197,18 @@ drawPixelScene = function(ctx,type,label) {
     const metroDoorsReady=type!=="train"||doorProgress>=1;
     const busReady=type!=="bus"||(busPhase>=3&&busDoorProgress>=1);
     const railReady=type!=="suburbantrain"||(railPhase>=3&&railDoorProgress>=1);
-    const canProceed=nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady;
+    const busStopCurrent=type==="busstop"?JSON.parse(canvas.dataset.busStopCurrent||"null"):null;
+    const busStopReady=type!=="busstop"||canvas.dataset.busStopReady==="1";
+    const busStopValid=type!=="busstop"||!!(busStopCurrent&&busStopCurrent.valid);
+    const canProceed=nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady&&busStopReady&&busStopValid;
     nextButton.disabled=!canProceed;
-    nextButton.textContent=canProceed?originalButtonText:"ДОЙДИТЕ ДО ЗЕЛЁНОЙ МЕТКИ";
+    nextButton.textContent=canProceed?originalButtonText:type==="busstop"?"ЖДИТЕ ПОДХОДЯЩИЙ АВТОБУС":"ДОЙДИТЕ ДО ЗЕЛЁНОЙ МЕТКИ";
+    if(type==="busstop"){
+      const status=frame.querySelector(".bus-stop-status");
+      if(status&&busStopCurrent)status.textContent=busStopReady
+        ?(busStopCurrent.valid?"ПОДХОДИТ · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · НАЖМИТЕ E":"НЕ ПОДХОДИТ · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · ПРОПУСТИТЕ ЕГО")
+        :"СЛЕДУЮЩИЙ РЕЙС · "+busStopCurrent.kind+" № "+busStopCurrent.number+" → "+busStopCurrent.destination;
+    }
     if(activeObject){
       message.textContent="ОБЪЕКТ РЯДОМ // НАЖМИТЕ E ИЛИ КНОПКУ ОСМОТРА.";
     } else if(!nearGoal){
@@ -2161,6 +2217,14 @@ drawPixelScene = function(ctx,type,label) {
       message.textContent="ПОЕЗД ПРИБЫВАЕТ // ОСТАВАЙТЕСЬ НА ПЛАТФОРМЕ.";
     } else if(type==="train"&&!metroDoorsReady){
       message.textContent="ПОЕЗД ОСТАНОВИЛСЯ // ДВЕРИ ОТКРЫВАЮТСЯ.";
+    } else if(type==="busstop"&&!nearGoal){
+      message.textContent=goal.hint;
+    } else if(type==="busstop"&&!busStopReady){
+      message.textContent="ТРАНСПОРТ ПОДЪЕЗЖАЕТ // СМОТРИТЕ НА НОМЕР И КОНЕЧНУЮ.";
+    } else if(type==="busstop"&&busStopCurrent&&!busStopCurrent.valid){
+      message.textContent=busStopCurrent.reason;
+    } else if(type==="busstop"&&busStopCurrent){
+      message.textContent="ПОДХОДЯЩИЙ МАРШРУТ // НАЖМИТЕ E, ЧТОБЫ СЕСТЬ.";
     } else if(type==="bus"&&busPhase<3){
       message.textContent=busPhase===0?"АВТОБУС В ПУТИ // ЖИЛЫЕ КВАРТАЛЫ.":busPhase===1?"АВТОБУС В ПУТИ // ОКРАИНА ГОРОДА.":"АВТОБУС В ПУТИ // ЗА ДОРОГОЙ НАЧИНАЕТСЯ ЛЕС.";
     } else if(type==="bus"&&!busReady){
