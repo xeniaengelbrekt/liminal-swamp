@@ -123,7 +123,10 @@ function locationRoute(code){
       pargolovoParnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:"pargolovoParnas"},
       bus211:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211"},
       bus211e:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211e"},
-      bus680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"bus680"}
+      bus680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"bus680"},
+      k305:{metroTarget:{lineId:"2",station:"Staraya Derevnya"},afterMetro:"k305"},
+      k400:{metroTarget:{lineId:"1",station:"Ploshchad Lenina"},afterMetro:"k400"},
+      bus827:{metroTarget:{lineId:"1",station:"Grazhdansky Prospekt"},afterMetro:"bus827"}
     };
     return routes[selectedRailAccess]||routes.finlandsky;
   }
@@ -286,7 +289,10 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
     {id:"pargolovo",name:"Парголово",desc:"Можно подъехать автобусом от Проспекта Просвещения или пройти от Парнаса."},
     {id:"bus211",name:"Автобус № 211",desc:"От «Чёрной речки» через Беговую до Комарово."},
     {id:"bus211e",name:"Автобус № 211Э",desc:"Экспресс от «Чёрной речки» в сторону Зеленогорска; выход у Комарово."},
-    {id:"bus680",name:"Автобус № 680",desc:"От «Проспекта Просвещения» через Комарово в сторону Рощино."}
+    {id:"bus680",name:"Автобус № 680",desc:"От «Проспекта Просвещения» через Комарово в сторону Рощино."},
+    {id:"k305",name:"Маршрутка К-305",desc:"От «Старой Деревни» через Комарово."},
+    {id:"k400",name:"Маршрутка К-400",desc:"От «Площади Ленина» и Финляндского вокзала через Комарово."},
+    {id:"bus827",name:"Автобус № 827",desc:"От «Гражданского проспекта» через Комарово в сторону Каменки."}
   ];
   panel.innerHTML='<p class="eyebrow">ПРИГОРОДНЫЙ МАРШРУТ // ЗАПИСЬ № '+code+'</p><h2>КАК ДОБРАТЬСЯ<br><em>ДО КОМАРОВО?</em></h2><p class="journey-copy">Выберите реальный способ добраться до Комаровского берега. Для электрички доступны промежуточные станции Выборгского направления; автобусные варианты тоже можно выбрать отдельно.</p><div class="choice-list">'+cards.map((card,index)=>'<button class="choice rail-choice" data-rail="'+card.id+'"><span>'+String(index+1).padStart(2,"0")+'</span><b>'+card.name+'</b><small>'+card.desc+'</small></button>').join("")+'</div><p class="route-note">Расписание и остановки могут меняться. Перед поездкой проверьте актуальный маршрут.</p><button class="text-button" id="back-rail-choice">← НАЗАД</button>';
   panel.querySelectorAll("[data-rail]").forEach(button=>{
@@ -1268,7 +1274,7 @@ function startStreet(code,start){
   if(route.afterMetro==="shuvalovo"){startShuvalovoWalk(code,start);return;}
   if(route.afterMetro==="pargolovoBus"){startPargolovoBusStop(code,start);return;}
   if(route.afterMetro==="pargolovoParnas"){startPargolovoWalk(code,start);return;}
-  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"){
+  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"||route.afterMetro==="k305"||route.afterMetro==="k400"||route.afterMetro==="bus827"){
     startBusStopScene(code,start,code==="052"?selectedRailAccess:selectedRouteAccess);return;
   }
   const panel=document.querySelector(".journey-panel");
@@ -1360,6 +1366,18 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Маршрут идёт через Парголово; выходите у выбранной остановки."},
         {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Маршрут проходит через Парголово."},
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Парголово."}
+      ]},
+      k305:{stop:"СТАРАЯ ДЕРЕВНЯ",buses:[
+        {kind:"МАРШРУТКА",number:"К-305",destination:"СТАРАЯ ДЕРЕВНЯ",valid:false,reason:"Это обратное направление."},
+        {kind:"МАРШРУТКА",number:"К-305",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через Комарово."}
+      ]},
+      k400:{stop:"ПЛОЩАДЬ ЛЕНИНА / ФИНЛЯНДСКИЙ ВОКЗАЛ",buses:[
+        {kind:"МАРШРУТКА",number:"К-400",destination:"ПЛОЩАДЬ ЛЕНИНА",valid:false,reason:"Это обратное направление."},
+        {kind:"МАРШРУТКА",number:"К-400",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Маршрут проходит через Комарово."}
+      ]},
+      bus827:{stop:"ГРАЖДАНСКИЙ ПРОСПЕКТ",buses:[
+        {kind:"АВТОБУС",number:"827",destination:"ГРАЖДАНСКИЙ ПРОСПЕКТ",valid:false,reason:"Это обратное направление."},
+        {kind:"АВТОБУС",number:"827",destination:"КАМЕНКА",valid:true,reason:"Маршрут проходит через Комарово."}
       ]},
       pargolovoParnas:{stop:"ОСТАНОВКА У ПАРГОЛОВО",buses:[
         {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот рейс возвращается в город."},
