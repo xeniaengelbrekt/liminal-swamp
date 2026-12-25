@@ -1354,6 +1354,18 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"148",destination:"ПАРНАС",valid:false,reason:"Этот рейс не идёт к Комаровскому берегу."},
         {kind:"АВТОБУС",number:"680",destination:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",valid:false,reason:"Это обратное направление."},
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Комаровский берег."}
+      ]},
+      pargolovoBus:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
+        {kind:"АВТОБУС",number:"148",destination:"ПАРНАС",valid:false,reason:"Этот рейс не подходит к железнодорожной станции Парголово."},
+        {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Маршрут идёт через Парголово; выходите у выбранной остановки."},
+        {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Маршрут проходит через Парголово."},
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Парголово."}
+      ]},
+      pargolovoParnas:{stop:"ОСТАНОВКА У ПАРГОЛОВО",buses:[
+        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот рейс возвращается в город."},
+        {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Подходит к железнодорожной станции Парголово."},
+        {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Проходит через Парголово."},
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Проходит через Парголово."}
       ]}
     }
   };
@@ -1388,7 +1400,9 @@ function startBusStopScene(code,start,access){
       ?()=>startForestScene(code,start)
       :code==="893"
         ?()=>startParkApproach(code,start)
-        :()=>startKomarovoWalk(code,start);
+        :access==="pargolovoBus"||access==="pargolovoParnas"
+          ?()=>startPargolovoBus(code,start)
+          :()=>startKomarovoWalk(code,start);
     startBusScene(code,start,after,label);
   });
 }
@@ -1455,14 +1469,11 @@ function startPargolovoForest(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"КРАЙ ПОСЁЛКА // 05","МЕЖДУ<br><em>ЛЕСОМ И ДОРОГОЙ.</em>","Тропа выводит к остановке. Дальше путь до железнодорожной станции продолжится на автобусе.","metro-scene","ПЕШКОМ · ПАРНАС","НАЙТИ ОСТАНОВКУ");
   drawPixelScene(ctx,"parnasforest","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startPargolovoBus(code,start));
+  panel.querySelector("#scene-next").addEventListener("click",()=>startBusStopScene(code,start,"pargolovoParnas"));
 }
 
 function startPargolovoBusStop(code,start){
-  const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ГОРОДСКОЙ МАРШРУТ // 04","АВТОБУС<br><em>ДО ПАРГОЛОВО.</em>","От «Проспекта Просвещения» можно доехать автобусом до железнодорожной станции «Парголово». Проверьте нужную остановку перед поездкой.","metro-scene","ПРОСПЕКТ ПРОСВЕЩЕНИЯ","СЕСТЬ В АВТОБУС");
-  drawPixelScene(ctx,"pargolovostop","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startPargolovoBus(code,start));
+  startBusStopScene(code,start,"pargolovoBus");
 }
 
 function startPargolovoBus(code,start){
