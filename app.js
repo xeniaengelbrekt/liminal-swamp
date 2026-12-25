@@ -1315,9 +1315,15 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут проходит через Осиновую Рощу."}
       ]},
       ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
-        {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:false,reason:"Этот рейс не подходит к выбранному входу."},
+        {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:true,reason:"Маршрут проходит через остановки северной окраины."},
         {kind:"АВТОБУС",number:"259",destination:"ДИБУНЫ / ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит у Осиновой Рощи."},
-        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Можно выйти у остановки Осиновая Роща."}
+        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Можно выйти у остановки Осиновая Роща."},
+        {kind:"АВТОБУС",number:"109",destination:"ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит через нужный транспортный узел."},
+        {kind:"АВТОБУС",number:"110",destination:"ТАНКОВЫЙ ВОЕННЫЙ ГОРОДОК",valid:false,reason:"Этот рейс уходит в сторону от выбранного входа."},
+        {kind:"АВТОБУС",number:"434",destination:"45-Й КИЛОМЕТР",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
+        {kind:"АВТОБУС",number:"435",destination:"ЕЛИЗАВЕТИНКА",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
+        {kind:"АВТОБУС",number:"439",destination:"НОВОЕ СЕРТОЛОВО",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
+        {kind:"АВТОБУС",number:"557",destination:"БЕЛООСТРОВ",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."}
       ]}
     },
     "893":{
@@ -1334,7 +1340,16 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"434",destination:"СЕВЕРНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Остановка у парка."},
         {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Остановка у парка."},
         {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:true,reason:"Остановка у парка."},
-        {kind:"АВТОБУС",number:"676",destination:"СЕВЕРНЫЕ КВАРТАЛЫ",valid:true,reason:"Остановка у парка."}
+        {kind:"АВТОБУС",number:"676",destination:"СЕВЕРНЫЕ КВАРТАЛЫ",valid:true,reason:"Остановка у парка."},
+        {kind:"АВТОБУС",number:"75",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"435",destination:"ЕЛИЗАВЕТИНКА",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"436",destination:"ГРУЗИНО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"439",destination:"НОВОЕ СЕРТОЛОВО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"557",destination:"БЕЛООСТРОВ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"567",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"690",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."}
       ]},
       ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
         {kind:"ТРАМВАЙ",number:"58",destination:"УНИВЕРСАМ «ПЕРЕКРЁСТОК»",valid:true,reason:"Подойдёт с коротким пешим участком до парка."},
