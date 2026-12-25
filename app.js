@@ -1450,7 +1450,7 @@ function startBusStopScene(code,start,access){
   const config=busStopConfig(code,access);
   const panel=document.querySelector(".journey-panel");
   const title=code==="001"?"АВТОБУС К ОСИНОВОЙ РОЩЕ":code==="893"?"АВТОБУС ИЛИ ПЕШКОМ К ПАРКУ":"НАЗЕМНЫЙ МАРШРУТ К КОМАРОВО";
-  const copy="Остановка: "+config.stop+". Автобусы подъезжают один за другим. Смотрите на номер и конечную остановку: часть рейсов проходит мимо нужного направления.";
+  const copy="Остановка: "+config.stop+". Транспорт подъезжает один за другим. Смотрите на номер и конечную остановку: часть рейсов проходит мимо нужного направления.";
   const ctx=sceneShell(panel,"ОЖИДАНИЕ ТРАНСПОРТА // "+config.stop,title,"СМОТРИТЕ<br><em>НА ТАБЛИЧКУ МАРШРУТА.</em>"+copy,"metro-scene",config.stop,"СЕСТЬ В ПОДХОДЯЩИЙ ТРАНСПОРТ");
   drawPixelScene(ctx,"busstop",JSON.stringify(config.buses));
   const frame=panel.querySelector(".game-frame");
