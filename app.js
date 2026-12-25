@@ -293,7 +293,7 @@ function showRouteIntro(code,start,itinerary) {
 let journeyStage=0;
 let worldColorUnlocked=false;
 
-const journeyClock = { code:"001", offsetMs:0, lastWallMs:Date.now() };
+const journeyClock = { code:"001", offsetMs:0, lastWallMs:Date.now(), cachedDateKey:"", cachedSolar:null, lastHudSecond:-1 };
 const journeyCoordinates = {
   "001": { lat:60.080, lon:30.230, name:"ОСИНОВАЯ РОЩА" },
   "893": { lat:60.080, lon:30.280, name:"ШУВАЛОВСКИЙ ПАРК" },
@@ -342,10 +342,15 @@ function localCalendarParts(timestamp) {
 function getSolarTimes(timestamp) {
   const point=journeyCoordinates[journeyClock.code]||journeyCoordinates["001"];
   const date=localCalendarParts(timestamp);
-  return {
+  const key=date.year+"-"+date.month+"-"+date.day+"-"+journeyClock.code;
+  if(journeyClock.cachedDateKey===key && journeyClock.cachedSolar) return journeyClock.cachedSolar;
+  const solar={
     sunrise:solarEventUtc(date.year,date.month,date.day,point.lat,point.lon,true),
     sunset:solarEventUtc(date.year,date.month,date.day,point.lat,point.lon,false)
   };
+  journeyClock.cachedDateKey=key;
+  journeyClock.cachedSolar=solar;
+  return solar;
 }
 function formatClock(timestamp) {
   return new Intl.DateTimeFormat("ru-RU",{
@@ -355,6 +360,9 @@ function formatClock(timestamp) {
 function updateJourneyClock() {
   const now=journeyNow();
   const solar=getSolarTimes(now);
+  const currentSecond=Math.floor(now/1000);
+  if(currentSecond===journeyClock.lastHudSecond) return {now,solar};
+  journeyClock.lastHudSecond=currentSecond;
   const local=document.querySelector("#journey-local-time");
   const sunset=document.querySelector("#journey-sunset-countdown");
   if(local) local.textContent="МЕСТНОЕ ВРЕМЯ · "+formatClock(now);
