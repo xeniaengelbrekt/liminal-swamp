@@ -1394,11 +1394,11 @@ function startBusStopScene(code,start,access){
 }
 
 
-function startBusScene(code,start){
+function startBusScene(code,start,onComplete=null,routeLabel="АВТОБУС · В ПУТИ"){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"В ПУТИ // 05","ГОРОД<br><em>ОСТАЁТСЯ ПОЗАДИ.</em>","Автобус проходит жилые кварталы и постепенно выходит к лесу. Двери откроются только на нужной остановке.","metro-scene","АВТОБУС № 148 · В ПУТИ","ВЫЙТИ ИЗ АВТОБУСА");
+  const ctx=sceneShell(panel,"В ПУТИ // 05","ГОРОД<br><em>ОСТАЁТСЯ ПОЗАДИ.</em>","Автобус проходит жилые кварталы и постепенно выходит к окраине. Двери откроются на нужном участке маршрута.","metro-scene",routeLabel,"ВЫЙТИ ИЗ АВТОБУСА");
   drawPixelScene(ctx,"bus","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
+  panel.querySelector("#scene-next").addEventListener("click",()=>onComplete?onComplete():startForestScene(code,start));
 }
 
 
@@ -1623,6 +1623,7 @@ drawPixelScene = function(ctx,type,label) {
     train:{x:820,y:370,marker:"ДВЕРИ",hint:"Подойдите к дверям вагона."},
     transfer:{x:780,y:365,marker:"ПЕРЕСАДКА",hint:"Следуйте указателям к нужной линии метро."},
     escalator:{x:766,y:125,marker:"ВЫХОД",hint:"Оставайтесь на ступенях эскалатора и двигайтесь по его полотну."},
+    busstop:{x:735,y:405,marker:"ОСТАНОВКА",hint:"Подойдите к остановке и смотрите на номера и конечные остановки подъезжающего транспорта."},
     stairs:{x:790,y:140,marker:"ЛЕСТНИЦА",hint:"Идите по ступеням к нужному уровню."},
     street:{x:750,y:215,marker:"ОСТАНОВКА",hint:"Подойдите к автобусной остановке."},
     bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
