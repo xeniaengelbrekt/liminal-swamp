@@ -630,3 +630,278 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   border: 2px solid #647767;
   box-shadow: inset 1px 1px 0 rgba(235,242,230,.16), 2px 2px 0 rgba(0,0,0,.45);
 }
+
+
+/* =========================================================
+   LIMINAL SWAMP — RECOVERED TAPE INTERFACE
+   Visual layer only: gameplay and route logic remain intact.
+   ========================================================= */
+:root {
+  --bg: #090d0d;
+  --panel: #111817;
+  --ink: #d7d9ca;
+  --muted: #78827a;
+  --green: #b6c6a0;
+  --line: rgba(182,198,160,.28);
+  --pink: #b58b9b;
+  --tape-glow: rgba(177, 205, 166, .13);
+}
+html { background: #070a0a; }
+body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(84,105,87,.19), transparent 48%),
+    radial-gradient(ellipse at 50% 100%, rgba(88,64,83,.12), transparent 55%),
+    linear-gradient(180deg, #101616 0%, #090e0e 52%, #080b0c 100%);
+}
+body::before {
+  z-index: 5;
+  opacity: .16;
+  background-image:
+    repeating-radial-gradient(ellipse at 17% 23%, rgba(255,255,255,.13) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px);
+  background-size: 7px 7px, 100% 4px;
+  mix-blend-mode: screen;
+  animation: tape-noise .22s steps(2) infinite;
+}
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  pointer-events: none;
+  opacity: .32;
+  background:
+    linear-gradient(90deg, transparent 0 48.8%, rgba(185,210,190,.025) 49.2%, transparent 50.1%),
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0,0,0,.24) 3px, transparent 4px);
+}
+@keyframes tape-noise {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(1px,-1px); }
+  50% { transform: translate(-1px,1px); }
+  75% { transform: translate(1px,1px); }
+  100% { transform: translate(0,-1px); }
+}
+.shell {
+  width: min(100% - 56px, 1180px);
+  min-height: 100vh;
+  padding: 0 clamp(18px, 3vw, 42px);
+  border-left: 1px solid rgba(192,207,183,.12);
+  border-right: 1px solid rgba(192,207,183,.12);
+  background: linear-gradient(90deg, rgba(255,255,255,.012), transparent 12%, transparent 88%, rgba(255,255,255,.012));
+  box-shadow: 0 0 100px rgba(0,0,0,.38), inset 0 0 70px rgba(0,0,0,.12);
+}
+.topline {
+  position: relative;
+  padding: 26px 0 22px;
+  border-bottom: 1px solid rgba(192,207,183,.18);
+}
+.wordmark {
+  font-size: 13px;
+  letter-spacing: .18em;
+  text-shadow: 1px 0 rgba(181,139,155,.32), -1px 0 rgba(130,177,154,.25);
+}
+.wordmark span {
+  color: #78877c;
+  letter-spacing: .13em;
+}
+.system-status {
+  color: #9aa493;
+  letter-spacing: .12em;
+}
+.system-status i {
+  background: #c1a58d;
+  box-shadow: 0 0 9px rgba(193,165,141,.6);
+  animation: rec-blink 1.8s steps(2,end) infinite;
+}
+@keyframes rec-blink { 50% { opacity: .28; } }
+.topline::after {
+  content: "PLAY  ▷   SP   ·   TAPE 001";
+  position: absolute;
+  right: 0;
+  bottom: -27px;
+  color: rgba(184,198,174,.48);
+  font: 8px 'IBM Plex Mono', monospace;
+  letter-spacing: .16em;
+}
+.entry {
+  position: relative;
+  width: min(100%, 900px);
+  padding: clamp(58px, 9vh, 100px) 0 86px;
+  text-align: center;
+}
+.entry::before {
+  content: "SOURCE: UNKNOWN   /   SIGNAL: UNSTABLE";
+  display: block;
+  width: fit-content;
+  margin: 0 auto 34px;
+  padding: 7px 11px;
+  border: 1px solid rgba(182,198,160,.2);
+  color: rgba(182,198,160,.62);
+  background: rgba(5,9,8,.52);
+  font: 8px 'IBM Plex Mono', monospace;
+  letter-spacing: .16em;
+  transform: rotate(-.7deg);
+}
+.frog-mark {
+  width: 68px;
+  height: 43px;
+  margin-bottom: 34px;
+  background: #a9b99b;
+  filter: saturate(.55);
+  box-shadow: 0 0 24px rgba(169,185,155,.16);
+}
+.frog-mark::before, .frog-mark::after { background: #a9b99b; }
+.frog-eye { background: #111714; }
+.eyebrow {
+  color: #aebd9f;
+  letter-spacing: .24em;
+}
+h1 {
+  position: relative;
+  color: #d8ddcf;
+  font-size: clamp(42px, 7.6vw, 78px);
+  letter-spacing: -.065em;
+  text-shadow: 2px 0 rgba(181,139,155,.13), -2px 0 rgba(139,177,151,.14), 0 0 28px rgba(184,204,174,.08);
+}
+h1 em {
+  color: #b6c6a0;
+  text-shadow: 0 0 22px rgba(182,198,160,.18);
+}
+.intro {
+  color: #a2aaa0;
+  font-size: 11px;
+  letter-spacing: .025em;
+}
+#code-form {
+  position: relative;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 22px;
+  border: 1px solid rgba(182,198,160,.24);
+  background:
+    linear-gradient(135deg, rgba(182,198,160,.045), transparent 45%),
+    rgba(5,9,9,.72);
+  box-shadow: inset 0 0 0 4px rgba(255,255,255,.012), 0 18px 60px rgba(0,0,0,.22);
+}
+#code-form::before {
+  content: "INSERT POSTAL RECORD";
+  display: block;
+  margin: -5px 0 18px;
+  color: rgba(182,198,160,.5);
+  font: 8px 'IBM Plex Mono', monospace;
+  letter-spacing: .18em;
+}
+label { color: #8d998e; }
+.input-row { gap: 0; }
+input {
+  border-color: rgba(182,198,160,.32);
+  background: rgba(1,5,5,.82);
+  color: #d3e0c3;
+  box-shadow: inset 0 0 24px rgba(0,0,0,.3);
+}
+input:focus {
+  border-color: #b6c6a0;
+  box-shadow: inset 0 0 20px rgba(182,198,160,.05), 0 0 0 2px rgba(182,198,160,.08);
+}
+button {
+  border-color: #aebd9f;
+  background: #aebd9f;
+  color: #101612;
+}
+button:hover { color: #c6d3b8; border-color: #c6d3b8; }
+.hint { color: #737f76; }
+.feedback {
+  border-color: rgba(182,198,160,.32);
+  background: rgba(182,198,160,.045);
+}
+.feedback strong { color: #c1d0b1; }
+.feedback.error { border-color: rgba(181,139,155,.5); }
+.feedback.error strong { color: #c69eae; }
+.footer {
+  position: relative;
+  border-top: 1px solid rgba(192,207,183,.18);
+  color: #768178;
+}
+.footer::before {
+  content: "SIDE A  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━  END OF TAPE";
+  display: block;
+  width: 100%;
+  margin-bottom: 14px;
+  color: rgba(182,198,160,.32);
+  font: 7px 'IBM Plex Mono', monospace;
+  letter-spacing: .13em;
+  text-align: center;
+}
+.scanline {
+  z-index: 7;
+  opacity: .13;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(202,220,195,.035) 49.8%, rgba(0,0,0,.28) 50%, transparent 51%),
+    repeating-linear-gradient(to bottom, transparent 0 3px, rgba(0,0,0,.32) 4px);
+}
+
+/* The recovered tape's game screens stay crisp and playable. */
+.journey-panel {
+  position: relative;
+  padding: clamp(18px, 3vw, 34px);
+  border: 1px solid rgba(182,198,160,.2);
+  background: linear-gradient(145deg, rgba(182,198,160,.035), transparent 42%), rgba(5,9,9,.52);
+  box-shadow: inset 0 0 0 4px rgba(255,255,255,.012), 0 20px 70px rgba(0,0,0,.18);
+}
+.journey-panel .eyebrow { color: #aebd9f; }
+.journey-panel h2 em { color: #b6c6a0; }
+.choice, .route-ticket, .station-select {
+  border-color: rgba(182,198,160,.28);
+  background-color: rgba(4,8,8,.72);
+}
+.choice:hover, .choice.selected {
+  color: #d5e0c8;
+  border-color: #b6c6a0;
+  background: rgba(182,198,160,.07);
+}
+.choice span, .route-ticket span { color: #aebd9f; }
+.route-ticket { border-color: rgba(182,198,160,.38); }
+.station-select { color: #d3e0c3; }
+.game-frame {
+  border-color: rgba(182,198,160,.46);
+  box-shadow: 0 0 0 5px rgba(182,198,160,.025), 0 22px 65px rgba(0,0,0,.45);
+}
+.game-hud {
+  border-top-color: rgba(182,198,160,.35);
+  color: #c5d2b7;
+}
+.game-frame .game-message { color: #c5d2b7; }
+.game-frame .game-message.is-active { color: #dce8d1; }
+.touch-controls button, .interact-button {
+  border-color: rgba(182,198,160,.48);
+  color: #c5d2b7;
+}
+.touch-controls button:active, .interact-button:hover:not(:disabled) {
+  background: #b6c6a0;
+  color: #101612;
+}
+.archive-card {
+  border-color: rgba(182,198,160,.4);
+  background: linear-gradient(135deg, rgba(182,198,160,.05), transparent 46%), #101716;
+}
+.archive-stamp { border-color: rgba(182,198,160,.48); color: #c5d2b7; }
+.archive-card b { color: #c5d2b7; }
+@media (max-width: 600px) {
+  .shell {
+    width: min(100% - 24px, 520px);
+    padding: 0 14px;
+  }
+  .topline::after { font-size: 7px; bottom: -24px; }
+  .entry { padding-top: 56px; }
+  .entry::before { font-size: 7px; margin-bottom: 27px; }
+  #code-form { padding: 17px 14px; }
+  .input-row { flex-direction: column; gap: 8px; }
+  .footer::before { letter-spacing: .04em; font-size: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, .system-status i { animation: none; }
+}
