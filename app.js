@@ -360,7 +360,7 @@ function updateJourneyClock() {
   if(local) local.textContent="МЕСТНОЕ ВРЕМЯ · "+formatClock(now);
   if(sunset) {
     if(solar.sunset===null) sunset.textContent="ПОЛЯРНЫЙ ДЕНЬ / НОЧЬ";
-    else if(now>=solar.sunset) sunset.textContent="ЗАКАТ УЖЕ НАСТУПИЛ · "+formatClock(solar.sunset);
+    else if((solar.sunrise!==null&&now<solar.sunrise)||now>=solar.sunset) sunset.textContent="ЗАКАТ УЖЕ НАСТУПИЛ";
     else {
       const remaining=Math.max(0,Math.floor((solar.sunset-now)/1000));
       const hours=String(Math.floor(remaining/3600)).padStart(2,"0");
@@ -375,8 +375,8 @@ function applyTimeOfDayTint(ctx) {
   const state=updateJourneyClock();
   const {now,solar}=state;
   if(solar.sunset===null) return;
-  if(now>solar.sunset) {
-    const darkness=Math.min(.38,.12+((now-solar.sunset)/3600000)*.045);
+  if(now>solar.sunset || (solar.sunrise!==null && now<solar.sunrise)) {
+    const darkness=now<solar.sunrise?.32:Math.min(.38,.12+((now-solar.sunset)/3600000)*.045);
     ctx.fillStyle="rgba(17,29,57,"+darkness.toFixed(3)+")";
     ctx.fillRect(0,0,960,540);
   } else {
@@ -715,7 +715,7 @@ function drawPixelScene(ctx,type,label) {
     poly([[0,410],[960,410],[960,448],[0,448]],"#c5cbb9");
     for(let i=0;i<16;i++){const x=28+i*61;rect(x,350,27,24,"#315a3b");rect(x+5,342,17,11,"#426d49");}
     sign(690,20,230,"ПЕШКОМ К ПАРКУ","ШУВАЛОВО","#b7f34b");
-  } else if(type==="parnasforest"){  } else if(type==="parnasforest"){
+  } else if(type==="parnasforest"){
     rect(0,0,w,h,"#9eb3a4");
     rect(0,0,w,540,"#334f3b");
     for(let i=0;i<20;i++) tree(i*54-5,445+(i%3)*14,.9+(i%3)*.14,i%2?"#284b36":"#3c6847");
@@ -828,7 +828,7 @@ function drawPixelScene(ctx,type,label) {
       ctx.fillStyle="#315b3c";ctx.fillRect(x,365,25,27);ctx.fillRect(x+4,356,17,12);
     }
     rect(0,475,960,3,"#a9b5a5");
-  } else if(type==="parkedge"){  } else if(type==="parkedge"){
+  } else if(type==="parkedge"){
     rect(0,0,w,h,"#aebeb1");
     rect(0,0,w,310,"#c7d2c7");
     rect(0,310,w,230,"#52645a");
@@ -949,7 +949,7 @@ function drawPixelScene(ctx,type,label) {
     // The destination is the main trail entrance, not the walk along the trail itself.
     sign(690,235,220,"ГЛАВНЫЙ ВХОД","ЭКОТРОПА","#b7f34b");
     rect(770,325,5,75,"#283e31");rect(745,314,55,18,"#b7f34b");
-  } else if(type==="boardwalk"){  } else if(type==="boardwalk"){
+  } else if(type==="boardwalk"){
     rect(0,0,w,h,"#9eafa2");
     rect(0,0,w,540,"#c4d1c4");
     for(let i=0;i<18;i++){
