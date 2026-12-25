@@ -859,33 +859,57 @@ function drawPixelScene(ctx,type,label) {
     txt("TRAIL",480,226,10,"#17231d","center");
     for(let i=0;i<20;i++) rect((i*47)%960,15+(i*79)%250,3,3,"#eff2e8");
   } else if(type==="railstation"){
-    rect(0,0,w,h,"#24342d");
-    rect(0,0,w,540,"#33483e");
-    rect(0,0,w,105,"#17231d");
-    for(let i=0;i<9;i++){
-      rect(i*112,0,9,355,"#788a7d");
-      rect(i*112+12,0,5,355,"#3d5648");
+    // TRUE TOP-DOWN RAILWAY STATION PLAN: roofs, platforms and tracks seen from above.
+    rect(0,0,w,h,"#778779");
+    // Surrounding ground and tree belts.
+    rect(0,0,w,540,"#718273");
+    for(let i=0;i<18;i++){
+      const x=(i*57+18)%950;
+      const y=i%2?18:505;
+      rect(x,y,24,18,"#31543a");
+      rect(x+5,y-5,14,9,"#426b49");
+      rect(x+9,y+13,5,12,"#4c6347");
     }
-    poly([[0,0],[150,0],[310,220],[310,330],[260,330],[260,240]],"#64776a");
-    poly([[960,0],[810,0],[650,220],[650,330],[700,330],[700,240]],"#64776a");
-    rect(0,320,w,220,"#617267");
-    rect(0,315,w,12,"#cbd5c8");
-    rect(0,330,w,8,"#b7f34b");
-    for(let i=0;i<7;i++){
-      rect(55+i*130,155,80,150,"#263b30");
-      rect(63+i*130,163,64,134,"#9aab9e");
-      rect(70+i*130,170,50,120,"#435e4e");
-    }
-    rect(300,82,360,104,"#111c16");
-    rect(314,94,332,80,"#293e33");
-    txt("ПРИГОРОДНЫЕ ПОЕЗДА",480,125,23,"#e7eadf","center");
-    txt("ОТПРАВЛЕНИЕ",480,155,13,"#b7f34b","center");
-    rect(398,208,164,92,"#d4d9c9");
-    rect(410,220,140,68,"#2b4034");
-    txt("ЧАСЫ",480,260,16,"#b7f34b","center");
-    rect(0,440,w,100,"#35463b");
-    for(let i=0;i<14;i++) rect(i*75,445,3,95,"#809084");
-    for(let i=0;i<20;i++) rect((i*83)%960,25+(i*37)%120,3,3,"#e7eadf");
+    // Station building footprint, shown as a roof from above.
+    rect(55,45,300,150,"#aab6a8");
+    rect(66,56,278,128,"#53695b");
+    rect(80,70,250,100,"#829487");
+    rect(94,83,222,74,"#657a6b");
+    // Roof details and entrance apron.
+    rect(150,96,60,46,"#344b3b");
+    rect(218,96,60,46,"#344b3b");
+    rect(0,205,410,40,"#c1c8b7");
+    rect(0,220,410,10,"#e0e3d4");
+    // Pedestrian passage to the island platform.
+    rect(390,190,90,245,"#c7cbb9");
+    rect(425,190,20,245,"#e2e2d3");
+    for(let y=205;y<430;y+=34) rect(414,y,42,3,"#a0a997");
+    // Two tracks and a central island platform, all in plan view.
+    rect(0,300,960,38,"#4b514c");
+    rect(0,309,960,4,"#aeb6aa");
+    rect(0,325,960,4,"#aeb6aa");
+    rect(0,435,960,38,"#4b514c");
+    rect(0,444,960,4,"#aeb6aa");
+    rect(0,460,960,4,"#aeb6aa");
+    // Platform island.
+    rect(485,250,420,245,"#aab5a5");
+    rect(500,264,390,216,"#7e9080");
+    rect(500,264,390,10,"#d4ddce");
+    rect(500,470,390,10,"#d4ddce");
+    rect(500,286,390,5,"#b7f34b");
+    // Benches, shelter roof and platform markings seen from above.
+    rect(575,310,78,25,"#354b3c");
+    rect(585,316,58,13,"#9ba99a");
+    rect(710,310,78,25,"#354b3c");
+    rect(720,316,58,13,"#9ba99a");
+    rect(560,365,260,65,"#9ba99a");
+    rect(570,375,240,45,"#607568");
+    for(let x=585;x<800;x+=42) rect(x,383,18,26,"#b9c5b7");
+    // Station label and direction arrow.
+    sign(565,62,310,"СТАНЦИЯ","ШУВАЛОВО","#b7f34b");
+    rect(825,190,90,38,"#18251d");
+    txt("К ПЛАТФОРМЕ",870,214,10,"#b7f34b","center");
+    poly([[850,235],[890,235],[870,255]],"#b7f34b");
   } else if(type==="railplatform"){
     rect(0,0,w,h,"#82968a");
     rect(0,0,w,330,"#9eafa2");
