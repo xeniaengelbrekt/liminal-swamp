@@ -278,12 +278,17 @@ function showStationChoice(code) {
 function showRailAccessChoice(code,originLine,originStation,isVisitor) {
   const panel=document.querySelector(".journey-panel");
   const cards=[
-    {id:"finlandsky",name:"Финляндский вокзал",desc:"На метро до «Площади Ленина», затем пешком к пригородным платформам."},
-    {id:"udelnaya",name:"Удельная",desc:"Удобно, если вы живёте рядом. Свободные сидячие места могут быть не всегда."},
-    {id:"shuvalovo",name:"Шувалово",desc:"До «Озерков», затем пешком через жилые кварталы и мимо озера к станции."},
-    {id:"pargolovo",name:"Парголово",desc:"От «Проспекта Просвещения» — автобусом. От «Парнаса» — пешком через панельные кварталы и лес, затем автобусом."}
+    {id:"finlandsky",name:"Финляндский вокзал",desc:"Выборгское направление. Можно сесть на вокзале."},
+    {id:"lanskaya",name:"Ланская",desc:"Промежуточная посадка на Выборгском направлении."},
+    {id:"udelnaya",name:"Удельная",desc:"Посадка на электричку у станции метро «Удельная»."},
+    {id:"ozerki",name:"Озерки",desc:"Промежуточная железнодорожная платформа; не путать с метро."},
+    {id:"shuvalovo",name:"Шувалово",desc:"Посадка на электричку после короткого подхода от метро «Озерки»."},
+    {id:"pargolovo",name:"Парголово",desc:"Можно подъехать автобусом от Проспекта Просвещения или пройти от Парнаса."},
+    {id:"bus211",name:"Автобус № 211",desc:"От «Чёрной речки» через Беговую до Комарово."},
+    {id:"bus211e",name:"Автобус № 211Э",desc:"Экспресс от «Чёрной речки» в сторону Зеленогорска; выход у Комарово."},
+    {id:"bus680",name:"Автобус № 680",desc:"От «Проспекта Просвещения» через Комарово в сторону Рощино."}
   ];
-  panel.innerHTML='<p class="eyebrow">ПРИГОРОДНЫЙ МАРШРУТ // ЗАПИСЬ № '+code+'</p><h2>КАК ДОБРАТЬСЯ<br><em>ДО ЭЛЕКТРИЧКИ?</em></h2><p class="journey-copy">Есть несколько способов выйти на Выборгское железнодорожное направление. Выберите тот, который ближе к вашему району.</p><div class="choice-list">'+cards.map((card,index)=>'<button class="choice rail-choice" data-rail="'+card.id+'"><span>'+String(index+1).padStart(2,"0")+'</span><b>'+card.name+'</b><small>'+card.desc+'</small></button>').join("")+'</div><button class="text-button" id="back-rail-choice">← НАЗАД</button>';
+  panel.innerHTML='<p class="eyebrow">ПРИГОРОДНЫЙ МАРШРУТ // ЗАПИСЬ № '+code+'</p><h2>КАК ДОБРАТЬСЯ<br><em>ДО КОМАРОВО?</em></h2><p class="journey-copy">Выберите реальный способ добраться до Комаровского берега. Для электрички доступны промежуточные станции Выборгского направления; автобусные варианты тоже можно выбрать отдельно.</p><div class="choice-list">'+cards.map((card,index)=>'<button class="choice rail-choice" data-rail="'+card.id+'"><span>'+String(index+1).padStart(2,"0")+'</span><b>'+card.name+'</b><small>'+card.desc+'</small></button>').join("")+'</div><p class="route-note">Расписание и остановки могут меняться. Перед поездкой проверьте актуальный маршрут.</p><button class="text-button" id="back-rail-choice">← НАЗАД</button>';
   panel.querySelectorAll("[data-rail]").forEach(button=>{
     button.addEventListener("click",()=>{
       const choice=button.dataset.rail;
@@ -291,7 +296,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
       else selectedRailAccess=choice;
       const route=locationRoute(code);
       const path=metroPath(originLine,originStation,route.metroTarget.lineId,route.metroTarget.station);
-      if(!path.length){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь к выбранной железнодорожной станции.","Попробуйте другой вариант.",true);return;}
+      if(!path.length){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь к выбранной точке отправления.","Попробуйте другой вариант.",true);return;}
       showRouteIntro(code,isVisitor?"МОСКОВСКИЙ ВОКЗАЛ":originStation,buildMetroItinerary(path));
     });
   });
