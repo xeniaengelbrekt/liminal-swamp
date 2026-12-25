@@ -40,7 +40,7 @@ function showDepartureChoice(code) {
       <button class="choice" data-start="local"><span>01</span><b>Я ЖИВУ В САНКТ-ПЕТЕРБУРГЕ</b><small>Начать от станции метро</small></button>
       <button class="choice" data-start="visitor"><span>02</span><b>Я ПРИЕХАЛ(А) ИЗ ДРУГОГО ГОРОДА</b><small>Начать от Московского вокзала</small></button>
     </div>
-    <p class="hint">АРХИВ ЗНАЕТ ДОРОГУ. ВАМ ОСТАЁТСЯ ТОЛЬКО ИДТИ ЗА ЗЕЛЁНЫМ СИГНАЛОМ.</p>`;
+    <p class="hint">АРХИВ ЗНАЕТ ДОРОГУ. ВАМ ОСТАЁТСЯ ТОЛЬКО ИДТИ ПО МАРШРУТУ.</p>`;
   entry.append(panel);
   panel.querySelector('[data-start="local"]').addEventListener("click", () => showStationChoice(code));
   panel.querySelector('[data-start="visitor"]').addEventListener("click", () => {
@@ -284,7 +284,7 @@ function showRouteIntro(code,start,itinerary) {
     : '<span>СЛЕДУЮЩИЙ ЭТАП</span><b>'+firstConnection+'</b>';
   const startLabel=start==="МОСКОВСКИЙ ВОКЗАЛ"?"МОСКОВСКИЙ ВОКЗАЛ":displayStation(start);
   const startAction=firstRide?"ВОЙТИ В МЕТРО ↗":"НАЧАТЬ ПУТЕШЕСТВИЕ ↗";
-  panel.innerHTML='<p class="eyebrow">МАРШРУТ ГОТОВ // ЗАПИСЬ № '+code+'</p><h2>ИДИТЕ ЗА<br><em>ЗЕЛЁНЫМ СИГНАЛОМ.</em></h2><p class="journey-copy">Место назначения останется скрытым до финала. Подсказки будут появляться по мере движения.</p><div class="route-ticket"><span>ТОЧКА СТАРТА</span><b>'+startLabel+'</b>'+routeDetails+'<p class="route-note">На пересадках появятся отдельные указатели. Промежуточные станции проходите, не выходя из поезда.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
+  panel.innerHTML='<p class="eyebrow">МАРШРУТ ГОТОВ // ЗАПИСЬ № '+code+'</p><h2>ИДИТЕ ПО<br><em>МАРШРУТУ.</em></h2><p class="journey-copy">Место назначения останется скрытым до финала. Подсказки будут появляться по мере движения.</p><div class="route-ticket"><span>ТОЧКА СТАРТА</span><b>'+startLabel+'</b>'+routeDetails+'<p class="route-note">На пересадках появятся отдельные указатели. Промежуточные станции проходите, не выходя из поезда.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
 }
 
@@ -592,7 +592,7 @@ function drawPixelScene(ctx,type,label) {
     }
     rect(0,398,w,142,"#52665a");
     rect(0,390,w,10,"#b7f34b");
-    sign(90,35,360,"TRANSFER","ИДИТЕ ВДОЛЬ ЦВЕТНОЙ ПОЛОСЫ","#b7f34b");
+    sign(90,35,360,"TRANSFER","СЛЕДУЙТЕ УКАЗАТЕЛЯМ","#b7f34b");
     const transferParts=(label||"").split("|");
     const transferLine=metroLine(transferParts[0]);
     const transferDestination=transferParts.length>1?transferParts.slice(1).join("|"):label;
@@ -1083,7 +1083,7 @@ function startPlatform(code,start,itinerary,legIndex){
   const leg=itinerary[legIndex];
   const line=metroLine(leg.lineId);
   const next=leg.stops[0]||"Prospekt Prosveshcheniya";
-  const ctx=sceneShell(panel,"ПЛАТФОРМА // "+line.id,"ДОЖДИТЕСЬ<br><em>ПОЕЗДА.</em>","Следуйте вдоль цветной полосы. На табло показано направление движения.","metro-scene",line.name,"СЕСТЬ В ПОЕЗД");
+  const ctx=sceneShell(panel,"ПЛАТФОРМА // "+line.id,"ДОЖДИТЕСЬ<br><em>ПОЕЗДА.</em>","Ориентируйтесь по указателям и табло. Проверьте номер линии и направление поезда.","metro-scene",line.name,"СЕСТЬ В ПОЕЗД");
   drawPixelScene(ctx,"platform",line.id+"|"+next);
   panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,itinerary,legIndex,0));
 }
@@ -1120,7 +1120,7 @@ function startTransfer(code,start,itinerary,transferIndex){
   const fromName=displayStation(transfer.fromStation);
   const toName=displayStation(transfer.toStation);
   const copy=sameStation
-    ? "Вы вышли на станции «"+fromName+"». Не покидая станцию, следуйте указателям на "+toLine.name+"."
+    ? "Вы вышли на станции «"+fromName+"». Не покидая станцию, ориентируйтесь по указателям на "+toLine.name+"."
     : "Вы вышли на станции «"+fromName+"». Пройдите по переходу к станции «"+toName+"» и пересядьте на "+toLine.name+".";
   const ctx=sceneShell(panel,"ПЕРЕСАДКА // "+fromName.toUpperCase(),"МЕНЯЕМ<br><em>ЛИНИЮ МЕТРО.</em>",copy,"metro-scene",fromLine.name+" → "+toLine.name,"ПЕРЕЙТИ НА ДРУГУЮ ЛИНИЮ");
   drawPixelScene(ctx,"transfer",toLine.id+"|"+transfer.toStation);
@@ -1416,10 +1416,10 @@ drawPixelScene = function(ctx,type,label) {
   const goals={
     entrance:{x:480,y:405,marker:"ВХОД",hint:"Подойдите к подсвеченному входу в метро."},
     moscowstation:{x:784,y:390,marker:"МЕТРО",hint:"Пересеките площадь и найдите подсвеченный вход в метро."},
-    platform:{x:795,y:378,marker:"ПОСАДКА",hint:"Идите вдоль цветной полосы к дверям поезда."},
+    platform:{x:795,y:378,marker:"ПОСАДКА",hint:"Идите по платформе к дверям поезда, сверяясь с табло направления."},
     train:{x:820,y:370,marker:"ДВЕРИ",hint:"Подойдите к дверям вагона."},
     transfer:{x:780,y:365,marker:"ПЕРЕСАДКА",hint:"Следуйте указателям к нужной линии метро."},
-    escalator:{x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."},
+    escalator:{x:735,y:130,marker:"ВЫХОД",hint:"Оставайтесь на ступенях эскалатора и двигайтесь по его полотну."},
     stairs:{x:790,y:140,marker:"ЛЕСТНИЦА",hint:"Идите по ступеням к нужному уровню."},
     street:{x:750,y:215,marker:"ОСТАНОВКА",hint:"Подойдите к автобусной остановке."},
     bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
@@ -1446,7 +1446,7 @@ drawPixelScene = function(ctx,type,label) {
     : type==="stairs"&&label==="down"
       ? {x:250,y:450,marker:"НИЗ",hint:"Спускайтесь по лестнице к платформе."}
       : type==="escalator"
-        ? {x:735,y:130,marker:"ВЫХОД",hint:"Двигайтесь по полотну эскалатора вверх, не сходя с него."}
+        ? {x:735,y:130,marker:"ВЫХОД",hint:"Оставайтесь на ступенях эскалатора и двигайтесь по его полотну."}
         : goals[type]||goals.forest;
 
   const inspectables = {
@@ -1457,13 +1457,13 @@ drawPixelScene = function(ctx,type,label) {
       {id:"poster",x:235,y:255,marker:"АФИША",title:"СЛОИ СТАРЫХ ОБЪЯВЛЕНИЙ",text:"Несколько бумажных объявлений лежат одно поверх другого. Верхний лист аккуратно сняли — остался только светлый прямоугольник."}
     ],
     platform:[
-      {id:"diagram",x:145,y:160,marker:"СХЕМА",title:"СХЕМА МАРШРУТА",text:"Поверх напечатанной схемы проведена тонкая зелёная линия. Она обрывается раньше, чем заканчивается бумага."}
+      {id:"diagram",x:145,y:160,marker:"СХЕМА",title:"СХЕМА МАРШРУТА",text:"Поверх напечатанной схемы проведена тонкая линия. Она обрывается раньше, чем заканчивается бумага."}
     ],
     train:[
       {id:"reflection",x:625,y:250,marker:"СТЕКЛО",title:"ОТРАЖЕНИЕ В ОКНЕ",text:"На мгновение в окне отражается пустой вагон. Потом появляется ваш маленький зелёный силуэт — с задержкой в полсекунды."}
     ],
     transfer:[
-      {id:"tile",x:310,y:430,marker:"ПЛИТКА",title:"НЕПРАВИЛЬНАЯ ПЛИТКА",text:"Одна плитка теплее остальных. Под ней зелёная полоса продолжается туда, куда указатели не ведут."}
+      {id:"tile",x:310,y:430,marker:"ПЛИТКА",title:"НЕПРАВИЛЬНАЯ ПЛИТКА",text:"Одна плитка теплее остальных. Под ней тонкая полоса продолжается туда, куда указатели не ведут."}
     ],
     escalator:[
       {id:"notice",x:165,y:315,marker:"ОБЪЯВЛЕНИЕ",title:"ОБЪЯВЛЕНИЕ ОБ ЭВАКУАЦИИ",text:"Бумага выцвела на солнце. На схеме нарисована дополнительная площадка, которой, кажется, нет на этой станции."}
@@ -1575,7 +1575,7 @@ drawPixelScene = function(ctx,type,label) {
       const t=Math.max(0,Math.min(1,((actor.x-a.x)*dx+(actor.y-a.y)*dy)/len2));
       const px=a.x+t*dx,py=a.y+t*dy;
       const nx=-dy/len,ny=dx/len;
-      const offset=Math.max(-17,Math.min(17,(actor.x-px)*nx+(actor.y-py)*ny));
+      const offset=Math.max(-7,Math.min(7,(actor.x-px)*nx+(actor.y-py)*ny));
       actor.x=px+nx*offset;
       actor.y=py+ny*offset;
     }
