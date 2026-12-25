@@ -326,14 +326,29 @@ function showRouteIntro(code,start,itinerary) {
   const route=locationRoute(code);
   const railNames={
     finlandsky:"ФИНЛЯНДСКИЙ ВОКЗАЛ",
+    lanskaya:"СТАНЦИЯ «ЛАНСКАЯ»",
     udelnaya:"СТАНЦИЯ «УДЕЛЬНАЯ»",
+    ozerki:"ЖЕЛЕЗНОДОРОЖНАЯ ПЛАТФОРМА «ОЗЕРКИ»",
     shuvalovo:"ПЕШКОМ К СТАНЦИИ «ШУВАЛОВО»",
     pargolovoBus:"АВТОБУС ДО ПАРГОЛОВО",
     pargolovoParnas:"ПЕШКОМ И АВТОБУСОМ ДО ПАРГОЛОВО",
-    bus148:"АВТОБУС № 148",
+    bus211:"АВТОБУС № 211 · ЧЁРНАЯ РЕЧКА",
+    bus211e:"АВТОБУС № 211Э · ЧЁРНАЯ РЕЧКА",
+    bus211Begovaya:"АВТОБУС № 211 · БЕГОВАЯ",
+    bus211eBegovaya:"АВТОБУС № 211Э · БЕГОВАЯ",
+    bus680:"АВТОБУС № 680",
+    k680:"МАРШРУТКА К-680",
+    k305:"МАРШРУТКА К-305",
+    k400:"МАРШРУТКА К-400",
+    bus827:"АВТОБУС № 827",
     walk:"ПЕШКОМ ОТ СТАНЦИИ"
   };
-  const firstConnection=firstRide?displayStation(firstRide.stops[0]):(railNames[route.afterMetro]||"ПЕШИЙ МАРШРУТ");
+  const hubNames={
+    parnas:"АВТОБУС № 148 ИЛИ ПЕШКОМ · ПАРНАС",
+    prosveshcheniya:"АВТОБУСЫ · ПРОСПЕКТ ПРОСВЕЩЕНИЯ",
+    ozerki:"АВТОБУСЫ И ТРАМВАЙ · ОЗЕРКИ"
+  };
+  const firstConnection=firstRide?displayStation(firstRide.stops[0]):(hubNames[selectedRouteAccess]||railNames[selectedRailAccess]||railNames[route.afterMetro]||"ПЕШИЙ МАРШРУТ");
   const routeDetails=firstRide
     ? '<span>ЛИНИЯ</span><b>'+line.name+'</b><span>БЛИЖАЙШАЯ ОСТАНОВКА</span><b>'+firstConnection+'</b>'
     : '<span>СЛЕДУЮЩИЙ ЭТАП</span><b>'+firstConnection+'</b>';
