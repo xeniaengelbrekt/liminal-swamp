@@ -1883,7 +1883,8 @@ drawPixelScene = function(ctx,type,label) {
     last=time;
     const frameMs=dt*16.67;
     const transportScale=type==="suburbantrain"?480:type==="bus"?180:type==="train"?90:1;
-    if(transportScale>1) journeyClock.offsetMs += frameMs*(transportScale-1);
+    const transportInMotion=(type==="bus"||type==="suburbantrain"||type==="train")&&ambience<270;
+    if(transportScale>1&&transportInMotion) journeyClock.offsetMs += frameMs*(transportScale-1);
     updateJourneyClock();
     if(jumpHeight>0||jumpVelocity>0){
       jumpHeight+=jumpVelocity*dt;
