@@ -376,7 +376,7 @@ function applyTimeOfDayTint(ctx) {
   const {now,solar}=state;
   if(solar.sunset===null) return;
   if(now>solar.sunset || (solar.sunrise!==null && now<solar.sunrise)) {
-    const darkness=now<solar.sunrise?.32:Math.min(.38,.12+((now-solar.sunset)/3600000)*.045);
+    const darkness=now < solar.sunrise ? 0.32 :Math.min(.38,.12+((now-solar.sunset)/3600000)*.045);
     ctx.fillStyle="rgba(17,29,57,"+darkness.toFixed(3)+")";
     ctx.fillRect(0,0,960,540);
   } else {
