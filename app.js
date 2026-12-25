@@ -2050,14 +2050,20 @@ drawPixelScene = function(ctx,type,label) {
 
     // Moving scenery outside the bus windows: blocks, low houses, then pine forest.
     if(type==="busstop"){
-      const buses=busStopBuses,cycle=240,phase=ambience%cycle;
+      const buses=busStopBuses,cycle=360,phase=ambience%cycle;
       const index=buses.length?Math.floor(ambience/cycle)%buses.length:0;
       const bus=buses[index]||{kind:"АВТОБУС",number:"?",destination:"МАРШРУТ"};
-      const ready=phase>=82&&phase<154;
-      const busX=phase<82?960-(phase/82)*370:phase<154?590:590+((phase-154)/86)*370;
+      const ready=phase>=110&&phase<250;
+      const busX=phase<110?960-(phase/110)*370:phase<250?590:590+((phase-250)/110)*370;
       canvas.dataset.busStopIndex=String(index);canvas.dataset.busStopReady=ready?"1":"0";canvas.dataset.busStopCurrent=JSON.stringify(bus);
       ctx.fillStyle="#101a14";ctx.fillRect(busX+6,289,258,104);
-      ctx.fillStyle=bus.kind==="ТРАМВАЙ"?"#7d6a4b":"#b9c9b8";ctx.fillRect(busX,282,258,104);
+      if(bus.kind==="ТРАМВАЙ"){
+        ctx.fillStyle="#111a14";ctx.fillRect(busX-12,392,282,4);ctx.fillRect(busX-12,400,282,4);
+        ctx.fillStyle="#d8d1b2";ctx.fillRect(busX,282,258,104);
+        ctx.fillStyle="#8d7652";ctx.fillRect(busX+5,285,248,8);
+        ctx.fillStyle="#657e6c";ctx.fillRect(busX+25,271,4,15);ctx.fillRect(busX+205,271,4,15);
+        ctx.fillStyle="#657e6c";ctx.fillRect(busX+113,259,5,14);ctx.fillRect(busX+95,258,42,3);
+      } else {ctx.fillStyle="#b9c9b8";ctx.fillRect(busX,282,258,104);}
       ctx.fillStyle=bus.kind==="ТРАМВАЙ"?"#a88a5b":"#dce6d8";ctx.fillRect(busX+8,289,242,14);
       ctx.fillStyle="#263b30";ctx.fillRect(busX+15,309,172,46);
       for(let i=0;i<4;i++){ctx.fillStyle="#a9c2b1";ctx.fillRect(busX+21+i*40,315,31,31);}
