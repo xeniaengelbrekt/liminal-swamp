@@ -592,3 +592,41 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   .journey-clock { align-items:flex-start; flex-direction:column; gap:6px; font-size:8px; }
   .journey-clock strong { text-align:left; }
 }
+
+
+/* 16-bit adventure presentation: stronger pixel-frame bevel and compact HUD panels. */
+.game-frame {
+  border: 3px solid #718276;
+  box-shadow:
+    inset 0 0 0 2px rgba(238,244,232,.16),
+    inset 0 0 0 5px rgba(9,16,11,.34),
+    0 0 0 2px rgba(7,12,8,.9),
+    0 18px 48px rgba(0,0,0,.42);
+  background: #1a281f;
+}
+.game-frame canvas {
+  display:block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  border: 1px solid rgba(232,239,225,.12);
+}
+.game-hud {
+  border-top: 2px solid rgba(220,230,216,.35);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.035), transparent 40%),
+    #111a14;
+  box-shadow: inset 0 2px 0 rgba(5,10,7,.55);
+  text-shadow: 1px 1px 0 rgba(0,0,0,.8);
+}
+.journey-clock {
+  border: 2px solid #657868;
+  box-shadow: inset 0 0 0 2px rgba(230,239,224,.08), 3px 3px 0 rgba(0,0,0,.35);
+  background: #111a14;
+}
+.game-frame .game-message {
+  text-shadow: 1px 1px 0 rgba(0,0,0,.85);
+}
+.touch-controls button {
+  border: 2px solid #647767;
+  box-shadow: inset 1px 1px 0 rgba(235,242,230,.16), 2px 2px 0 rgba(0,0,0,.45);
+}
