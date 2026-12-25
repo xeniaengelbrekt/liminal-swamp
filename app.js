@@ -1872,45 +1872,30 @@ drawPixelScene = function(ctx,type,label) {
     const frogY=actor.y-jumpHeight-(happy?2:0)+(happy?0:2);
     ctx.fillStyle="rgba(8,18,12,"+Math.max(.12,.42-jumpHeight/70)+")";
     ctx.fillRect(actor.x+2,actor.y+31,34,Math.max(3,7-jumpHeight/18));
-    ctx.fillStyle="#6e963b";
-    ctx.fillRect(actor.x+1,frogY+4+bob,34,25);
-    ctx.fillRect(actor.x+3,frogY-5+bob,12,13);
-    ctx.fillRect(actor.x+21,frogY-5+bob,12,13);
-    ctx.fillStyle=happy?"#b8ee75":"#9fa69f";
-    ctx.fillRect(actor.x+4,frogY+1+bob,10,9);
-    ctx.fillRect(actor.x+22,frogY+1+bob,10,9);
+    // Layered 16-bit frog sprite with a small travel pack and clustered highlights.
+    ctx.fillStyle="#314c34";ctx.fillRect(actor.x-1,frogY+7+bob,37,23);
+    ctx.fillStyle="#527b3d";ctx.fillRect(actor.x+1,frogY+5+bob,33,22);
+    ctx.fillStyle="#79a94b";ctx.fillRect(actor.x+4,frogY+3+bob,26,17);
+    ctx.fillStyle="#a5ce69";ctx.fillRect(actor.x+5,frogY+4+bob,8,5);ctx.fillRect(actor.x+22,frogY+4+bob,7,5);
+    // Backpack and shoulder strap.
+    ctx.fillStyle="#493e32";ctx.fillRect(actor.x+24,frogY+14+bob,11,13);
+    ctx.fillStyle="#8d7250";ctx.fillRect(actor.x+26,frogY+16+bob,7,8);
+    ctx.fillStyle="#c2a16a";ctx.fillRect(actor.x+27,frogY+17+bob,4,2);
+    ctx.fillStyle="#315237";ctx.fillRect(actor.x+3,frogY+17+bob,7,8);
+    // Raised eye domes with directional pupils.
+    ctx.fillStyle="#527b3d";ctx.fillRect(actor.x+3,frogY-5+bob,12,13);ctx.fillRect(actor.x+21,frogY-5+bob,12,13);
+    ctx.fillStyle="#c5e58a";ctx.fillRect(actor.x+5,frogY-3+bob,8,8);ctx.fillRect(actor.x+23,frogY-3+bob,8,8);
     ctx.fillStyle="#111a13";
-    if(actor.facing==="left"){
-      ctx.fillRect(actor.x+5,frogY+3+bob,4,5);
-      ctx.fillRect(actor.x+17,frogY+3+bob,4,5);
-    } else if(actor.facing==="right"){
-      ctx.fillRect(actor.x+15,frogY+3+bob,4,5);
-      ctx.fillRect(actor.x+28,frogY+3+bob,4,5);
-    } else if(actor.facing==="up"){
-      ctx.fillRect(actor.x+8,frogY+3+bob,4,5);
-      ctx.fillRect(actor.x+25,frogY+3+bob,4,5);
-    } else {
-      ctx.fillRect(actor.x+7,frogY+3+bob,4,5);
-      ctx.fillRect(actor.x+26,frogY+3+bob,4,5);
-    }
-    ctx.fillStyle=happy?"#173522":"#343a37";
-    if(happy){
-      ctx.fillRect(actor.x+12,frogY+12+bob,3,3);
-      ctx.fillRect(actor.x+15,frogY+15+bob,9,3);
-      ctx.fillRect(actor.x+24,frogY+12+bob,3,3);
-    } else {
-      ctx.fillRect(actor.x+12,frogY+15+bob,3,3);
-      ctx.fillRect(actor.x+15,frogY+12+bob,9,3);
-      ctx.fillRect(actor.x+24,frogY+15+bob,3,3);
-    }
-    ctx.fillStyle="#91c34a";
-    ctx.fillRect(actor.x-2,frogY+20+bob,10,9);
-    ctx.fillRect(actor.x+28,frogY+20+bob,10,9);
-    if(happy){
-      ctx.fillStyle="rgba(211,244,153,.82)";
-      ctx.fillRect(actor.x+3,frogY+17+bob,4,3);
-      ctx.fillRect(actor.x+29,frogY+17+bob,4,3);
-    }
+    const pupilX=actor.facing==="left"?6:actor.facing==="right"?10:8;
+    const pupilX2=actor.facing==="left"?24:actor.facing==="right"?28:26;
+    const pupilY=actor.facing==="up"?-1:actor.facing==="down"?3:1;
+    ctx.fillRect(actor.x+pupilX,frogY+pupilY+bob,4,5);ctx.fillRect(actor.x+pupilX2,frogY+pupilY+bob,4,5);
+    // Belly, smile and pixel feet.
+    ctx.fillStyle=happy?"#d2e69b":"#b9c3ae";ctx.fillRect(actor.x+10,frogY+15+bob,14,7);
+    ctx.fillStyle=happy?"#25402b":"#343a37";ctx.fillRect(actor.x+13,frogY+19+bob,3,2);ctx.fillRect(actor.x+16,frogY+20+bob,7,2);ctx.fillRect(actor.x+23,frogY+19+bob,3,2);
+    ctx.fillStyle="#91c34a";ctx.fillRect(actor.x-2,frogY+23+bob,10,7);ctx.fillRect(actor.x+28,frogY+23+bob,10,7);
+    ctx.fillStyle="#c2e17b";ctx.fillRect(actor.x,frogY+24+bob,5,2);ctx.fillRect(actor.x+31,frogY+24+bob,5,2);
+    if(happy){ctx.fillStyle="rgba(211,244,153,.82)";ctx.fillRect(actor.x+3,frogY+17+bob,4,3);ctx.fillRect(actor.x+29,frogY+17+bob,4,3);}
 
   }
 
