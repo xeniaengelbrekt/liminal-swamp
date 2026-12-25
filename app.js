@@ -1221,9 +1221,9 @@ function startShuvalovskyWalk(code,start){
 
 function startParkApproach(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"КРАЙ ЛЕСА // 05","ГДЕ<br><em>ЗАКАНЧИВАЮТСЯ ЗАБОРЫ.</em>","Панельные дома редеют. За дорогой начинается полоса старых деревьев. Найдите проход и войдите в парк.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","ВОЙТИ В ДЕРЕВЬЯ");
+  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВХОД<br><em>В ПАРК.</em>","Вы дошли до Шуваловского парка. Путешествие к месту на открытке завершено; прогулку по территории пока не начинаем.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","ОТКРЫТЬ МЕСТО");
   drawPixelScene(ctx,"parkedge","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startForestScene(code,start));
+  panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
 
 function startFinlandskyStation(code,start){
