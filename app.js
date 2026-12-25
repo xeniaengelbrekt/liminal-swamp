@@ -1042,6 +1042,24 @@ function drawPixelScene(ctx,type,label) {
     rect(0,503,w,37,"#273c2e");
     for(let i=0;i<24;i++) rect((i*73)%960,30+(i*91)%420,3,3,"#f1f3eb");
   }
+  // 16-bit finish: restrained tile dithering, clustered highlights and a beveled screen edge.
+  ctx.save();
+  for(let y=8;y<532;y+=8){
+    for(let x=8;x<952;x+=8){
+      const seed=(x*17+y*31+(type.length*13))%11;
+      if(seed===0||seed===4){
+        ctx.fillStyle=seed===0?"rgba(238,244,232,.055)":"rgba(8,15,10,.07)";
+        ctx.fillRect(x,y,2,2);ctx.fillRect(x+3,y+2,1,1);
+      }
+    }
+  }
+  ctx.fillStyle="rgba(245,248,238,.18)";
+  ctx.fillRect(0,0,960,3);ctx.fillRect(0,0,3,540);
+  ctx.fillStyle="rgba(7,13,9,.42)";
+  ctx.fillRect(0,537,960,3);ctx.fillRect(957,0,3,540);
+  ctx.fillStyle="rgba(7,13,9,.12)";
+  ctx.fillRect(0,0,960,16);ctx.fillRect(0,524,960,16);
+  ctx.restore();
   // The moving frog is rendered by the playable layer; no static duplicate is drawn.
 }
 
