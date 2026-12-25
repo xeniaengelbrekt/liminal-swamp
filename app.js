@@ -49,9 +49,10 @@ function showDepartureChoice(code) {
       showRailAccessChoice(code,"1","Ploshchad Vosstaniya",true);
       return;
     }
-    const target=locationRoute(code).metroTarget;
-    const path=metroPath("1","Ploshchad Vosstaniya",target.lineId,target.station);
-    showRouteIntro(code,"МОСКОВСКИЙ ВОКЗАЛ",buildMetroItinerary(path));
+    const hub=nearestRouteHub(code,"1","Ploshchad Vosstaniya");
+    if(!hub){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь от Московского вокзала.","Попробуйте ещё раз.",true);return;}
+    selectedRouteAccess=hub.id;
+    showRouteIntro(code,"МОСКОВСКИЙ ВОКЗАЛ",buildMetroItinerary(hub.path));
   });
 }
 
@@ -109,20 +110,57 @@ const locationRoutes = {
 };
 let selectedRailAccess="finlandsky";
 let selectedOriginStation="";
+let selectedRouteAccess="";
 function locationRoute(code){
   if(code==="052"){
     const routes={
       finlandsky:{metroTarget:{lineId:"1",station:"Ploshchad Lenina"},afterMetro:"finlandsky"},
+      lanskaya:{metroTarget:{lineId:"2",station:"Pionerskaya"},afterMetro:"lanskaya"},
       udelnaya:{metroTarget:{lineId:"2",station:"Udelnaya"},afterMetro:"udelnaya"},
+      ozerki:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"ozerki"},
       shuvalovo:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"shuvalovo"},
       pargolovoBus:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"pargolovoBus"},
-      pargolovoParnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:"pargolovoParnas"}
+      pargolovoParnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:"pargolovoParnas"},
+      bus211:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211"},
+      bus211e:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211e"},
+      bus680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"bus680"}
     };
     return routes[selectedRailAccess]||routes.finlandsky;
+  }
+  if(code==="001"||code==="893"){
+    const hubs={
+      parnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:code==="893"?"walk":"busstop"},
+      prosveshcheniya:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"busstop"},
+      ozerki:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"busstop"}
+    };
+    return hubs[selectedRouteAccess]||hubs[code==="893"?"parnas":"prosveshcheniya"];
   }
   return locationRoutes[code]||locationRoutes["001"];
 }
 
+
+function getRouteHubs(code){
+  if(code==="001") return [
+    {id:"parnas",lineId:"2",station:"Parnas"},
+    {id:"prosveshcheniya",lineId:"2",station:"Prospekt Prosveshcheniya"},
+    {id:"ozerki",lineId:"2",station:"Ozerki"}
+  ];
+  if(code==="893") return [
+    {id:"parnas",lineId:"2",station:"Parnas"},
+    {id:"prosveshcheniya",lineId:"2",station:"Prospekt Prosveshcheniya"},
+    {id:"ozerki",lineId:"2",station:"Ozerki"}
+  ];
+  return [];
+}
+
+function nearestRouteHub(code,originLine,originStation){
+  const candidates=getRouteHubs(code).map(hub=>{
+    const path=metroPath(originLine,originStation,hub.lineId,hub.station);
+    return {...hub,path,cost:path.length?path.length-1:originLine==="2"&&originStation===hub.station?0:Infinity};
+  }).filter(item=>Number.isFinite(item.cost));
+  candidates.sort((a,b)=>a.cost-b.cost);
+  return candidates[0]||null;
+}
 
 function metroNode(lineId,station){ return lineId+"|"+station; }
 function metroLine(lineId){ return metroLines.find(line=>line.id===lineId); }
@@ -221,7 +259,7 @@ function showStationChoice(code) {
       '<option value="'+line.id+'|'+station+'" '+(line.id==="2"&&station==="Parnas"?"selected":"")+'>'+displayStation(station)+'</option>'
     ).join("")+'</optgroup>'
   ).join("");
-  panel.innerHTML='<p class="eyebrow">МЕСТНЫЙ СТАРТ // ЗАПИСЬ № '+code+'</p><h2>ОТКУДА<br><em>НАЧИНАЕМ?</em></h2><p class="journey-copy">Выберите станцию метро, от которой удобнее начать путешествие.</p><label class="station-label" for="metro-station">СТАНЦИЯ МЕТРО</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">МЕТРО САНКТ-ПЕТЕРБУРГА · ВЫБЕРИТЕ СТАРТОВУЮ СТАНЦИЮ</p><button class="start-button" id="confirm-station">ПОСТРОИТЬ МАРШРУТ ↗</button><button class="text-button" id="back-choice">← НАЗАД</button>';
+  panel.innerHTML='<p class="eyebrow">МЕСТНЫЙ СТАРТ // ЗАПИСЬ № '+code+'</p><h2>ОТКУДА<br><em>НАЧИНАЕМ?</em></h2><p class="journey-copy">Выберите любую станцию метро. Архив подберёт ближайший подходящий транспортный узел; прямые наземные варианты появятся только там, где они действительно есть.</p><label class="station-label" for="metro-station">СТАНЦИЯ МЕТРО</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">МЕТРО САНКТ-ПЕТЕРБУРГА · ВЫБЕРИТЕ СТАРТОВУЮ СТАНЦИЮ</p><button class="start-button" id="confirm-station">ПОСТРОИТЬ МАРШРУТ ↗</button><button class="text-button" id="back-choice">← НАЗАД</button>';
   panel.querySelector("#confirm-station").addEventListener("click",()=>{
     const choice=panel.querySelector("#metro-station").value.split("|");
     selectedOriginStation=choice.slice(1).join("|");
@@ -229,10 +267,10 @@ function showStationChoice(code) {
       showRailAccessChoice(code,choice[0],selectedOriginStation,false);
       return;
     }
-    const target=locationRoute(code).metroTarget;
-    const path=metroPath(choice[0],selectedOriginStation,target.lineId,target.station);
-    if(!path.length){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь от этой станции.","Выберите другую станцию метро.",true);return;}
-    showRouteIntro(code,selectedOriginStation,buildMetroItinerary(path));
+    const hub=nearestRouteHub(code,choice[0],selectedOriginStation);
+    if(!hub){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь от этой станции.","Выберите другую станцию метро.",true);return;}
+    selectedRouteAccess=hub.id;
+    showRouteIntro(code,selectedOriginStation,buildMetroItinerary(hub.path));
   });
   panel.querySelector("#back-choice").addEventListener("click",()=>showDepartureChoice(code));
 }
