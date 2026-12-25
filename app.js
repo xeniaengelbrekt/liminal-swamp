@@ -1314,7 +1314,8 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:false,reason:"Автобус уходит в другую сторону."},
         {kind:"АВТОБУС",number:"148",destination:"ОСИНОВАЯ РОЩА",valid:true,reason:"Маршрут проходит через Осиновую Рощу."},
         {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Можно выйти у Осиновой Рощи."},
-        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут проходит через Осиновую Рощу."}
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут проходит через Осиновую Рощу."},
+        {kind:"МАРШРУТКА",number:"К-680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Проходит через Осиновую Рощу."}
       ]},
       ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
         {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:true,reason:"Маршрут проходит через остановки северной окраины."},
@@ -1351,7 +1352,9 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"567",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
         {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
-        {kind:"АВТОБУС",number:"690",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."}
+        {kind:"АВТОБУС",number:"690",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"75",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"МАРШРУТКА",number:"К-680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Проходит через Шуваловский парк."}
       ]},
       ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
         {kind:"ТРАМВАЙ",number:"58",destination:"УНИВЕРСАМ «ПЕРЕКРЁСТОК»",valid:true,reason:"Подойдёт с коротким пешим участком до парка."},
