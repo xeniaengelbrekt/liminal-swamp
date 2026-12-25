@@ -129,7 +129,7 @@ function locationRoute(code){
   }
   if(code==="001"||code==="893"){
     const hubs={
-      parnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:code==="893"?"walk":"busstop"},
+      parnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:"busstop"},
       prosveshcheniya:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"busstop"},
       ozerki:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"busstop"}
     };
