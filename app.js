@@ -124,6 +124,7 @@ function locationRoute(code){
       bus211:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211"},
       bus211e:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"bus211e"},
       bus680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"bus680"},
+      k680:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"k680"},
       k305:{metroTarget:{lineId:"2",station:"Staraya Derevnya"},afterMetro:"k305"},
       k400:{metroTarget:{lineId:"1",station:"Ploshchad Lenina"},afterMetro:"k400"},
       bus827:{metroTarget:{lineId:"1",station:"Grazhdansky Prospekt"},afterMetro:"bus827"}
@@ -290,6 +291,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
     {id:"bus211",name:"Автобус № 211",desc:"От «Чёрной речки» через Беговую до Комарово."},
     {id:"bus211e",name:"Автобус № 211Э",desc:"Экспресс от «Чёрной речки» в сторону Зеленогорска; выход у Комарово."},
     {id:"bus680",name:"Автобус № 680",desc:"От «Проспекта Просвещения» через Комарово в сторону Рощино."},
+    {id:"k680",name:"Маршрутка К-680",desc:"От «Проспекта Просвещения» через Парголово, Осиновую Рощу и Комарово."},
     {id:"k305",name:"Маршрутка К-305",desc:"От «Старой Деревни» через Комарово."},
     {id:"k400",name:"Маршрутка К-400",desc:"От «Площади Ленина» и Финляндского вокзала через Комарово."},
     {id:"bus827",name:"Автобус № 827",desc:"От «Гражданского проспекта» через Комарово в сторону Каменки."}
@@ -1274,7 +1276,7 @@ function startStreet(code,start){
   if(route.afterMetro==="shuvalovo"){startShuvalovoWalk(code,start);return;}
   if(route.afterMetro==="pargolovoBus"){startPargolovoBusStop(code,start);return;}
   if(route.afterMetro==="pargolovoParnas"){startPargolovoWalk(code,start);return;}
-  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"||route.afterMetro==="k305"||route.afterMetro==="k400"||route.afterMetro==="bus827"){
+  if(route.afterMetro==="busstop"||route.afterMetro==="bus211"||route.afterMetro==="bus211e"||route.afterMetro==="bus680"||route.afterMetro==="k305"||route.afterMetro==="k400"||route.afterMetro==="bus827"||route.afterMetro==="k680"){
     startBusStopScene(code,start,code==="052"?selectedRailAccess:selectedRouteAccess);return;
   }
   const panel=document.querySelector(".journey-panel");
@@ -1381,6 +1383,12 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Маршрут идёт через Парголово; выходите у выбранной остановки."},
         {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Маршрут проходит через Парголово."},
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Парголово."}
+      ]},
+      k680:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
+        {kind:"МАРШРУТКА",number:"К-680",destination:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",valid:false,reason:"Это обратное направление."},
+        {kind:"АВТОБУС",number:"680",destination:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",valid:false,reason:"Это обратное направление."},
+        {kind:"МАРШРУТКА",number:"К-680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Комарово и останавливается у Комаровского берега."},
+        {kind:"АВТОБУС",number:"680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Маршрут проходит через Комарово."}
       ]},
       k305:{stop:"СТАРАЯ ДЕРЕВНЯ",buses:[
         {kind:"МАРШРУТКА",number:"К-305",destination:"СТАРАЯ ДЕРЕВНЯ",valid:false,reason:"Это обратное направление."},
