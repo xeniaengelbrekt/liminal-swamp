@@ -566,3 +566,29 @@ button:focus-visible, select:focus-visible, input:focus-visible {
     height:94px;
   }
 }
+
+
+/* Persistent local-time and sunset HUD for each playable scene. */
+.journey-clock {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  max-width:100%;
+  margin:16px 0 9px;
+  padding:11px 14px;
+  border:1px solid rgba(183,243,75,.38);
+  background:rgba(17,26,20,.92);
+  color:#aab8a9;
+  font:8px 'IBM Plex Mono',monospace;
+  letter-spacing:.1em;
+}
+.journey-clock strong {
+  color:var(--green);
+  font-weight:600;
+  text-align:right;
+}
+@media (max-width:600px) {
+  .journey-clock { align-items:flex-start; flex-direction:column; gap:6px; font-size:8px; }
+  .journey-clock strong { text-align:left; }
+}
