@@ -69,6 +69,33 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       boundaryWarning:"The 163 ha vegetation-survey area is not the legal or heritage boundary of the historic park. Keep research extent, heritage ensemble boundary and park polygon as separate layers.",
       digitizationStatus:"source maps identified; georeferencing and path tracing pending"
     },
+    heritageProtectionModel:{
+      source:"KGIOP order 576-rp dated 2022-12-09; boundaries and use regime updated by order 431-rp dated 2023-06-07; protection subject described in appellate ruling dated 2025-05-22",
+      protectedSpatialFeatures:[
+        {id:"park-boundary",label:"Граница территории исторического парка",kind:"protected-boundary",confidence:"legal-description"},
+        {id:"historic-relief",label:"Исторический рельеф",kind:"terrain-feature",confidence:"protection-subject"},
+        {id:"central-meadow",label:"Центральная поляна с дорожками",kind:"historic-open-space",confidence:"protection-subject"},
+        {id:"north-central-avenue",label:"Северная центральная аллея",kind:"historic-avenue",confidence:"protection-subject"},
+        {id:"spruce-rampart",label:"Исторический вал с еловыми посадками",kind:"earthwork-and-planting",relation:"вдоль трассы Приозерского шоссе",confidence:"protection-subject"},
+        {id:"roadside-ditch",label:"Исторический ров",kind:"ditch",relation:"вдоль трассы Приозерского шоссе",confidence:"protection-subject"},
+        {id:"lake-connecting-channel",label:"Канал между Большим и Глухим озёрами",kind:"historic-water-channel",confidence:"protection-subject"},
+        {id:"historic-path-network",label:"Историческая трассировка дорожек",kind:"historic-path-network",surface:"щебёночно-набивное покрытие",confidence:"protection-subject"},
+        {id:"alley-plantings",label:"Аллейные посадки и ландшафтные группы",kind:"historic-planting-composition",confidence:"protection-subject"},
+        {id:"old-growth-trees",label:"Ценные старовозрастные деревья",kind:"old-growth-trees",confidence:"protection-subject"}
+      ],
+      hydrology:[
+        {from:"big-lake",to:"glukhoe",kind:"historic-connecting-channel",confidence:"protection-subject"},
+        {id:"four-lakes-system",members:["big-lake","glukhoe","small-lake","middle-lake"],kind:"historic-hydrological-system",confidence:"protection-subject"}
+      ],
+      pathNetworkRequirements:[
+        "Trace the central meadow paths as a distinct historical composition.",
+        "Trace the north-central avenue separately from general park roads.",
+        "Preserve the historical path alignments and their gravel-and-rolled surface where shown in the approved plan.",
+        "Do not infer connections between the four lakes except the documented channel from Big Lake to Glukhoye Lake."
+      ],
+      boundaryStatus:"The heritage boundary and the park polygon are distinct from the 163 ha vegetation-survey extent. Use the current 2023 boundary plan for the protected-ensemble perimeter; the 2004 boundary plan has been superseded.",
+      digitizationStatus:"protected features identified from legal protection description; exact geometry still requires georeferencing the current approved boundary and protection plans"
+    },
     sourceIds:["binran-vegetation-map-2022","heritage-plan-2022"],
     sourceNotes:[
       "The heritage record identifies a park with four named lakes: Big (Osinoroshchinskoye), Glukhoye, Maloye and Sredneye (Dvortsovoye).",
