@@ -1631,7 +1631,7 @@ function startKomarovoWalk(code,start){
     :"От станции Комарово пройдите по Морской улице к главному входу на экотропу. Здесь заканчивается дорога к месту на открытке.";
   const ctx=sceneShell(panel,"КОМАРОВО // ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПО МОРСКОЙ<br><em>УЛИЦЕ К БЕРЕГУ.</em>",copy,"metro-scene","КОМАРОВО · ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПРИЙТИ К МЕСТУ");
   drawPixelScene(ctx,"komarovo","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
+  panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyVilla(code,start));
 }
 
 function startKomarovskyVilla(code,start){
