@@ -67,7 +67,31 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       vegetationMap:{authors:["Е. А. Волкова","В. Н. Храмцов"],year:2022,fieldSurveyYear:2021,printedScale:"1:7400",originalScale:"1:5000",topographicBaseScale:"1:2000",methods:["GPS field descriptions","high-resolution satellite imagery","recent orthophotos","field verification"],mappedAreaHa:163,includes:"historic landscape park and northern adjacent natural territory"},
       heritagePlan:{scale:"1:6000",features:["historic ensemble boundary","park boundary","four named lakes","contours","roads","paths","buildings","surrounding urban fabric"]},
       boundaryWarning:"The 163 ha vegetation-survey area is not the legal or heritage boundary of the historic park. Keep research extent, heritage ensemble boundary and park polygon as separate layers.",
-      digitizationStatus:"source maps identified; georeferencing and path tracing pending"
+      cartographicContent:{
+        mappedFeatures:[
+          {id:"park-roads",label:"Парковые дороги",geometry:"line",mapSymbol:"brown-line",confidence:"visible-on-source-map"},
+          {id:"drainage-channels",label:"Дренажные каналы",geometry:"line",mapSymbol:"blue-line",confidence:"visible-on-source-map"},
+          {id:"water-bodies",label:"Акватории",geometry:"polygon",mapSymbol:"light-blue-fill",confidence:"visible-on-source-map"},
+          {id:"vegetation-communities",label:"Контуры растительных сообществ",geometry:"polygon",confidence:"visible-on-source-map"},
+          {id:"proposed-oopt-boundary",label:"Граница предлагаемой ООПТ",geometry:"line",mapSymbol:"red-line",confidence:"visible-on-source-map"},
+          {id:"spb-leningrad-boundary",label:"Граница Санкт-Петербурга и Ленинградской области",geometry:"line",mapSymbol:"pink-dashed-line",confidence:"visible-on-source-map"}
+        ],
+        namedMapLabels:["оз. Большое","оз. Глухое","оз. Среднее","оз. Малое","Приморское шоссе","Выборгское шоссе","пос. Парголово"],
+        coordinateGridLabels:["114000","115000"],
+        scaleBarMeters:250,
+        mapProduction:{software:"MapInfo",coordinateReference:"local coordinate system; exact CRS definition not specified in article",baseLayers:["Yandex satellite imagery","topographic map raster"],topographicBaseScale:"1:2000"},
+        georeferencingConstraint:"Do not interpret the printed grid labels as WGS84 coordinates. Obtain the original MapInfo dataset or identify its local coordinate-system definition and control points before coordinate transformation."
+      },
+      vegetationLegend:{
+        groups:[
+          {id:"A",label:"Естественная растительность",classes:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]},
+          {id:"B",label:"Сообщества аборигенных и интродуцированных видов",classes:[31,32,33,34,35,36]},
+          {id:"V",label:"Сообщества интродуцированных видов",classes:[37,38,39,40,41,42,43,44,45,46,47,48]}
+        ],
+        mappedUnits:75,
+        note:"The article describes 48 principal legend numbers expanded by letter and numeric indices to 75 mapped units. The map legend is a vegetation classification, not a game-zone list."
+      },
+      digitizationStatus:"map layers and symbol classes identified; exact source coordinate system and original vector data required for reliable georeferencing and path tracing"
     },
     heritageProtectionModel:{
       source:"KGIOP order 576-rp dated 2022-12-09; boundaries and use regime updated by order 431-rp dated 2023-06-07; protection subject described in appellate ruling dated 2025-05-22",
