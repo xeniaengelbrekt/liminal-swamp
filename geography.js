@@ -138,15 +138,14 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
     landscapeSequence:[
       {id:"sandy-beach",label:"Песчаный пляж с единичной растительностью",next:"dunes",confidence:"official-described-transition"},
       {id:"dunes",label:"Дюны со злаками и шиповником",next:"sparse-coastal-pine",confidence:"official-described-transition"},
-      {id:"sparse-coastal-pine",label:"Разреженные приморские сосняки",next:"spruce-and-pine-forest",confidence:"official-described-transition"},
-      {id:"black-alder",label:"Черноольшатники",next:"spruce-and-pine-forest",confidence:"official-described-transition"},
+      {id:"sparse-pine-and-spruce",label:"Разреженные сосняки и ельники",next:"spruce-and-pine-forest",confidence:"official-described-transition"},
       {id:"spruce-and-pine-forest",label:"Еловые и сосновые леса",next:null,confidence:"official-described-transition"}
     ],
 
     pathNetwork:{
       status:"official-map-identified-awaiting-georeferencing",
       trailLengthKm:2.8,
-      nodes:["morskaya-main","old-spruce","villa-renault","villa-ponds","big-pond","mixed-small-leaved","wetland-plants","pine-forest","black-alder","littorina-terrace","dunes","beach","bus-stop-komarovskiy-bereg","bus-stop-morskaya-ulitsa","primorskoe-highway"],
+      nodes:["morskaya-main","old-spruce","villa-renault","villa-ponds","big-pond","mixed-small-leaved","wetland-plants","pine-forest","littorina-terrace","dunes","beach","bus-stop-komarovskiy-bereg","bus-stop-morskaya-ulitsa","primorskoe-highway"],
       edges:[],
       branches:"The official scheme depicts side branches and multiple trail entrances. Preserve them as separate paths when tracing the map; do not collapse the route into one line.",
       crossings:[{id:"primorskoe-highway",kind:"road-crossing",confidence:"official",note:"The official OOPT description explicitly states that the ecological trail crosses Primorskoye Highway. Represent this as a crossing node, never as a walk-through terrain edge."}],
@@ -155,6 +154,8 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
     sourceIds:["oopt-komarovskiy-ecotrail","oopt-komarovskiy-booklet","oopt-official-route-map"],
     sourceNotes:[
       "Official OOPT description: 2.8 km trail; main entrance on Morskaya Street; additional entrances are marked on the official map.",
+      "The official booklet states that the old spruce forest has been preserved since the late 19th century and that the protected area contains more than 1,000 northern forest ant hills.",
+      "The Littorina escarpment reaches up to 30 m in height; the dunes support psammophytic plants and low, old coastal pines, some up to 150 years old.",
       "The trail crosses old spruce forest, the former Villa Renault park and ponds, the Littorina terrace, dunes and sandy beach.",
       "The trail crosses Primorskoye Highway; this crossing must be represented as a real crossing, not as a walk-through connection.",
       "The official brochure map legend separately marks the trail, OOPT boundary, multiple entrances, habitat zones, ant hills, hygrophyte plants, bus stop and visitor infrastructure.",
@@ -162,7 +163,7 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       "The current official OOPT page lists three separate parking coordinates: 60.177130, 29.794426; 60.175782, 29.797259; 60.176761, 29.793445. The earlier brochure parking coordinate 60.177291, 29.794306 is retained as a distinct point.",
       "A secondary visitor source places the main Morskaya Street entrance at 60.179593, 29.800190. This is a working georeferencing anchor, not an official surveyed gate coordinate.",
       "Official visitor directions: from Komarovo station walk along Morskaya Street toward the Gulf; bus access is described from Chyornaya Rechka, Staraya Derevnya, Begovaya and Prospekt Prosveshcheniya to the stop Morskaya Street.",
-      "The official route description gives the ecological transition from sandy beach to dunes, sparse coastal pine stands and black alder, then spruce and pine forest. This is a habitat sequence, not a confirmed single-direction walking order."
+      "The official route description gives the habitat transition from sandy beach to dunes with grasses and rosehip, then sparse pine stands and spruce woods, followed by spruce and pine forests. This describes landscape succession along the route, not a precise polyline order."
     ]
   }
 };
