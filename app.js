@@ -1498,7 +1498,7 @@ function startBusStopScene(code,start,access){
   const status=document.createElement("p");
   status.className="bus-stop-status";
   status.setAttribute("aria-live","polite");
-  status.textContent="ЛЯГУШКА ИЩЕТ ОСТАНОВКУ. ПОДОЙДИТЕ К ЗНАКУ И ДОЖДИТЕСЬ ТРАНСПОРТА.";
+  status.textContent="ЛЯГУШКА ЖДЁТ. ПОДОЙДИТЕ К ЗНАКУ И ДОЖДИТЕСЬ ТРАНСПОРТА.";
   frame.querySelector(".game-hud").after(status);
   if(code==="893"&&access==="parnas"){
     const walk=document.createElement("button");
@@ -1754,7 +1754,7 @@ drawPixelScene = function(ctx,type,label) {
     train:{x:820,y:370,marker:"ДВЕРИ",hint:"Подойдите к дверям вагона."},
     transfer:{x:780,y:365,marker:"ПЕРЕСАДКА",hint:"Следуйте указателям к нужной линии метро."},
     escalator:{x:766,y:125,marker:"ВЫХОД",hint:"Оставайтесь на ступенях эскалатора и двигайтесь по его полотну."},
-    busstop:{x:735,y:405,marker:"ОСТАНОВКА",hint:"Подойдите к остановке и смотрите на номера и конечные остановки подъезжающего транспорта."},
+    busstop:{x:735,y:405,marker:"ОСТАНОВКА",hint:"Подойдите к остановке и следите за номерами подъезжающего транспорта."},
     stairs:{x:790,y:140,marker:"ЛЕСТНИЦА",hint:"Идите по ступеням к нужному уровню."},
     street:{x:750,y:215,marker:"ОСТАНОВКА",hint:"Подойдите к автобусной остановке."},
     bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
@@ -1850,9 +1850,10 @@ drawPixelScene = function(ctx,type,label) {
   let activeObject=null;
 
   const descendingAccess=(type==="escalator"||type==="stairs")&&label==="down";
+  const stairsPath=type==="stairs"&&label==="down"?{a:{x:700,y:135},b:{x:320,y:430}}:null;
   const actor={
-    x:type==="escalator"?(descendingAccess?749:265):type==="stairs"?(descendingAccess?790:250):125,
-    y:type==="escalator"?(descendingAccess?110:372):type==="stairs"?(descendingAccess?140:450):405,
+    x:type==="escalator"?(descendingAccess?749:265):type==="stairs"?(descendingAccess?700:250):125,
+    y:type==="escalator"?(descendingAccess?110:372):type==="stairs"?(descendingAccess?135:450):405,
     facing:"right"
   };
   let jumpHeight=0,jumpVelocity=0;
@@ -1904,13 +1905,15 @@ drawPixelScene = function(ctx,type,label) {
   const clampActor=()=>{
     actor.x=Math.max(16,Math.min(canvas.width-48,actor.x));
     actor.y=Math.max(78,Math.min(canvas.height-48,actor.y));
-    if(escalatorPath){
-      const {a,b}=escalatorPath;
+    const constrainedPath=escalatorPath||stairsPath;
+    if(constrainedPath){
+      const {a,b}=constrainedPath;
       const dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy,len=Math.sqrt(len2);
       const t=Math.max(0,Math.min(1,((actor.x-a.x)*dx+(actor.y-a.y)*dy)/len2));
       const px=a.x+t*dx,py=a.y+t*dy;
       const nx=-dy/len,ny=dx/len;
-      const offset=Math.max(-7,Math.min(7,(actor.x-px)*nx+(actor.y-py)*ny));
+      const corridor=stairsPath?22:7;
+      const offset=Math.max(-corridor,Math.min(corridor,(actor.x-px)*nx+(actor.y-py)*ny));
       actor.x=px+nx*offset;
       actor.y=py+ny*offset;
     }
@@ -1926,7 +1929,7 @@ drawPixelScene = function(ctx,type,label) {
 
   const doJump=()=>{
     if(jumpHeight===0&&jumpVelocity===0&&!notePanel.hidden) return;
-    if(jumpHeight===0&&jumpVelocity===0){jumpVelocity=9.2;}
+    if(jumpHeight===0&&jumpVelocity===0&&type!=="stairs"&&type!=="escalator"){jumpVelocity=9.2;}
   };
   const onKeyDown=event=>{
     const key=event.key.toLowerCase();
@@ -1940,7 +1943,7 @@ drawPixelScene = function(ctx,type,label) {
         if(!nearGoal){message.textContent="ПОДОЙДИТЕ К ОСТАНОВКЕ И ДОЖДИТЕСЬ АВТОБУСА.";return;}
         if(canvas.dataset.busStopReady!=="1"){message.textContent="АВТОБУС ЕЩЁ НЕ ОСТАНОВИЛСЯ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО МОМЕНТА.";return;}
         if(!current||!current.valid){
-          message.textContent=current?current.reason:"МАРШРУТ НЕ РАСПОЗНАН.";
+          message.textContent=current?"ЭТОТ РЕЙС НЕ ПОДХОДИТ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО.":"МАРШРУТ НЕ РАСПОЗНАН.";
           const status=frame.querySelector(".bus-stop-status");if(status)status.textContent="НЕ ПОДХОДИТ · № "+(current?.number||"?")+" · ЖДИТЕ СЛЕДУЮЩИЙ АВТОБУС.";
           return;
         }
