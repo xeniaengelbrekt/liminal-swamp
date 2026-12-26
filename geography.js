@@ -122,10 +122,23 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"full-ecotrail",label:"Полный маршрут экотропы",lengthKm:2.8,confidence:"official"},
       {id:"shortened-ecotrail",label:"Сокращённый вариант экотропы",lengthKm:null,confidence:"official-existence-length-not-specified"}
     ],
+    transportApproaches:[
+      {id:"rail-komarovo-to-morskaya",from:"Ж/д станция «Комарово»",via:"улица Морская",to:"morskaya-main",mode:"walk",confidence:"official",note:"Official brochure instructs visitors to walk from Komarovo station along Morskaya Street toward the Gulf."},
+      {id:"bus-morskaya-ulitsa",from:"Остановки у метро «Чёрная речка», «Старая Деревня», «Беговая», «Проспект Просвещения»",to:"bus-stop-morskaya-ulitsa",mode:"bus",confidence:"official",note:"Official brochure names the stop «Морская улица». Do not substitute a similarly named stop without checking the route variant."},
+      {id:"bus-komarovskiy-bereg",from:"Остановка «Комаровский берег»",to:"bus-stop-komarovskiy-bereg",mode:"bus",confidence:"map-marked-access-point",note:"The official route map marks this stop separately; its exact walking connection to the trail must be digitized from the map."}
+    ],
+    landscapeSequence:[
+      {id:"sandy-beach",label:"Песчаный пляж с единичной растительностью",next:"dunes",confidence:"official-described-transition"},
+      {id:"dunes",label:"Дюны со злаками и шиповником",next:"sparse-coastal-pine",confidence:"official-described-transition"},
+      {id:"sparse-coastal-pine",label:"Разреженные приморские сосняки",next:"spruce-and-pine-forest",confidence:"official-described-transition"},
+      {id:"black-alder",label:"Черноольшатники",next:"spruce-and-pine-forest",confidence:"official-described-transition"},
+      {id:"spruce-and-pine-forest",label:"Еловые и сосновые леса",next:null,confidence:"official-described-transition"}
+    ],
+
     pathNetwork:{
       status:"official-map-identified-awaiting-georeferencing",
       trailLengthKm:2.8,
-      nodes:["morskaya-main","old-spruce","villa-renault","villa-ponds","mixed-small-leaved","wetland-plants","pine-forest","littorina-terrace","dunes","beach","bus-stop-komarovskiy-bereg"],
+      nodes:["morskaya-main","old-spruce","villa-renault","villa-ponds","big-pond","mixed-small-leaved","wetland-plants","pine-forest","black-alder","littorina-terrace","dunes","beach","bus-stop-komarovskiy-bereg","bus-stop-morskaya-ulitsa","primorskoe-highway"],
       edges:[],
       branches:"The official scheme depicts side branches and multiple trail entrances. Preserve them as separate paths when tracing the map; do not collapse the route into one line.",
       crossings:[{id:"primorskoe-highway",kind:"road-crossing",confidence:"official",note:"The official OOPT description explicitly states that the ecological trail crosses Primorskoye Highway. Represent this as a crossing node, never as a walk-through terrain edge."}],
@@ -137,7 +150,9 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       "The trail crosses old spruce forest, the former Villa Renault park and ponds, the Littorina terrace, dunes and sandy beach.",
       "The trail crosses Primorskoye Highway; this crossing must be represented as a real crossing, not as a walk-through connection.",
       "The official brochure map legend separately marks the trail, OOPT boundary, multiple entrances, habitat zones, ant hills, hygrophyte plants, bus stop and visitor infrastructure.",
-      "The brochure gives approximate access distances: Komarovo rail station 800 m; Zelenogorskoye Highway 600 m. The nearby parking coordinate is not the entrance gate coordinate."
+      "The brochure gives approximate access distances: Komarovo rail station 800 m; Zelenogorskoye Highway 600 m. The nearby parking coordinate is not the entrance gate coordinate.",
+      "Official visitor directions: from Komarovo station walk along Morskaya Street toward the Gulf; bus access is described from Chyornaya Rechka, Staraya Derevnya, Begovaya and Prospekt Prosveshcheniya to the stop Morskaya Street.",
+      "The official route description gives the ecological transition from sandy beach to dunes, sparse coastal pine stands and black alder, then spruce and pine forest. This is a habitat sequence, not a confirmed single-direction walking order."
     ]
   }
 };
