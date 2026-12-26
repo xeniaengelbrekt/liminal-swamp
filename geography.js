@@ -22,6 +22,11 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"woodland",label:"Лесные участки Осинорощинского лесничества",kind:"mixed-woodland",confidence:"verified"},
       {id:"relief",label:"Холмистые и пониженные участки",kind:"relief",confidence:"needs-georeferencing"}
     ],
+    vegetationZones:[
+      {id:"north-natural-complex",label:"Северная природная часть",dominant:"естественные лесные, болотные и луговые сообщества",confidence:"source-described"},
+      {id:"central-historic-park",label:"Центральный исторический парк",dominant:"старые посадки широколиственных и хвойных пород, смешанные древостои",confidence:"source-described"},
+      {id:"south-introduced-woods",label:"Южные участки парка",dominant:"преимущественно широколиственные интродуцированные лесные сообщества",confidence:"source-described"}
+    ],
     terrainModel:{
       mappedAreaHa:163,
       sourceMapScaleOriginal:"1:5000",
