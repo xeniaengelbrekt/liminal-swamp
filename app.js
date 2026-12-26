@@ -823,20 +823,45 @@ function drawPixelScene(ctx,type,label) {
     txt("АВТОБУС",655,181,11,"#17231d","center");
     poly([[0,455],[220,420],[470,450],[720,415],[960,440],[960,540],[0,540]],"#4b5c4d");
   } else if(type==="stairs"){
-    rect(0,0,w,h,"#26352d");
-    rect(0,0,w,540,"#33483d");
-    poly([[185,475],[575,95],[850,95],[460,475]],"#a4b3a5");
-    poly([[220,458],[590,105],[806,105],[435,458]],"#53695a");
-    for(let i=0;i<15;i++){
-      const x=238+i*23,y=438-i*22;
-      poly([[x,y],[x+36,y-20],[x+36,y-10],[x,y+10]],i%2?"#c3d0c3":"#7f9184");
-      poly([[x,y+10],[x+36,y-10],[x+36,y-2],[x,y+18]],"#344b3b");
+    rect(0,0,w,h,"#17231d");
+    rect(0,0,w,540,"#26372d");
+    if(label==="down"){
+      // Descending station stairwell: upper landing at the far end, steps descend toward the foreground.
+      rect(0,0,w,78,"#1a281f");
+      rect(0,78,w,8,"#839487");
+      poly([[560,78],[845,78],[420,500],[135,500]],"#101914");
+      poly([[585,92],[820,92],[425,465],[190,465]],"#53695a");
+      poly([[610,105],[790,105],[425,430],[245,430]],"#aebdaf");
+      for(let i=0;i<17;i++){
+        const t=i/16;
+        const x=620-t*350,y=112+t*310;
+        const width=170-t*4;
+        poly([[x,y],[x+width,y],[x+width-20,y+13],[x-20,y+13]],i%2?"#d2ddcf":"#879b8c");
+        poly([[x-20,y+13],[x+width-20,y+13],[x+width-20,y+21],[x-20,y+21]],"#354b3c");
+        line(x-12,y+2,x+width-12,y+2,"#eef2e8",2);
+      }
+      // Solid side walls and handrails close the underside and keep the playable route on the steps.
+      poly([[555,85],[605,85],[205,480],[145,480]],"#344b3c");
+      poly([[795,85],[850,85],[450,480],[395,480]],"#344b3c");
+      line(575,82,175,475,"#dce5d8",13);line(575,82,175,475,"#52695a",7);
+      line(820,82,420,475,"#dce5d8",13);line(820,82,420,475,"#52695a",7);
+      rect(135,480,330,24,"#111a15");
+      sign(55,35,245,"СПУСК НА ПЛАТФОРМУ","ВНИЗ ПО ЛЕСТНИЦЕ","#b7f34b");
+      txt("↓",480,65,26,"#b7f34b","center");
+    } else {
+      poly([[185,475],[575,95],[850,95],[460,475]],"#a4b3a5");
+      poly([[220,458],[590,105],[806,105],[435,458]],"#53695a");
+      for(let i=0;i<15;i++){
+        const x=238+i*23,y=438-i*22;
+        poly([[x,y],[x+36,y-20],[x+36,y-10],[x,y+10]],i%2?"#c3d0c3":"#7f9184");
+        poly([[x,y+10],[x+36,y-10],[x+36,y-2],[x,y+18]],"#344b3b");
+      }
+      line(205,455,585,82,"#d4dfd1",12);
+      line(216,467,596,94,"#17231d",5);
+      line(450,485,830,112,"#d4dfd1",12);
+      line(461,497,841,124,"#17231d",5);
+      sign(655,40,230,"ВЫХОД НА УЛИЦУ","ЛЕСТНИЦА","#aebdb0");
     }
-    line(205,455,585,82,"#d4dfd1",12);
-    line(216,467,596,94,"#17231d",5);
-    line(450,485,830,112,"#d4dfd1",12);
-    line(461,497,841,124,"#17231d",5);
-    sign(655,40,230,label==="down"?"СПУСК К ПОЕЗДУ":"ВЫХОД НА УЛИЦУ","ЛЕСТНИЦА","#aebdb0");
     for(let i=0;i<20;i++) rect((i*73)%960,18+(i*61)%180,2,2,"#e8eee1");
   } else if(type==="street"){
 
@@ -1465,9 +1490,9 @@ function busStopConfig(code,access){
 function startBusStopScene(code,start,access){
   const config=busStopConfig(code,access);
   const panel=document.querySelector(".journey-panel");
-  const title=code==="001"?"АВТОБУС К ОСИНОВОЙ РОЩЕ":code==="893"?"АВТОБУС ИЛИ ПЕШКОМ К ПАРКУ":"НАЗЕМНЫЙ МАРШРУТ К КОМАРОВО";
-  const copy="Остановка: "+config.stop+". Транспорт подъезжает один за другим. Смотрите на номер и конечную остановку: часть рейсов проходит мимо нужного направления.";
-  const ctx=sceneShell(panel,"ОЖИДАНИЕ ТРАНСПОРТА // "+config.stop,title,"СМОТРИТЕ<br><em>НА ТАБЛИЧКУ МАРШРУТА.</em>"+copy,"metro-scene",config.stop,"СЕСТЬ В ПОДХОДЯЩИЙ ТРАНСПОРТ");
+  const title="ОЖИДАНИЕ<br><em>ТРАНСПОРТА.</em>";
+  const copy="Остановка: "+config.stop+". Транспорт подъезжает один за другим. Сверяйте только номер маршрута: некоторые автобусы здесь не подходят.";
+  const ctx=sceneShell(panel,"ОЖИДАНИЕ ТРАНСПОРТА // "+config.stop,title,copy,"metro-scene",config.stop,"СЕСТЬ В ПОДХОДЯЩИЙ ТРАНСПОРТ");
   drawPixelScene(ctx,"busstop",JSON.stringify(config.buses));
   const frame=panel.querySelector(".game-frame");
   const status=document.createElement("p");
@@ -2107,7 +2132,7 @@ drawPixelScene = function(ctx,type,label) {
       ctx.fillStyle="#17231d";ctx.fillRect(busX+195,309,48,69);
       ctx.fillStyle="#b7f34b";ctx.fillRect(busX+201,315,36,22);
       ctx.fillStyle="#17231d";ctx.font="bold 13px monospace";ctx.textAlign="center";ctx.fillText(String(bus.number),busX+219,331);
-      ctx.fillStyle="#18231d";ctx.font="bold 9px monospace";ctx.fillText(String(bus.destination).slice(0,18),busX+129,302);ctx.textAlign="left";
+      ctx.fillStyle="#18231d";ctx.font="bold 9px monospace";ctx.fillText("МАРШРУТ",busX+129,302);ctx.textAlign="left";
       ctx.fillStyle="#111a14";ctx.fillRect(busX+29,377,42,18);ctx.fillRect(busX+190,377,42,18);
       ctx.fillStyle="#8a9b8e";ctx.fillRect(busX+34,380,32,12);ctx.fillRect(busX+195,380,32,12);
       if(ready){ctx.fillStyle="#b7f34b";ctx.fillRect(busX+195,350,48,4);ctx.fillStyle="#f1f3e8";ctx.font="bold 10px monospace";ctx.fillText("ОСТАНОВКА",busX+130,270);}
