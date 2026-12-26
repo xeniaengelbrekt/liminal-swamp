@@ -86,6 +86,16 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
         mapProduction:{software:"MapInfo",coordinateReference:"local coordinate system; exact CRS definition not specified in article",baseLayers:["Yandex satellite imagery","topographic map raster"],topographicBaseScale:"1:2000"},
         georeferencingConstraint:"Do not interpret the printed grid labels as WGS84 coordinates. Obtain the original MapInfo dataset or identify its local coordinate-system definition and control points before coordinate transformation."
       },
+      areaAccounting:{
+        vegetationMapStudyAreaHa:163,
+        comprehensiveEcologicalSurveyAreaHa:159.6,
+        sources:[
+          {valueHa:163,source:"Volkova & Khramtsov, 2022 vegetation-map article",scope:"mapped vegetation-study area; includes the landscape park and northern adjacent territory"},
+          {valueHa:159.6,source:"Saint Petersburg 2022 city passport",scope:"area of the comprehensive ecological survey of the Park Osinovaya Roshcha site"}
+        ],
+        discrepancyHa:3.4,
+        interpretation:"The sources give two figures for differently worded scopes and do not explain the 3.4 ha difference. Do not silently replace one with the other or treat either as the confirmed legal park boundary."
+      },
       archivalSource:{
         title:"Материалы комплексного экологического обследования участка территории «Парк Осиновая роща»",
         year:2022,
@@ -97,12 +107,14 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       },
       vegetationLegend:{
         groups:[
-          {id:"A",label:"Естественная растительность",classes:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]},
-          {id:"B",label:"Сообщества аборигенных и интродуцированных видов",classes:[31,32,33,34,35,36]},
-          {id:"V",label:"Сообщества интродуцированных видов",classes:[37,38,39,40,41,42,43,44,45,46,47,48]}
+          {id:"А",label:"Естественная растительность",classes:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]},
+          {id:"Б",label:"Сообщества, образованные аборигенными и интродуцированными видами",classes:[31,32,33,34,35,36]},
+          {id:"В",label:"Сообщества интродуцированных видов",classes:[37,38,39,40,41,42,43,44,45,46,47,48]}
         ],
         mappedUnits:75,
-        note:"The article describes 48 principal legend numbers expanded by letter and numeric indices to 75 mapped units. The map legend is a vegetation classification, not a game-zone list."
+        principalNumbers:48,
+        offScaleSymbols:10,
+        note:"The original Cyrillic section marks are А (natural), Б (native and introduced species together), В (introduced). 48 principal legend numbers, with letter and numeric indices, produce 75 mapped units. The map legend is a vegetation classification, not a game-zone list."
       },
       digitizationStatus:"map layers and symbol classes identified; exact source coordinate system and original vector data required for reliable georeferencing and path tracing"
     },
