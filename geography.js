@@ -45,6 +45,30 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       edges:[],
       note:"The BIN RAS vegetation map includes park roads and drainage channels, but the article text does not provide their exact graph topology. Trace those line geometries from the map before connecting game zones."
     },
+    documentedRoadContext:{
+      status:"map-interpreted-no-coordinate-tracing-yet",
+      roads:[
+        {id:"pesochnoe-highway",label:"Песочное шоссе",relation:"западная и северо-западная сторона исторической территории",confidence:"heritage-plan-described"},
+        {id:"yasenyevyy-lane",label:"Ясеневый переулок",relation:"западная сторона",confidence:"heritage-plan-described"},
+        {id:"birch-alley",label:"Берёзовая аллея",relation:"западная сторона",confidence:"heritage-plan-described"},
+        {id:"vokzalnoe-highway",label:"Вокзальное шоссе",relation:"западная и юго-западная сторона",confidence:"heritage-plan-described"},
+        {id:"vyazemskaya-road",label:"Вяземская дорога",relation:"юго-западная сторона",confidence:"heritage-plan-described"},
+        {id:"prospektskoe-highway",label:"Проспектское шоссе",relation:"восточная сторона",confidence:"heritage-plan-described"},
+        {id:"yukovskoe-highway",label:"Юкковское шоссе",relation:"юго-восточная сторона",confidence:"heritage-plan-described"},
+        {id:"bukhvostovskaya-street",label:"Бухвостовская улица",relation:"юго-восточная сторона",confidence:"heritage-plan-described"},
+        {id:"krepostnoy-passage",label:"Крепостной проезд",relation:"южная часть картографической схемы",confidence:"heritage-plan-described"},
+        {id:"school-lane",label:"Школьный переулок",relation:"южная часть исторического парка",confidence:"heritage-plan-described"},
+        {id:"lesnoy-lane",label:"Лесной переулок",relation:"западная часть исторического парка",confidence:"heritage-plan-described"},
+        {id:"mezhозernaya-street",label:"Межозёрная улица",relation:"рядом с исторической усадебной территорией",confidence:"heritage-plan-described"}
+      ],
+      note:"Road positions are transcribed from the heritage-plan description. They are contextual anchors only; no road centerlines or walking edges are asserted until traced from the map."
+    },
+    mapEvidence:{
+      vegetationMap:{authors:["Е. А. Волкова","В. Н. Храмцов"],year:2022,fieldSurveyYear:2021,printedScale:"1:7400",originalScale:"1:5000",topographicBaseScale:"1:2000",methods:["GPS field descriptions","high-resolution satellite imagery","recent orthophotos","field verification"],mappedAreaHa:163,includes:"historic landscape park and northern adjacent natural territory"},
+      heritagePlan:{scale:"1:6000",features:["historic ensemble boundary","park boundary","four named lakes","contours","roads","paths","buildings","surrounding urban fabric"]},
+      boundaryWarning:"The 163 ha vegetation-survey area is not the legal or heritage boundary of the historic park. Keep research extent, heritage ensemble boundary and park polygon as separate layers.",
+      digitizationStatus:"source maps identified; georeferencing and path tracing pending"
+    },
     sourceIds:["binran-vegetation-map-2022","heritage-plan-2022"],
     sourceNotes:[
       "The heritage record identifies a park with four named lakes: Big (Osinoroshchinskoye), Glukhoye, Maloye and Sredneye (Dvortsovoye).",
