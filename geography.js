@@ -66,6 +66,18 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
     mapEvidence:{
       vegetationMap:{authors:["Е. А. Волкова","В. Н. Храмцов"],year:2022,fieldSurveyYear:2021,printedScale:"1:7400",originalScale:"1:5000",topographicBaseScale:"1:2000",methods:["GPS field descriptions","high-resolution satellite imagery","recent orthophotos","field verification"],mappedAreaHa:163,includes:"historic landscape park and northern adjacent natural territory"},
       heritagePlan:{scale:"1:6000",features:["historic ensemble boundary","park boundary","four named lakes","contours","roads","paths","buildings","surrounding urban fabric"]},
+      officialBoundaryCoordinates:{
+        source:"KGIOP order 431-rp dated 2023-06-07, Appendix 1; coordinate register for the regional cultural-heritage site boundary",
+        coordinateSystem:"СК-1964",
+        units:"metres",
+        determinationMethod:"geodetic method",
+        statedMeanSquareErrorM:0.10,
+        coordinateFields:["X","Y"],
+        availability:"official coordinate register published in the legal appendix; full point list must be transcribed and independently checked before use",
+        georeferencingStatus:"official projected coordinates identified; transformation to WGS84 is not yet established",
+        use:"Use these points for the heritage-ensemble boundary only. Do not substitute this polygon for the 163 ha vegetation-study extent or the 159.6 ha ecological-survey area.",
+        restriction:"Do not infer the CRS transformation from the coordinate magnitudes or the vegetation-map grid labels. Identify the exact SK-1964 realization/parameters and validate against independent control points before conversion."
+      },
       boundaryWarning:"The 163 ha vegetation-survey area is not the legal or heritage boundary of the historic park. Keep research extent, heritage ensemble boundary and park polygon as separate layers.",
       cartographicContent:{
         mappedFeatures:[
