@@ -22,13 +22,25 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"woodland",label:"Лесные участки Осинорощинского лесничества",kind:"mixed-woodland",confidence:"verified"},
       {id:"relief",label:"Холмистые и пониженные участки",kind:"relief",confidence:"needs-georeferencing"}
     ],
-    pathNetwork:{
-      status:"incomplete-georeferencing",
-      nodes:["main-park","big-lake","glukhoe","small-lake","middle-lake","woodland"],
-      edges:[],
-      note:"Lake and park identities are verified; exact shoreline geometry, paths and connections must be traced from the topographic/heritage plan before gameplay links are enabled."
+    terrainModel:{
+      mappedAreaHa:163,
+      sourceMapScaleOriginal:"1:5000",
+      publishedMapScale:"1:7400",
+      relief:[
+        {id:"north-okhta-basin",label:"Северная часть — Охтинская котловина",elevationM:[38,40],surface:"flat-wetland-plain",confidence:"source-described"},
+        {id:"central-kame-hills",label:"Центральная часть — камовый рельеф",hilltopsM:[50,55],depressionsM:[40,45],surface:"irregular-hills-and-closed-depressions",confidence:"source-described"},
+        {id:"south-sandy-plain",label:"Южная часть — слабоволнистая песчаная равнина",elevationM:[53,55],surface:"gently-undulating-sandy-plain",confidence:"source-described"}
+      ],
+      hydrology:["four-named-lakes-in-depressions","drainage-channels","wet-depressions","boggy-hollows"],
+      mapLayers:["vegetation-polygons","park-roads","drainage-channels","water-bodies","proposed-oopt-boundary","administrative-boundary"]
     },
-    sourceIds:["heritage-plan-2022","yandex-park-entry"],
+    pathNetwork:{
+      status:"mapped-path-layer-awaiting-georeferencing",
+      nodes:["main-park","big-lake","glukhoe","small-lake","middle-lake","woodland","north-okhta-basin","central-kame-hills","south-sandy-plain"],
+      edges:[],
+      note:"The BIN RAS vegetation map includes park roads and drainage channels, but the article text does not provide their exact graph topology. Trace those line geometries from the map before connecting game zones."
+    },
+    sourceIds:["binran-vegetation-map-2022","heritage-plan-2022"],
     sourceNotes:[
       "The heritage record identifies a park with four named lakes: Big (Osinoroshchinskoye), Glukhoye, Maloye and Sredneye (Dvortsovoye).",
       "A separate map is needed to trace each shoreline and path; no synthetic path geometry is asserted here."
