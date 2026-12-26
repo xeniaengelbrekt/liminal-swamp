@@ -1779,7 +1779,7 @@ drawPixelScene = function(ctx,type,label) {
   const goal=type==="escalator"&&label==="down"
     ? {x:265,y:372,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
     : type==="stairs"&&label==="down"
-      ? {x:250,y:450,marker:"НИЗ",hint:"Спускайтесь по лестнице к платформе."}
+      ? {x:320,y:430,marker:"ПЛАТФОРМА",hint:"Спускайтесь по ступеням до нижней площадки."}
       : type==="escalator"
         ? {x:749,y:110,marker:"ВЫХОД",hint:"Оставайтесь на ступенях эскалатора и двигайтесь по его полотну."}
         : goals[type]||goals.forest;
