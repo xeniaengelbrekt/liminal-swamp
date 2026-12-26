@@ -79,12 +79,13 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
     boundary:{type:"natural-monument-oopt",precision:"official-boundary-available",note:"Use the official OOPT polygon and its multiple marked entrances. The playable trail is not the whole protected-area polygon."},
     entrances:[
       {id:"morskaya-main",label:"Главный вход с улицы Морской",arrivalKeys:["finlandsky","bus211","bus211e","bus211Begovaya","bus211eBegovaya","k305","k400","k680","bus680","bus827"],confidence:"official"},
-      {id:"rail-komarovo",label:"Подход от станции Комарово",arrivalKeys:["rail"],confidence:"official"},
-      {id:"other-marked-entrance",label:"Другие входы, обозначенные на официальной схеме",arrivalKeys:["lanskaya","udelnaya","ozerki","shuvalovo","pargolovoBus","pargolovoParnas"],confidence:"official-map-needs-digitizing"}
+      {id:"rail-komarovo",label:"Подход от станции Комарово к району экотропы",arrivalKeys:["rail"],confidence:"official-access-route-not-trail-entrance"},
+      {id:"other-marked-entrances",label:"Дополнительные входы, отмеченные на официальной схеме",arrivalKeys:[],confidence:"official-map-needs-digitizing",note:"Exact positions and access routes are not assigned until the map is georeferenced."}
     ],
     terrain:[
       {id:"villa-renault",label:"Парк бывшей виллы Рено",kind:"historic-park",confidence:"verified"},
       {id:"villa-ponds",label:"Система прудов парка виллы Рено",kind:"pond-system",confidence:"verified"},
+      {id:"big-pond",label:"Большой пруд",kind:"pond",confidence:"verified"},
       {id:"old-spruce",label:"Старовозрастный еловый лес",kind:"old-growth-spruce",confidence:"verified"},
       {id:"mixed-small-leaved",label:"Мелколиственный лес",kind:"mixed-small-leaved-forest",confidence:"verified"},
       {id:"pine-forest",label:"Сосновый лес",kind:"pine-forest",confidence:"verified"},
