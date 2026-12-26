@@ -131,6 +131,34 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
           {id:"XIV",label:"Кустарниковая растительность"},
           {id:"XV",label:"Травяная растительность"}
         ],
+        communityDescriptions:{
+          note:"Detailed vegetation types transcribed from Volkova & Khramtsov (2022). Semantic field guide only; not georeferenced game zones.",
+          forestCommunities:[
+            {legend:"1",group:"А",label:"Еловые чернично-зеленомошные",indicators:["черника","зелёные мхи"],latin:["Vaccinium myrtillus","Dicranum scoparium","Pleurozium schreberi"]},
+            {legend:"2",group:"А",label:"Еловые и берёзово-еловые кисличные и чернично-кисличные",indicators:["кислица","черника"],latin:["Oxalis acetosella","Vaccinium myrtillus","Maianthemum bifolium","Luzula pilosa"]},
+            {legend:"3",group:"А",label:"Еловые и берёзово-еловые черничные и чернично-травяные",indicators:["черника","злаково-разнотравный покров"],latin:["Vaccinium myrtillus","Calamagrostis arundinacea","Solidago virgaurea","Rubus saxatilis"]},
+            {legend:"4",group:"А",label:"Еловые и берёзово-еловые папоротниковые",indicators:["папоротники"],latin:["Dryopteris expansa","Athyrium filix-femina"]},
+            {legend:"5",group:"А",label:"Еловые чернично-сфагновые и местами папоротниково-сфагновые",indicators:["сфагнум","черника","папоротники"],latin:["Sphagnum girgensohnii","Vaccinium myrtillus","Dryopteris expansa"]},
+            {legend:"7-9",group:"А",label:"Сосновые сообщества с чернично-зеленомошно-сфагновым или кустарничково-сфагновым покровом",indicators:["сфагнум","черника","болотные кустарнички"],latin:["Sphagnum girgensohnii","Pleurozium schreberi","Vaccinium uliginosum","Ledum palustre"]},
+            {legend:"10-11",group:"А",label:"Берёзовые травяные и берёзовые с сосной и елью орляковые",indicators:["травяной покров","орляк"],latin:["Calamagrostis arundinacea","Agrostis capillaris","Pteridium aquilinum"]},
+            {legend:"31-36",group:"Б",label:"Смешанные хвойно-широколиственные и мелколиственные леса",indicators:["ель, сосна, берёза в сочетании с дубом, клёном, липой, ясенем или лиственницей"],latin:["Picea abies","Pinus sylvestris","Betula pendula","Quercus robur","Acer platanoides","Tilia cordata","Fraxinus excelsior","Larix sibirica"]},
+            {legend:"37-48",group:"В",label:"Интродуцированные лиственничные и широколиственные леса",indicators:["лиственничные","липовые","кленовые","вязовые","смешанные широколиственные"],latin:["Larix sibirica","Tilia platyphyllos","Tilia cordata","Acer platanoides","Ulmus laevis"]}
+          ],
+          mireCommunities:[
+            {legend:"14-18",group:"А",label:"Низинные болота",subtypes:["сосново-берёзово-белокрыльниково-сфагновые","травяно-моховые","травяные и травяно-сфагновые","рогозовые и осоковые","белокрыльниковые"],indicators:["белокрыльник","осоки","рогоз","сфагнум"],latin:["Calla palustris","Carex rostrata","Typha latifolia","Sphagnum squarrosum"]},
+            {legend:"19-21",group:"А",label:"Переходные болота",subtypes:["осоково-сфагновые","белокрыльниково-сфагновые","пушицево-сфагновые","ряды сообществ на сплавинах"],indicators:["осока","сфагнум","пушица","вахта","шейхцерия"],latin:["Carex rostrata","Sphagnum fallax","Eriophorum vaginatum","Menyanthes trifoliata","Scheuchzeria palustris"]},
+            {legend:"22-24",group:"А",label:"Верховые болота",subtypes:["сосново-кустарничково-пушицево-сфагновые","кустарничково-пушицево-сфагновые","пушицево-сфагновые"],indicators:["пушица","сфагнум","болотная сосна","кустарнички"],latin:["Eriophorum vaginatum","Sphagnum divinum","Chamaedaphne calyculata","Ledum palustre","Pinus sylvestris"]}
+          ],
+          openAndAquaticCommunities:[
+            {legend:"25-28",group:"А",label:"Луговая растительность",subtypes:["щучковые","разнотравно-злаковые","иван-чаевые","рудеральные сочетания на газопроводе"],indicators:["щучка","злаки","иван-чай"],latin:["Deschampsia cespitosa","Dactylis glomerata","Chamaenerion angustifolium","Urtica dioica"]},
+            {legend:"29-30",group:"А",label:"Водная растительность",subtypes:["сообщества кубышки","сообщества ряски"],indicators:["кубышка","ряска"],latin:["Nuphar lutea","Lemna minor"]}
+          ],
+          landscapeInterpretation:[
+            {id:"north-drained-raised-bog",label:"Осушенное верховое болото с заболоченным кустарничково-сфагновым сосняком",relation:"северная Охтинская котловина",confidence:"article-described"},
+            {id:"kame-hill-forest-mosaic",label:"Мозаика лесных сообществ на камовых холмах и в понижениях",relation:"центральная часть территории",confidence:"article-described"},
+            {id:"southern-sandy-plain-woods",label:"Лесные сообщества на слабоволнистой песчаной равнине",relation:"самая южная часть территории",confidence:"article-described"}
+          ]
+        },
         offScaleSymbolTypes:["отдельные парковые группы","отдельные деревья","местонахождения редких сосудистых растений"],
         symbology:{naturalAndConditionallyNative:"сплошная цветная заливка",derivativeCommunities:"диагональная штриховка поверх фонового цвета доминирующей древесной породы",mixedNativeAndIntroduced:"вертикальная тёмно-зелёная штриховка",introducedCommunities:"сплошная заливка",drainageChannels:"синие линии",parkRoads:"коричневые линии",waterBodies:"светло-голубые полигоны"},
 
