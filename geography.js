@@ -93,18 +93,32 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"beach",label:"Песчаный пляж и берег Финского залива",kind:"shoreline",confidence:"verified"},
       {id:"wetland-plants",label:"Влажные понижения и гигрофитные растения",kind:"wet-ground",confidence:"verified"}
     ],
+    accessAnchors:[
+      {id:"komarovo-rail-station",label:"Ж/д станция «Комарово»",relation:"около 800 м до территории экотропы по официальному буклету",role:"external-arrival"},
+      {id:"zelenogorsk-highway",label:"Зеленогорское шоссе",relation:"около 600 м до территории экотропы по официальному буклету",role:"external-arrival"},
+      {id:"morskaya-parking",label:"Парковка у главного входа",lat:60.177291,lon:29.794306,precision:"parking-coordinate-not-gate-coordinate",role:"access-anchor"},
+      {id:"bus-stop-komarovskiy-bereg",label:"Остановка «Комаровский берег»",role:"external-arrival"}
+    ],
+    routeOptions:[
+      {id:"full-ecotrail",label:"Полный маршрут экотропы",lengthKm:2.8,confidence:"official"},
+      {id:"shortened-ecotrail",label:"Сокращённый вариант экотропы",lengthKm:null,confidence:"official-existence-length-not-specified"}
+    ],
     pathNetwork:{
-      status:"official-trail-topology-to-digitize",
+      status:"official-map-identified-awaiting-georeferencing",
       trailLengthKm:2.8,
-      nodes:["morskaya-main","villa-renault","villa-ponds","old-spruce","mixed-small-leaved","pine-forest","littorina-terrace","dunes","beach"],
+      nodes:["morskaya-main","old-spruce","villa-renault","villa-ponds","mixed-small-leaved","wetland-plants","pine-forest","littorina-terrace","dunes","beach","bus-stop-komarovskiy-bereg"],
       edges:[],
-      note:"The official OOPT source confirms a 2.8 km trail, a main entrance on Morskaya Street, additional entrances shown on its map, and the named landscape sequence. Do not assume the order of every internal segment or exact side loops until the official map is digitized."
+      branches:"The official scheme depicts side branches and multiple trail entrances. Preserve them as separate paths when tracing the map; do not collapse the route into one line.",
+      crossings:[{id:"primorskoe-highway",kind:"road-crossing",confidence:"official",note:"The official OOPT description explicitly states that the ecological trail crosses Primorskoye Highway. Represent this as a crossing node, never as a walk-through terrain edge."}],
+      note:"The official brochure map legend distinguishes the trail route, OOPT boundary, entrances, old spruce forest, small-leaved forest, pine forest, ant hills, hygrophyte plants, bus stop and service objects. The official text confirms a full 2.8 km route and that it can be shortened. Exact node coordinates and branch polylines still require georeferencing from the map image."
     },
-    sourceIds:["oopt-komarovskiy-ecotrail","oopt-komarovskiy-booklet"],
+    sourceIds:["oopt-komarovskiy-ecotrail","oopt-komarovskiy-booklet","oopt-official-route-map"],
     sourceNotes:[
       "Official OOPT description: 2.8 km trail; main entrance on Morskaya Street; additional entrances are marked on the official map.",
       "The trail crosses old spruce forest, the former Villa Renault park and ponds, the Littorina terrace, dunes and sandy beach.",
-      "The trail crosses Primorskoye Highway; this crossing must be represented as a real crossing, not as a walk-through connection."
+      "The trail crosses Primorskoye Highway; this crossing must be represented as a real crossing, not as a walk-through connection.",
+      "The official brochure map legend separately marks the trail, OOPT boundary, multiple entrances, habitat zones, ant hills, hygrophyte plants, bus stop and visitor infrastructure.",
+      "The brochure gives approximate access distances: Komarovo rail station 800 m; Zelenogorskoye Highway 600 m. The nearby parking coordinate is not the entrance gate coordinate."
     ]
   }
 };
