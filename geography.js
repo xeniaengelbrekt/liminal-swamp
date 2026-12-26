@@ -62,27 +62,33 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"small-parnassus",label:"Малый Парнас",kind:"hill",confidence:"verified"},
       {id:"tufa-arch",label:"Туфовая арка",kind:"historic-structure",confidence:"verified"},
       {id:"pond-system",label:"Система исторических прудов (12)",kind:"pond-system",confidence:"verified"},
+      {id:"round-pond",label:"Круглый пруд района «Звезда»",kind:"pond",confidence:"verified"},
+      {id:"upper-napoleon-pond",label:"Верхний пруд «Шапка Наполеона»",kind:"pond",confidence:"verified"},
+      {id:"lower-napoleon-pond",label:"Нижний пруд «Рубаха Наполеона»",kind:"pond",confidence:"verified"},
       {id:"figured-ponds",label:"Фигурные пруды",kind:"pond-group",confidence:"verified"},
       {id:"palace-area",label:"Дворцовый / Придворцовый район",kind:"historic-park",confidence:"verified"},
       {id:"starozhilovka",label:"Река Старожиловка и прилегающие берега",kind:"river",confidence:"verified"}
     ],
     pathNetwork:{
       status:"topology-partially-documented",
-      nodes:["star","old-parnassus","new-parnassus","small-parnassus","tufa-arch","pond-system","figured-ponds","palace-area","starozhilovka"],
+      nodes:["star","round-pond","old-parnassus","new-parnassus","small-parnassus","tufa-arch","pond-system","upper-napoleon-pond","lower-napoleon-pond","figured-ponds","palace-area","starozhilovka"],
       edges:[
         {from:"star",to:"old-parnassus",kind:"historic-radial-avenue",confidence:"verified"},
         {from:"star",to:"new-parnassus",kind:"historic-radial-avenue",confidence:"verified"},
         {from:"star",to:"tufa-arch",kind:"historic-central-avenue",confidence:"verified"},
         {from:"old-parnassus",to:"new-parnassus",kind:"connecting-avenue",confidence:"verified"},
-        {from:"star",to:"small-parnassus",kind:"park-path",confidence:"verified-location-not-trace"}
+        {from:"star",to:"round-pond",kind:"radial-composition",confidence:"verified"}
       ],
-      note:"The approved heritage description documents the star-shaped radial avenues and the named hills. The exact polyline geometry and remaining pond paths still require tracing from the 1:7000 boundary/heritage plan."
+      composition:{starArea:{center:"round-pond",surroundingHills:8,radialAvenues:10,confidence:"official-heritage-description"},newParnassus:{axis:["upper-napoleon-pond","lower-napoleon-pond","new-parnassus"],summitHistoricalElevationM:62,confidence:"official-heritage-description"},northAvenues:["toward-old-parnassus","toward-new-parnassus","through-tufa-arch"]},
+      note:"The approved heritage description documents the star-shaped radial avenues and the named hills. It describes ten radial avenues from the round pond, eight surrounding hills, and the New Parnassus composition with two named ponds and a historical summit elevation of 62 m. Exact polylines still require tracing from the plan."
     },
     sourceIds:["kgioop-heritage-order-472rp","kgioop-boundary-2024"],
     sourceNotes:[
       "The park plan has a radial star junction; three northern avenues lead toward Old and New Parnassus and the Tufa Arch.",
       "Old and New Parnassus face each other and are connected by a straight avenue.",
-      "The protected heritage description lists twelve ponds and hydraulic structures."
+      "The protected heritage description lists twelve ponds and hydraulic structures. It also specifies the round pond with eight surrounding hills and ten radial avenues in the Star district.",
+      "The New Parnassus composition includes the Upper Pond (Shapka Napoleona) and Lower Pond (Rubakha Napoleona); the historical summit height is specified as 62 m.",
+      "The topographic reference gives a broad park elevation range of 16–60 m; treat this as secondary terrain context, not a substitute for contour digitization."
     ]
   },
   "052": {
