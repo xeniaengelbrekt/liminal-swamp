@@ -101,7 +101,7 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
     mapStatus:"official-ecotrail-reference",
     boundary:{type:"natural-monument-oopt",precision:"official-boundary-available",note:"Use the official OOPT polygon and its multiple marked entrances. The playable trail is not the whole protected-area polygon."},
     entrances:[
-      {id:"morskaya-main",label:"Главный вход с улицы Морской",arrivalKeys:["finlandsky","bus211","bus211e","bus211Begovaya","bus211eBegovaya","k305","k400","k680","bus680","bus827"],confidence:"official"},
+      {id:"morskaya-main",label:"Главный вход с улицы Морской",lat:60.179593,lon:29.800190,coordinateConfidence:"secondary-map-and-visitor-coordinate",arrivalKeys:["finlandsky","bus211","bus211e","bus211Begovaya","bus211eBegovaya","k305","k400","k680","bus680","bus827"],confidence:"official"},
       {id:"rail-komarovo",label:"Подход от станции Комарово к району экотропы",arrivalKeys:["rail"],confidence:"official-access-route-not-trail-entrance"},
       {id:"other-marked-entrances",label:"Дополнительные входы, отмеченные на официальной схеме",arrivalKeys:[],confidence:"official-map-needs-digitizing",note:"Exact positions and access routes are not assigned until the map is georeferenced."}
     ],
@@ -120,7 +120,10 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
     accessAnchors:[
       {id:"komarovo-rail-station",label:"Ж/д станция «Комарово»",relation:"около 800 м до территории экотропы по официальному буклету",role:"external-arrival"},
       {id:"zelenogorsk-highway",label:"Зеленогорское шоссе",relation:"около 600 м до территории экотропы по официальному буклету",role:"external-arrival"},
-      {id:"morskaya-parking",label:"Парковка у главного входа",lat:60.177291,lon:29.794306,precision:"parking-coordinate-not-gate-coordinate",role:"access-anchor"},
+      {id:"morskaya-parking-1",label:"Парковка у Приморского шоссе № 1",lat:60.177130,lon:29.794426,precision:"official-parking-coordinate",role:"access-anchor"},
+      {id:"morskaya-parking-2",label:"Парковка у Приморского шоссе № 2",lat:60.175782,lon:29.797259,precision:"official-parking-coordinate",role:"access-anchor"},
+      {id:"morskaya-parking-3",label:"Парковка у Приморского шоссе № 3",lat:60.176761,lon:29.793445,precision:"official-parking-coordinate",role:"access-anchor"},
+      {id:"morskaya-parking-brochure",label:"Парковка у главного входа (буклет)",lat:60.177291,lon:29.794306,precision:"official-brochure-coordinate",role:"access-anchor",note:"Different nearby parking point; retain separately rather than merge coordinates."},
       {id:"bus-stop-komarovskiy-bereg",label:"Остановка «Комаровский берег»",role:"external-arrival"}
     ],
     routeOptions:[
@@ -155,7 +158,9 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       "The trail crosses old spruce forest, the former Villa Renault park and ponds, the Littorina terrace, dunes and sandy beach.",
       "The trail crosses Primorskoye Highway; this crossing must be represented as a real crossing, not as a walk-through connection.",
       "The official brochure map legend separately marks the trail, OOPT boundary, multiple entrances, habitat zones, ant hills, hygrophyte plants, bus stop and visitor infrastructure.",
-      "The brochure gives approximate access distances: Komarovo rail station 800 m; Zelenogorskoye Highway 600 m. The nearby parking coordinate is not the entrance gate coordinate.",
+      "The brochure gives approximate access distances: Komarovo rail station 800 m; Zelenogorskoye Highway 600 m. The parking coordinate in the brochure is not the entrance gate coordinate.",
+      "The current official OOPT page lists three separate parking coordinates: 60.177130, 29.794426; 60.175782, 29.797259; 60.176761, 29.793445. The earlier brochure parking coordinate 60.177291, 29.794306 is retained as a distinct point.",
+      "A secondary visitor source places the main Morskaya Street entrance at 60.179593, 29.800190. This is a working georeferencing anchor, not an official surveyed gate coordinate.",
       "Official visitor directions: from Komarovo station walk along Morskaya Street toward the Gulf; bus access is described from Chyornaya Rechka, Staraya Derevnya, Begovaya and Prospekt Prosveshcheniya to the stop Morskaya Street.",
       "The official route description gives the ecological transition from sandy beach to dunes, sparse coastal pine stands and black alder, then spruce and pine forest. This is a habitat sequence, not a confirmed single-direction walking order."
     ]
