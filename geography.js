@@ -73,7 +73,12 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
         determinationMethod:"geodetic method",
         statedMeanSquareErrorM:0.10,
         coordinateFields:["X","Y"],
-        availability:"official coordinate register published in the legal appendix; full point list must be transcribed and independently checked before use",
+        availability:"official coordinate register published in Appendix 1; search-indexed copy exposes points 1-50 and 102-118, while points 51-101 are not present in the retrieved excerpt",
+        retrievedPointRanges:[{from:1,to:50},{from:102,to:118}],
+        missingPointRange:{from:51,to:101,status:"not retrieved; do not interpolate or synthesize"},
+        completeness:"partial; no polygon may be constructed from the extracted excerpt",
+        sourceContext:"The judicial review record identifies the 2022 historical-cultural study by ООО «Росскарта» (27.10.2022, reg. 01-43-28378/22-0-0) as the basis for the boundary project. The 2023 order superseded the 2004 boundary plan.",
+
         georeferencingStatus:"official projected coordinates identified; transformation to WGS84 is not yet established",
         use:"Use these points for the heritage-ensemble boundary only. Do not substitute this polygon for the 163 ha vegetation-study extent or the 159.6 ha ecological-survey area.",
         restriction:"Do not infer the CRS transformation from the coordinate magnitudes or the vegetation-map grid labels. Identify the exact SK-1964 realization/parameters and validate against independent control points before conversion."
