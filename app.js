@@ -115,7 +115,7 @@ function locationRoute(code){
   if(code==="052"){
     const routes={
       finlandsky:{metroTarget:{lineId:"1",station:"Ploshchad Lenina"},afterMetro:"finlandsky"},
-      lanskaya:{metroTarget:{lineId:"2",station:"Pionerskaya"},afterMetro:"lanskaya"},
+      lanskaya:{metroTarget:{lineId:"2",station:"Chyornaya Rechka"},afterMetro:"lanskaya"},
       udelnaya:{metroTarget:{lineId:"2",station:"Udelnaya"},afterMetro:"udelnaya"},
       ozerki:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"ozerki"},
       shuvalovo:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"shuvalovo"},
@@ -285,7 +285,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
   const panel=document.querySelector(".journey-panel");
   const cards=[
     {id:"finlandsky",name:"Финляндский вокзал",desc:"Выборгское направление. Можно сесть на вокзале."},
-    {id:"lanskaya",name:"Ланская",desc:"Промежуточная посадка на Выборгском направлении."},
+    {id:"lanskaya",name:"Ланская",desc:"От «Чёрной речки» — трамвай до железнодорожной станции."},
     {id:"udelnaya",name:"Удельная",desc:"Посадка на электричку у станции метро «Удельная»."},
     {id:"ozerki",name:"Озерки",desc:"Промежуточная железнодорожная платформа; не путать с метро."},
     {id:"shuvalovo",name:"Шувалово",desc:"Посадка на электричку после короткого подхода от метро «Озерки»."},
@@ -1289,7 +1289,7 @@ function startStreet(code,start){
   const route=locationRoute(code);
   if(route.afterMetro==="walk"){startShuvalovskyWalk(code,start);return;}
   if(route.afterMetro==="finlandsky"||route.afterMetro==="rail"){startFinlandskyStation(code,start);return;}
-  if(route.afterMetro==="lanskaya"){startLanskayaStation(code,start);return;}
+  if(route.afterMetro==="lanskaya"){startBusStopScene(code,start,"lanskaya");return;}
   if(route.afterMetro==="udelnaya"){startUdelnayaStation(code,start);return;}
   if(route.afterMetro==="ozerki"){startOzerkiRailStation(code,start);return;}
   if(route.afterMetro==="shuvalovo"){startShuvalovoWalk(code,start);return;}
@@ -1382,6 +1382,11 @@ function busStopConfig(code,access){
       ]}
     },
     "052":{
+      lanskaya:{stop:"ОСТАНОВКА «НАБЕРЕЖНАЯ ЧЁРНОЙ РЕЧКИ»",buses:[
+        {kind:"ТРАМВАЙ",number:"40",destination:"ТИХОРЕЦКИЙ ПРОСПЕКТ",valid:false,reason:"Этот трамвай не проходит через станцию Ланская."},
+        {kind:"ТРАМВАЙ",number:"21",destination:"ПРИДОРОЖНАЯ АЛЛЕЯ",valid:true,reason:"Трамвай проходит через железнодорожную станцию Ланская."},
+        {kind:"ТРАМВАЙ",number:"48",destination:"ЛАХТИНСКИЙ РАЗЛИВ",valid:true,reason:"Трамвай проходит через железнодорожную станцию Ланская."}
+      ]},
       bus211:{stop:"МЕТРО «ЧЁРНАЯ РЕЧКА»",buses:[
         {kind:"АВТОБУС",number:"211",destination:"ЧЁРНАЯ РЕЧКА",valid:false,reason:"Это обратное направление. Нужен автобус в сторону Зеленогорска."},
         {kind:"АВТОБУС",number:"211Э",destination:"ЗЕЛЕНОГОРСК",valid:true,reason:"Экспресс проходит через Комарово."},
@@ -1473,9 +1478,11 @@ function startBusStopScene(code,start,access){
       ?()=>startForestScene(code,start)
       :code==="893"
         ?()=>startParkApproach(code,start)
-        :access==="pargolovoBus"||access==="pargolovoParnas"
-          ?()=>startPargolovoBus(code,start)
-          :()=>startKomarovoWalk(code,start);
+        :access==="lanskaya"
+          ?()=>startLanskayaStation(code,start)
+          :access==="pargolovoBus"||access==="pargolovoParnas"
+            ?()=>startPargolovoBus(code,start)
+            :()=>startKomarovoWalk(code,start);
     startBusScene(code,start,after,label);
   });
 }
