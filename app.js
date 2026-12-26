@@ -1330,22 +1330,19 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"104",destination:"УЛИЦА ЖЕНИ ЕГОРОВОЙ",valid:false,reason:"Этот рейс не довезёт до выбранной точки."}
       ]},
       prosveshcheniya:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
-        {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:false,reason:"Автобус уходит в другую сторону."},
+        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот рейс уходит обратно к городской конечной."},
+        {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:true,reason:"Маршрут проходит через Осиновую Рощу."},
         {kind:"АВТОБУС",number:"148",destination:"ОСИНОВАЯ РОЩА",valid:true,reason:"Маршрут проходит через Осиновую Рощу."},
         {kind:"АВТОБУС",number:"433",destination:"АГАЛАТОВО",valid:true,reason:"Можно выйти у Осиновой Рощи."},
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут проходит через Осиновую Рощу."},
         {kind:"МАРШРУТКА",number:"К-680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Проходит через Осиновую Рощу."}
       ]},
       ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
-        {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:true,reason:"Маршрут проходит через остановки северной окраины."},
-        {kind:"АВТОБУС",number:"259",destination:"ДИБУНЫ / ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит у Осиновой Рощи."},
-        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Можно выйти у остановки Осиновая Роща."},
-        {kind:"АВТОБУС",number:"109",destination:"ПЕСОЧНЫЙ",valid:true,reason:"Маршрут проходит через нужный транспортный узел."},
+        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот автобус не проходит через Осиновую Рощу."},
+        {kind:"АВТОБУС",number:"109",destination:"ПЛАТФОРМА ПЕСОЧНАЯ",valid:true,reason:"Маршрут идёт от Озерков через район Осиновой Рощи."},
+        {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:true,reason:"Маршрут идёт от Озерков через район Осиновой Рощи."},
         {kind:"АВТОБУС",number:"110",destination:"ТАНКОВЫЙ ВОЕННЫЙ ГОРОДОК",valid:true,reason:"Маршрут проходит через остановку Осиновая Роща."},
-        {kind:"АВТОБУС",number:"434",destination:"45-Й КИЛОМЕТР",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
-        {kind:"АВТОБУС",number:"435",destination:"ЕЛИЗАВЕТИНКА",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
-        {kind:"АВТОБУС",number:"439",destination:"НОВОЕ СЕРТОЛОВО",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."},
-        {kind:"АВТОБУС",number:"557",destination:"БЕЛООСТРОВ",valid:true,reason:"Маршрут проходит через район Осиновой Рощи."}
+        {kind:"АВТОБУС",number:"259",destination:"ПЛАТФОРМА ДИБУНЫ",valid:true,reason:"Маршрут идёт от Озерков через район Осиновой Рощи."}
       ]}
     },
     "893":{
@@ -1363,7 +1360,8 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"444",destination:"СЕРТОЛОВО-2",valid:true,reason:"Остановка у парка."},
         {kind:"АВТОБУС",number:"555А",destination:"СЕРТОЛОВО",valid:true,reason:"Остановка у парка."},
         {kind:"АВТОБУС",number:"676",destination:"СЕВЕРНЫЕ КВАРТАЛЫ",valid:true,reason:"Остановка у парка."},
-        {kind:"АВТОБУС",number:"75",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"2МБ",destination:"УЛИЦА ЖЕНИ ЕГОРОВОЙ",valid:true,reason:"Маршрут проходит через остановку у парка."},
+        {kind:"МАРШРУТКА",number:"448",destination:"ЮККИ",valid:true,reason:"Маршрут проходит через Шуваловский парк."},
         {kind:"АВТОБУС",number:"435",destination:"ЕЛИЗАВЕТИНКА",valid:true,reason:"Маршрут обслуживает остановку у парка."},
         {kind:"АВТОБУС",number:"436",destination:"ГРУЗИНО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
         {kind:"АВТОБУС",number:"439",destination:"НОВОЕ СЕРТОЛОВО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
@@ -1371,17 +1369,16 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"567",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
         {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
         {kind:"АВТОБУС",number:"680",destination:"РОЩИНО",valid:true,reason:"Маршрут обслуживает остановку у парка."},
-        {kind:"АВТОБУС",number:"690",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
-        {kind:"АВТОБУС",number:"75",destination:"ПРИГОРОДНОЕ НАПРАВЛЕНИЕ",valid:true,reason:"Маршрут обслуживает остановку у парка."},
+        {kind:"АВТОБУС",number:"690",destination:"ЛЕСНОЕ",valid:true,reason:"Маршрут проходит через остановку у парка."},
         {kind:"МАРШРУТКА",number:"К-680",destination:"РОЩИНО / РАЙВОЛА",valid:true,reason:"Проходит через Шуваловский парк."}
       ]},
       ozerki:{stop:"МЕТРО «ОЗЕРКИ»",buses:[
         {kind:"ТРАМВАЙ",number:"58",destination:"УНИВЕРСАМ «ПЕРЕКРЁСТОК»",valid:true,reason:"Подойдёт с коротким пешим участком до парка."},
-        {kind:"АВТОБУС",number:"109",destination:"ПЕСОЧНЫЙ",valid:true,reason:"Остановка у парка."},
-        {kind:"АВТОБУС",number:"109Б",destination:"ПМК",valid:true,reason:"Остановка у парка."},
-        {kind:"АВТОБУС",number:"259",destination:"ДИБУНЫ",valid:true,reason:"Остановка у парка."},
-        {kind:"АВТОБУС",number:"673",destination:"СЕРТОЛОВО",valid:true,reason:"Остановка у парка."},
-        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот автобус идёт в другую сторону."}
+        {kind:"АВТОБУС",number:"109",destination:"ПЛАТФОРМА ПЕСОЧНАЯ",valid:true,reason:"Маршрут проходит через остановку «Шуваловский парк»."},
+        {kind:"АВТОБУС",number:"109Б",destination:"ЗАПАДНАЯ ЛИЦА",valid:true,reason:"Маршрут проходит через остановку «Шуваловский парк»."},
+        {kind:"АВТОБУС",number:"110",destination:"ТАНКОВЫЙ ВОЕННЫЙ ГОРОДОК",valid:true,reason:"Маршрут проходит через остановку «Шуваловский парк»."},
+        {kind:"АВТОБУС",number:"259",destination:"ПЛАТФОРМА ДИБУНЫ",valid:true,reason:"Маршрут проходит через остановку «Шуваловский парк»."},
+        {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот автобус не довезёт до выбранной точки."}
       ]}
     },
     "052":{
@@ -1442,7 +1439,10 @@ function busStopConfig(code,access){
       ]}
     }
   };
-  return routes[code]?.[access]||routes["001"].prosveshcheniya;
+  return routes[code]?.[access]||{
+    stop:"НЕИЗВЕСТНАЯ ОСТАНОВКА",
+    buses:[{kind:"ТРАНСПОРТ",number:"—",destination:"МАРШРУТ НЕ НАЙДЕН",valid:false,reason:"Для этой точки отправления ещё не настроено расписание. Вернитесь к выбору маршрута."}]
+  };
 }
 
 
