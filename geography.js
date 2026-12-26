@@ -114,6 +114,26 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
         mappedUnits:75,
         principalNumbers:48,
         offScaleSymbols:10,
+        aggregateMapClasses:[
+          {id:"I",label:"Еловые леса"},
+          {id:"II",label:"Сосновые леса"},
+          {id:"III",label:"Берёзовые леса"},
+          {id:"IV",label:"Мелколиственные леса смешанного состава"},
+          {id:"V",label:"Низинные болота"},
+          {id:"VI",label:"Переходные болота"},
+          {id:"VII",label:"Верховые болота"},
+          {id:"VIII",label:"Луговая растительность"},
+          {id:"IX",label:"Водная растительность"},
+          {id:"X",label:"Хвойные и хвойно-широколиственные леса"},
+          {id:"XI",label:"Мелколиственные леса с лиственницей и широколиственными видами"},
+          {id:"XII",label:"Лиственничные леса"},
+          {id:"XIII",label:"Широколиственные леса"},
+          {id:"XIV",label:"Кустарниковая растительность"},
+          {id:"XV",label:"Травяная растительность"}
+        ],
+        offScaleSymbolTypes:["отдельные парковые группы","отдельные деревья","местонахождения редких сосудистых растений"],
+        symbology:{naturalAndConditionallyNative:"сплошная цветная заливка",derivativeCommunities:"диагональная штриховка поверх фонового цвета доминирующей древесной породы",mixedNativeAndIntroduced:"вертикальная тёмно-зелёная штриховка",introducedCommunities:"сплошная заливка",drainageChannels:"синие линии",parkRoads:"коричневые линии",waterBodies:"светло-голубые полигоны"},
+
         note:"The original Cyrillic section marks are А (natural), Б (native and introduced species together), В (introduced). 48 principal legend numbers, with letter and numeric indices, produce 75 mapped units. The map legend is a vegetation classification, not a game-zone list."
       },
       digitizationStatus:"map layers and symbol classes identified; exact source coordinate system and original vector data required for reliable georeferencing and path tracing"
