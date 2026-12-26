@@ -307,6 +307,28 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"spruce-and-pine-forest",label:"Еловые и сосновые леса",next:null,confidence:"official-described-transition"}
     ],
 
+    gameMapConcept:{
+      status:"art-direction-ready-not-a-navigation-map",
+      purpose:"Узнаваемая художественная интерпретация Комаровского берега; не навигационная схема.",
+      composition:"Собрать несколько крупных природных зон в компактную исследуемую территорию. Сохранить характер побережья, дюн, леса, влажных участков и исторического парка; второстепенные тропы можно опустить.",
+      zones:[
+        {id:"coast-and-beach",label:"Песчаный берег",visual:"широкая светлая полоса песка, редкая приморская растительность, открытый горизонт",anchors:["beach"]},
+        {id:"dune-belt",label:"Дюны",visual:"мягкие песчаные возвышения, злаки и шиповник, местами низкие сосны",anchors:["dunes"]},
+        {id:"littorina-edge",label:"Литориновый уступ",visual:"заметный перепад высоты и смена обзора; выразительная граница между береговой и лесной частью",anchors:["littorina-terrace"]},
+        {id:"old-forest",label:"Старый ельник",visual:"плотный высокий лес, более тёмное и замкнутое пространство",anchors:["old-spruce"]},
+        {id:"villa-park",label:"Парк виллы Рено",visual:"более организованная парковая структура, пруды и старые посадки",anchors:["villa-renault","villa-ponds","big-pond"]},
+        {id:"wet-forest",label:"Влажные лесные участки",visual:"мягкие понижения, влажная почва, мелколиственный лес и растительность у воды",anchors:["wetland-plants","mixed-small-leaved"]}
+      ],
+      layoutRules:[
+        "Зоны — художественные игровые участки, а не утверждение об их точных границах или последовательности.",
+        "Сохранить узнаваемые крупные отношения берега, дюн, уступа, леса и парковых водоёмов.",
+        "Допускается сокращать расстояния, упрощать тропы и объединять близкие участки ради игрового темпа.",
+        "Переход через Приморское шоссе оставить отдельным сюжетно-пространственным узлом.",
+        "Не требуется отображать все ответвления официальной экотропы."
+      ],
+      visualPriority:["silhouette-of-coastline","dune-relief","contrast-open-beach-and-dark-forest","old-spruce-atmosphere","villa-ponds"],
+      sourceBasis:"Официальное описание и буклет ООПТ; зоны обобщены для игрового прототипа."
+    },
     pathNetwork:{
       status:"official-map-identified-awaiting-georeferencing",
       trailLengthKm:2.8,
