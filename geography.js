@@ -79,8 +79,21 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
         namedMapLabels:["оз. Большое","оз. Глухое","оз. Среднее","оз. Малое","Приморское шоссе","Выборгское шоссе","пос. Парголово"],
         coordinateGridLabels:["114000","115000"],
         scaleBarMeters:250,
+        offScaleSymbols:{count:10,meaning:["отдельные парковые группы","отдельные деревья","местонахождения редких видов сосудистых растений"],confidence:"article-described"},
+        fieldSurvey:{year:2021,geobotanicalDescriptionsApprox:250,locationBinding:"GPS navigator",boundaryDelineation:["high-resolution satellite imagery","recent orthophotos","field verification"]},
+        mapScale:{fieldOriginal:"1:5000",published:"1:7400",topographicBase:"1:2000"},
+
         mapProduction:{software:"MapInfo",coordinateReference:"local coordinate system; exact CRS definition not specified in article",baseLayers:["Yandex satellite imagery","topographic map raster"],topographicBaseScale:"1:2000"},
         georeferencingConstraint:"Do not interpret the printed grid labels as WGS84 coordinates. Obtain the original MapInfo dataset or identify its local coordinate-system definition and control points before coordinate transformation."
+      },
+      archivalSource:{
+        title:"Материалы комплексного экологического обследования участка территории «Парк Осиновая роща»",
+        year:2022,
+        repository:"Архив ГКУ «Дирекция особо охраняемых природных территорий Санкт-Петербурга»",
+        extent:"203 страницы, 15 таблиц, 137 рисунков",
+        relationship:"The published vegetation map and field materials are part of this comprehensive ecological survey.",
+        accessStatus:"archive reference identified; digital copy not located in public web sources",
+        priorityRequest:"Request the full 2022 survey, especially original MapInfo workspace/layers, map export at full resolution, coordinate-system definition, GPS field descriptions, and appendices containing the OOPT survey boundary."
       },
       vegetationLegend:{
         groups:[
