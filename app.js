@@ -504,10 +504,25 @@ function drawPixelScene(ctx,type,label) {
     ctx.strokeStyle=color;ctx.lineWidth=width||4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   };
   const tree=(x,base,scale,color)=>{
-    rect(x-5*scale,base-3*scale,10*scale,25*scale,"#392f28");
-    poly([[x,base-92*scale],[x-31*scale,base-30*scale],[x+31*scale,base-30*scale]],color);
-    poly([[x,base-65*scale],[x-38*scale,base-5*scale],[x+38*scale,base-5*scale]],color);
-    rect(x-2*scale,base-35*scale,4*scale,4*scale,"#a4c99c");
+    const px=(v)=>Math.round(v*scale);
+    const block=(dx,dy,bw,bh,c)=>rect(x+px(dx),base+px(dy),Math.max(1,px(bw)),Math.max(1,px(bh)),c);
+    // Layered, stepped pixel canopy: no triangular silhouettes.
+    block(-5,-5,10,27,"#392f28");
+    block(-4,-91,8,7,color);
+    block(-12,-84,24,7,color);
+    block(-20,-77,40,9,color);
+    block(-27,-68,54,10,color);
+    block(-31,-58,62,11,color);
+    block(-36,-47,72,11,color);
+    block(-39,-36,78,12,color);
+    block(-34,-24,68,10,color);
+    block(-26,-14,52,9,color);
+    block(-16,-5,32,7,color);
+    block(-24,-62,13,8,"#456b4b");
+    block(11,-49,17,7,"#294b39");
+    block(-12,-29,14,7,"#78916a");
+    block(17,-22,12,6,"#52764e");
+    block(-3,-74,5,5,"#a4c99c");
   };
   const sign=(x,y,width,heading,detail,accent)=>{
     rect(x+7,y+7,width,62,"#101a14");
@@ -1678,7 +1693,15 @@ function startOsinovayaArrival(code,start){
 function drawOsinovayaZone(ctx,type){
   const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();};
-  const tree=(x,y,scale=1)=>{r(x-4*scale,y-3*scale,8*scale,22*scale,"#594b38");poly([[x,y-62*scale],[x-25*scale,y-5*scale],[x+25*scale,y-5*scale]],"#365b42");poly([[x,y-38*scale],[x-30*scale,y+3*scale],[x+30*scale,y+3*scale]],"#52764e");};
+  const tree=(x,y,scale=1)=>{
+    const b=(dx,dy,bw,bh,c)=>r(Math.round(x+dx*scale),Math.round(y+dy*scale),Math.max(1,Math.round(bw*scale)),Math.max(1,Math.round(bh*scale)),c);
+    b(-4,-3,8,24,"#594b38");
+    b(-4,-61,8,6,"#365b42");b(-12,-55,24,7,"#365b42");
+    b(-20,-48,40,8,"#365b42");b(-26,-40,52,9,"#365b42");
+    b(-30,-31,60,10,"#365b42");b(-34,-21,68,10,"#52764e");
+    b(-29,-11,58,8,"#52764e");b(-20,-3,40,6,"#52764e");
+    b(-19,-38,12,6,"#78916a");b(10,-25,14,6,"#294b39");b(-3,-52,5,5,"#a4c99c");
+  };
   r(0,0,960,540,"#c1cbb8");
   r(0,0,960,540,"#aab89f");
   // A pale, restrained path connects the landscape fragments.
@@ -1792,7 +1815,15 @@ function drawShuvalovskyZone(ctx,type){
   if(type==="shuvalovskyPalace"){ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(720,100);}
   if(type==="shuvalovskyStarozhilovka"){ctx.moveTo(60,210);ctx.lineTo(900,210);}
   ctx.stroke();
-  const tree=(x,y,s=1)=>{r(x-4*s,y-4*s,8*s,24*s,"#594b38");path([[x,y-65*s],[x-24*s,y-8*s],[x+24*s,y-8*s]],"#31533e");path([[x,y-43*s],[x-29*s,y+2*s],[x+29*s,y+2*s]],"#456b4b");};
+  const tree=(x,y,s=1)=>{
+    const b=(dx,dy,bw,bh,c)=>r(Math.round(x+dx*s),Math.round(y+dy*s),Math.max(1,Math.round(bw*s)),Math.max(1,Math.round(bh*s)),c);
+    b(-4,-4,8,25,"#594b38");
+    b(-4,-64,8,6,"#31533e");b(-12,-58,24,7,"#31533e");
+    b(-19,-51,38,8,"#31533e");b(-25,-43,50,9,"#31533e");
+    b(-29,-34,58,10,"#31533e");b(-33,-24,66,10,"#456b4b");
+    b(-28,-14,56,8,"#456b4b");b(-19,-6,38,6,"#456b4b");
+    b(-18,-41,12,6,"#78916a");b(9,-27,14,6,"#294b39");b(-3,-56,5,5,"#a4c99c");
+  };
   if(type==="shuvalovskyFreeWalk"){
     ctx.fillStyle="#729891";ctx.beginPath();ctx.ellipse(480,270,82,55,0,0,Math.PI*2);ctx.fill();
     for(let i=0;i<16;i++)tree(80+i*52,420+(i%3)*22,.8);
