@@ -2647,6 +2647,21 @@ drawPixelScene = function(ctx,type,label) {
   }
   inspectButton.addEventListener("click",()=>inspectObject(activeObject));
 
+  // Objects can be inspected directly by clicking their visible pixel-art sprite.
+  // This avoids making the player guess that a disabled proximity button is the only interaction.
+  canvas.addEventListener("click",event=>{
+    const bounds=canvas.getBoundingClientRect();
+    const x=(event.clientX-bounds.left)*(canvas.width/bounds.width);
+    const y=(event.clientY-bounds.top)*(canvas.height/bounds.height);
+    let closest=null,closestDistance=Infinity;
+    sceneObjects.forEach(object=>{
+      if(discoveredHere.has(object.id)) return;
+      const distance=Math.hypot(x-object.x,y-object.y);
+      if(distance<52&&distance<closestDistance){closest=object;closestDistance=distance;}
+    });
+    if(closest) inspectObject(closest);
+  });
+
   function drawGoal() {
     sceneObjects.forEach((object,index)=>{
       if(discoveredHere.has(object.id)) return;
