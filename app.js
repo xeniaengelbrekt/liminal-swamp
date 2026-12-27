@@ -2129,7 +2129,7 @@ drawPixelScene = function(ctx,type,label) {
     y:type==="escalator"?(descendingAccess?110:372):type==="stairs"?(descendingAccess?135:450):405,
     facing:"right"
   };
-  let jumpHeight=0,jumpVelocity=0;
+
   const escalatorPath=type==="escalator"?{a:{x:265,y:372},b:{x:749,y:110}}:null;
   const nextButton=panel.querySelector("#scene-next");
   const originalButtonText=nextButton.textContent.trim();
@@ -2139,12 +2139,12 @@ drawPixelScene = function(ctx,type,label) {
   const controls=document.createElement("div");
   controls.className="touch-controls";
   controls.setAttribute("aria-label","Управление движением");
-  controls.innerHTML='<button type="button" data-dir="up" aria-label="Вверх">↑</button><button type="button" data-dir="left" aria-label="Влево">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Вправо">→</button><button type="button" data-action="jump" aria-label="Прыгнуть">ПРЫЖОК</button>';
+  controls.innerHTML='<button type="button" data-dir="up" aria-label="Вверх">↑</button><button type="button" data-dir="left" aria-label="Влево">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Вправо">→</button>';
   frame.append(controls);
 
   const hint=document.createElement("p");
   hint.className="control-hint";
-  hint.textContent="ДВИЖЕНИЕ: СТРЕЛКИ / WASD · ПРЫЖОК: ПРОБЕЛ · ДЕЙСТВИЕ: E / ENTER";
+  hint.textContent="ДВИЖЕНИЕ: СТРЕЛКИ / WASD · ОСМОТР И ДЕЙСТВИЕ: E / ENTER";
   frame.append(hint);
 
   const message=document.createElement("p");
@@ -2241,15 +2241,10 @@ drawPixelScene = function(ctx,type,label) {
     clampActor();
   };
 
-  const doJump=()=>{
-    if(jumpHeight===0&&jumpVelocity===0&&!notePanel.hidden) return;
-    if(jumpHeight===0&&jumpVelocity===0&&type!=="stairs"&&type!=="escalator"){jumpVelocity=9.2;}
-  };
   const onKeyDown=event=>{
     const key=event.key.toLowerCase();
     const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
     if(map[key]){event.preventDefault();pressed.add(map[key]);}
-    if(key===" "&&!event.repeat){event.preventDefault();doJump();}
     if(key==="e"&&!event.repeat){
       event.preventDefault();
       if(type==="busstop"){
@@ -2282,7 +2277,6 @@ drawPixelScene = function(ctx,type,label) {
     const dir=button.dataset.dir;
     button.addEventListener("pointerdown",event=>{
       event.preventDefault();
-      if(button.dataset.action==="jump"){doJump();return;}
       pressed.add(dir);
       moveStep(dir);
     });
@@ -2575,8 +2569,8 @@ drawPixelScene = function(ctx,type,label) {
 
     const happy=worldColorUnlocked;
     const bob=pressed.size&&Math.sin(walking)>.2?2:0;
-    const frogY=actor.y-jumpHeight-(happy?2:0)+(happy?0:2);
-    ctx.fillStyle="rgba(8,18,12,"+Math.max(.12,.42-jumpHeight/70)+")";
+    const frogY=actor.y-(happy?2:0)+(happy?0:2);
+    ctx.fillStyle="rgba(8,18,12,.42)";
     ctx.fillRect(actor.x+2,actor.y+31,34,Math.max(3,7-jumpHeight/18));
     // Layered 16-bit frog sprite with a small travel pack and clustered highlights.
     ctx.fillStyle="#314c34";ctx.fillRect(actor.x-1,frogY+7+bob,37,23);
@@ -2613,11 +2607,6 @@ drawPixelScene = function(ctx,type,label) {
     const transportInMotion=(type==="bus"||type==="suburbantrain"||type==="train")&&ambience<270;
     if(transportScale>1&&transportInMotion) journeyClock.offsetMs += frameMs*(transportScale-1);
     updateJourneyClock();
-    if(jumpHeight>0||jumpVelocity>0){
-      jumpHeight+=jumpVelocity*dt;
-      jumpVelocity-=.72*dt;
-      if(jumpHeight<=0){jumpHeight=0;jumpVelocity=0;}
-    }
     const horizontal=(pressed.has("right")?1:0)-(pressed.has("left")?1:0);
     const vertical=(pressed.has("down")?1:0)-(pressed.has("up")?1:0);
     const diagonal=horizontal!==0&&vertical!==0?Math.SQRT1_2:1;
