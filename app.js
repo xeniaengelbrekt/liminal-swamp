@@ -350,7 +350,7 @@ function showRouteIntro(code,start,itinerary) {
     walk:"ПЕШКОМ ОТ СТАНЦИИ"
   };
   const hubNames={
-    parnas:"АВТОБУС № 148 ИЛИ ПЕШКОМ · ПАРНАС",
+    parnas:"НАЗЕМНЫЙ ПУТЬ · РАЙОН ПАРНАСА",
     prosveshcheniya:"АВТОБУСЫ · ПРОСПЕКТ ПРОСВЕЩЕНИЯ",
     ozerki:"АВТОБУСЫ И ТРАМВАЙ · ОЗЕРКИ"
   };
@@ -1488,7 +1488,7 @@ function startOzerkiRailStation(code,start){
 function busStopConfig(code,access){
   const routes={
     "001":{
-      parnas:{stop:"МЕТРО «ПАРНАС»",buses:[
+      parnas:{stop:"РАЙОН ПАРНАСА · ОСТАНОВКА У ЖИЛЫХ КВАРТАЛОВ",buses:[
         {kind:"АВТОБУС",number:"148",destination:"ОСИНОВАЯ РОЩА",valid:true,reason:"Этот маршрут проходит через нужную остановку."},
         {kind:"АВТОБУС",number:"148",destination:"В ОБРАТНУЮ СТОРОНУ",valid:false,reason:"Автобус уходит обратно к городской конечной."},
         {kind:"АВТОБУС",number:"104",destination:"УЛИЦА ЖЕНИ ЕГОРОВОЙ",valid:false,reason:"Этот рейс не довезёт до выбранной точки."}
