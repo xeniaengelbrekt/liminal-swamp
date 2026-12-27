@@ -2519,22 +2519,22 @@ drawPixelScene = function(ctx,type,label) {
     shuvalovskyGate:{left:"parnaswalk2",up:"shuvalovskyFreeWalk"},
     shuvalovskyFreeWalk:{left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyTufa",down:"shuvalovskyGate"},
     shuvalovskyOldParnassus:{right:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
-    shuvalovskyNewParnassus:{left:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
+    shuvalovskyNewParnassus:{left:"shuvalovskyFreeWalk"},
     shuvalovskyTufa:{down:"shuvalovskyFreeWalk",right:"shuvalovskyPalace"},
-    shuvalovskyPalace:{up:"shuvalovskyTufa",left:"shuvalovskyStarozhilovka"},
-    shuvalovskyStarozhilovka:{up:"shuvalovskyOldParnassus",left:"shuvalovskyPalace",right:"shuvalovskyNewParnassus"},
+    shuvalovskyPalace:{left:"shuvalovskyTufa",right:"shuvalovskyStarozhilovka"},
+    shuvalovskyStarozhilovka:{up:"shuvalovskyOldParnassus",left:"shuvalovskyPalace"},
     osinovayaFreeWalk:{up:"osinovayaWetland",right:"osinovayaKames",down:"osinovayaLakes",left:"osinovayaEstate"},
     osinovayaWetland:{down:"osinovayaFreeWalk",right:"osinovayaKames"},
     osinovayaKames:{left:"osinovayaFreeWalk",down:"osinovayaLakes",up:"osinovayaWetland"},
-    osinovayaLakes:{up:"osinovayaFreeWalk",right:"osinovayaSouth",left:"osinovayaKames"},
-    osinovayaEstate:{right:"osinovayaFreeWalk",down:"osinovayaSouth"},
-    osinovayaSouth:{up:"osinovayaLakes",left:"osinovayaEstate"},
+    osinovayaLakes:{up:"osinovayaKames",right:"osinovayaSouth"},
+    osinovayaEstate:{right:"osinovayaFreeWalk"},
+    osinovayaSouth:{left:"osinovayaLakes"},
     komarovoFreeWalk:{left:"komarovoVillaFree",right:"komarovoForestFree",up:"komarovoDunesFree",down:"komarovoLittorinaFree"},
     komarovoVillaFree:{right:"komarovoFreeWalk"},
-    komarovoForestFree:{left:"komarovoFreeWalk",down:"komarovoLittorinaFree",right:"komarovoShoreFree"},
-    komarovoLittorinaFree:{up:"komarovoFreeWalk",right:"komarovoDunesFree",down:"komarovoShoreFree",left:"komarovoForestFree"},
-    komarovoDunesFree:{down:"komarovoFreeWalk",left:"komarovoLittorinaFree",right:"komarovoShoreFree"},
-    komarovoShoreFree:{left:"komarovoForestFree",up:"komarovoLittorinaFree",right:"komarovoDunesFree"}
+    komarovoForestFree:{left:"komarovoFreeWalk",down:"komarovoLittorinaFree"},
+    komarovoLittorinaFree:{up:"komarovoFreeWalk",right:"komarovoDunesFree",left:"komarovoForestFree",down:"komarovoShoreFree"},
+    komarovoDunesFree:{down:"komarovoFreeWalk",left:"komarovoLittorinaFree"},
+    komarovoShoreFree:{up:"komarovoLittorinaFree"}
   };
   const enterFreeZone=(next,from)=>{
     type=next;
