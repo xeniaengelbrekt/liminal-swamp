@@ -361,7 +361,13 @@ function showRouteIntro(code,start,itinerary) {
   const startLabel=start==="МОСКОВСКИЙ ВОКЗАЛ"?"МОСКОВСКИЙ ВОКЗАЛ":displayStation(start);
   const startAction=route.afterMetro==="walk"?"ИДТИ ПЕШКОМ В ПАРК ↗":route.groundStart?"ИДТИ К ОСТАНОВКЕ ↗":firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
   panel.innerHTML='<p class="eyebrow">МАРШРУТ ГОТОВ // ЗАПИСЬ № '+code+'</p><h2>ИДИТЕ ПО<br><em>МАРШРУТУ.</em></h2><p class="journey-copy">Место назначения останется скрытым до финала. Подсказки будут появляться по мере движения.</p><div class="route-ticket"><span>ТОЧКА СТАРТА</span><b>'+startLabel+'</b>'+routeDetails+'<p class="route-note">На пересадках появятся отдельные указатели. Промежуточные станции проходите, не выходя из поезда.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
-  panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
+  panel.querySelector("#begin-game").addEventListener("click",()=>{
+    if(code==="893"&&selectedRouteAccess==="prosveshcheniya"){
+      startBusStopScene(code,start,"prosveshcheniya");
+      return;
+    }
+    startMetroEntrance(code,start,itinerary);
+  });
 }
 
 
@@ -1514,7 +1520,9 @@ function busStopConfig(code,access){
         {kind:"АВТОБУС",number:"104",destination:"УЛИЦА ЖЕНИ ЕГОРОВОЙ",valid:false,reason:"Этот рейс не нужен: к парку отсюда удобнее пройти пешком."},
         {kind:"АВТОБУС",number:"148",destination:"ШУВАЛОВСКИЙ ПАРК",valid:true,reason:"Маршрут проходит у парка."}
       ]},
-      prosveshcheniya:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",buses:[
+      prosveshcheniya:{stop:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ · НАЗЕМНАЯ ОСТАНОВКА",buses:[
+        {kind:"АВТОБУС",number:"71",destination:"ШУВАЛОВСКИЙ ПАРК",valid:true,reason:"Рейс выбран для прибытия к парку со стороны Парнаса."},
+        {kind:"АВТОБУС",number:"93",destination:"ШУВАЛОВСКИЙ ПАРК",valid:true,reason:"Рейс выбран для прибытия к парку."},
         {kind:"АВТОБУС",number:"104",destination:"ПАРНАС",valid:false,reason:"Этот рейс не довезёт до нужной остановки."},
         {kind:"АВТОБУС",number:"148",destination:"ПРОСПЕКТ ПРОСВЕЩЕНИЯ",valid:false,reason:"Это обратное направление."},
         {kind:"АВТОБУС",number:"148",destination:"ЗАРЕЧНАЯ УЛИЦА",valid:true,reason:"Автобус проходит через остановку у парка."},
@@ -1935,10 +1943,8 @@ function startShuvalovskyFreeWalk(code,start){
 }
 
 function startParkApproach(code,start){
-  const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВОРОТА<br><em>ОСТАЛИСЬ ПОЗАДИ.</em>","За оградой расходятся старые аллеи. Впереди виден центральный пруд; дорожки ведут к холмам, арке и тихим участкам парка.","metro-scene","ШУВАЛОВСКИЙ ПАРК · ВХОД СО СТОРОНЫ ПАРНАСА","ВОЙТИ В ПАРК");
-  drawPixelScene(ctx,"shuvalovskyArrival","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startShuvalovskyFreeWalk(code,start));
+  // The park entrance is part of the walk, not a separate static screen.
+  startShuvalovskyFreeWalk(code,start);
 }
 
 function startFinlandskyStation(code,start){
@@ -2167,7 +2173,7 @@ drawPixelScene = function(ctx,type,label) {
     stairs:{x:790,y:140,marker:"ЛЕСТНИЦА",hint:"Идите по ступеням к нужному уровню."},
     street:{x:750,y:215,marker:"ОСТАНОВКА",hint:"Подойдите к автобусной остановке."},
     bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
-    courtyard:{x:800,y:450,marker:"ПЕШКОМ",hint:"Идите по светлой дорожке между жилыми домами."},
+    courtyard:{x:900,y:300,marker:"К ПАРКУ",hint:"Идите прямо по широкой дорожке между панельными домами. Вход в парк будет в конце улицы."},
     parkedge:{x:480,y:245,marker:"ВХОД",hint:"Найдите проход в ограждении и идите по тропе к деревьям."},
     shuvalovskyArrival:{x:480,y:430,marker:"ПАРК",hint:"За воротами начинается парк. Пройдите к развилке и выберите, куда свернуть."},
     railstation:{x:780,y:410,marker:"ПЛАТФОРМА",hint:"Следуйте указателям к пригородным платформам."},
@@ -2320,7 +2326,7 @@ drawPixelScene = function(ctx,type,label) {
   const stairsPath=type==="stairs"&&label==="down"?{a:{x:700,y:135},b:{x:320,y:430}}:null;
   const actor={
     x:type==="escalator"?(descendingAccess?749:265):type==="stairs"?(descendingAccess?700:250):125,
-    y:type==="escalator"?(descendingAccess?110:372):type==="stairs"?(descendingAccess?135:450):405,
+    y:type==="escalator"?(descendingAccess?110:372):type==="stairs"?(descendingAccess?135:450):type==="courtyard"?300:405,
     facing:"right"
   };
 
@@ -2506,7 +2512,13 @@ drawPixelScene = function(ctx,type,label) {
       if(discoveredHere.has(object.id)) return;
       const pulse=.5+Math.sin(ambience*.08+index)*.5;
       ctx.save();ctx.translate(Math.round(object.x),Math.round(object.y));
-      ctx.fillStyle="rgba(183,243,75,"+(.05+pulse*.08)+")";ctx.fillRect(-21,-25,42,38);
+      // Neutral glitch halo makes optional artifacts legible without turning the whole scene into a beacon.
+      ctx.fillStyle="rgba(220,228,220,"+(.12+pulse*.13)+")";ctx.fillRect(-24,-27,48,42);
+      ctx.fillStyle="rgba(183,243,75,"+(.12+pulse*.18)+")";ctx.fillRect(-20,-24,40,36);
+      ctx.fillStyle="rgba(220,228,220,"+(.18+pulse*.16)+")";
+      ctx.fillRect(-27,-18,5,2);ctx.fillRect(22,-8,6,2);ctx.fillRect(-19,18,8,2);
+      ctx.fillStyle="rgba(183,243,75,"+(.24+pulse*.2)+")";
+      ctx.fillRect(-23,-22,3,7);ctx.fillRect(20,8,4,5);ctx.fillRect(-5,22,12,2);
       const kind=object.kind||"sign";
       if(kind==="mailbox"){ctx.fillStyle="#26392d";ctx.fillRect(-13,-12,26,22);ctx.fillStyle="#a5b99c";ctx.fillRect(-10,-9,20,4);ctx.fillStyle="#b7f34b";ctx.fillRect(-3,-17,6,5);ctx.fillRect(7,-3,3,3);}
       else if(kind==="jar"){ctx.fillStyle="#9db49a";ctx.fillRect(-9,-14,18,23);ctx.fillStyle="#d4d8b3";ctx.fillRect(-8,-18,16,5);ctx.fillStyle="#b7f34b";ctx.fillRect(-5,-7,10,7);}
