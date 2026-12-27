@@ -1560,11 +1560,22 @@ function startShuvalovskyWalk(code,start){
   panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
 }
 
+function startShuvalovskyFreeWalk(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
+  drawPixelScene(ctx,"shuvalovskyFreeWalk","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
+    panel.innerHTML='<p class="eyebrow">ШУВАЛОВСКИЙ ПАРК // ВЫХОД</p><h2>АЛЛЕИ<br><em>ОСТАНУТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открытке. Парк не закрывается.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
+    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+  });
+}
+
 function startParkApproach(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВХОД<br><em>В ПАРК.</em>","Вы дошли до Шуваловского парка. Путешествие к месту на открытке завершено; прогулку по территории пока не начинаем.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","ОТКРЫТЬ МЕСТО");
+  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВХОД<br><em>В ПАРК.</em>","За входом начинается большая историческая территория. Дорожки расходятся в нескольких направлениях; впереди видны холмы и старые посадки.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","НАЧАТЬ ПРОГУЛКУ");
   drawPixelScene(ctx,"parkedge","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
+  panel.querySelector("#scene-next").addEventListener("click",()=>startShuvalovskyFreeWalk(code,start));
 }
 
 function startFinlandskyStation(code,start){
@@ -1808,7 +1819,8 @@ drawPixelScene = function(ctx,type,label) {
     parnaswalk:{x:780,y:440,marker:"ЛЕС",hint:"Идите между кварталами к зелёной полосе."},
     parnasforest:{x:780,y:430,marker:"ОСТАНОВКА",hint:"Выйдите к дороге и найдите автобусную остановку."},
     pargolovostop:{x:780,y:360,marker:"АВТОБУС",hint:"Подойдите к автобусной остановке."},
-    komarovoFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Можно идти куда угодно, задерживаться у воды или просто смотреть по сторонам."}
+    komarovoFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Можно идти куда угодно, задерживаться у воды или просто смотреть по сторонам."},
+    shuvalovskyFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Лучевые аллеи расходятся от круглого пруда; можно выбрать любое направление."}
   };
   const goal=freeRoam?goals.komarovoFreeWalk:type==="escalator"&&label==="down"
     ? {x:265,y:372,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
@@ -1883,6 +1895,13 @@ drawPixelScene = function(ctx,type,label) {
       {id:"anthill",x:300,y:410,marker:"МУРАВЕЙНИК",title:"ГОРОД ПОД ХВОЕЙ",text:"Муравейник сложен из иголок и мелких веточек. Рядом заметны ещё несколько гнёзд — часть большой лесной колонии."},
       {id:"cliff",x:480,y:285,marker:"УСТУП",title:"БЕРЕГ ДРЕВНЕГО МОРЯ",text:"Литориновый уступ — старый берег моря, которое существовало здесь тысячи лет назад. Сейчас по его склону проходит лесная терраса."},
       {id:"grass",x:630,y:390,marker:"РАСТЕНИЯ",title:"ЖИЗНЬ НА ПЕСКЕ",text:"Невысокие травы и кустарники удерживают песок. Между ними растут низкие приморские сосны."}
+    ],
+    shuvalovskyFreeWalk:[
+      {id:"roundpond",x:475,y:285,marker:"КРУГЛЫЙ ПРУД",title:"ЦЕНТРАЛЬНОЕ ОТРАЖЕНИЕ",text:"Пруд лежит в центре района «Звезды». От него расходятся исторические аллеи, словно кто-то однажды решил разложить парк по лучам."},
+      {id:"tufa",x:373,y:108,marker:"АРКА",title:"ТУФОВАЯ АРКА",text:"Каменная арка отмечает отдельную историческую аллею. За ней пространство снова собирается в длинную линию деревьев."},
+      {id:"parnassus",x:745,y:140,marker:"ХОЛМ",title:"НОВЫЙ ПАРНАС",text:"Холм завершает одну из главных композиций парка. Его положение связано с двумя прудами, расположенными ниже по склону."},
+      {id:"pondaxis",x:785,y:430,marker:"ПРУДЫ",title:"ДВА ПРУДА",text:"Верхний и нижний пруды образуют отдельную ось у Нового Парнаса. Это не один водоём, а два связанных элемента исторического ландшафта."},
+      {id:"river",x:475,y:500,marker:"РЕКА",title:"СТАРОЖИЛОВКА",text:"У южной части парка проходит река Старожиловка. Здесь широкие аллеи постепенно уступают место более тихим береговым участкам."}
     ]
   };
   const sceneObjects=inspectables[type]||[];
@@ -1979,7 +1998,33 @@ drawPixelScene = function(ctx,type,label) {
     if(key===" "&&!event.repeat){event.preventDefault();doJump();}
     if(key==="e"&&!event.repeat){
       event.preventDefault();
-      if(type==="busstop"){
+      if(type==="shuvalovskyFreeWalk"){
+    rect(0,0,w,h,"#9eafa2");rect(0,0,w,540,"#c7d1c4");
+    // The Star is the central hub; radial avenues lead to separate park zones.
+    ctx.fillStyle="#7e9c8b";ctx.beginPath();ctx.ellipse(475,285,88,58,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#b9d1c6";ctx.beginPath();ctx.ellipse(475,285,72,43,0,0,Math.PI*2);ctx.fill();
+    const spokes=[[475,285,475,15],[475,285,770,95],[475,285,900,300],[475,285,760,495],[475,285,245,500],[475,285,55,300],[475,285,190,85]];
+    spokes.forEach(([x1,y1,x2,y2])=>line(x1,y1,x2,y2,"#d7c9a7",24));
+    spokes.forEach(([x1,y1,x2,y2])=>line(x1,y1,x2,y2,"#bca984",3));
+    // Old and New Parnassus are distinct rises, joined by a long avenue.
+    poly([[95,210],[145,100],[220,105],[270,210],[260,265],[110,265]],"#627d68");
+    poly([[115,210],[155,125],[210,128],[250,210]],"#8ca17f");
+    poly([[650,190],[710,55],[790,65],[845,195],[820,255],[675,255]],"#607b66");
+    poly([[675,185],[720,90],[780,96],[820,185]],"#91a583");
+    line(220,210,650,190,"#d9cba9",18);
+    // Two ponds form the New Parnassus axis.
+    ctx.fillStyle="#6f9693";ctx.beginPath();ctx.ellipse(735,345,70,30,-.12,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#b6cebf";ctx.beginPath();ctx.ellipse(735,340,58,21,-.12,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#6f9693";ctx.beginPath();ctx.ellipse(785,430,58,25,.1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#b6cebf";ctx.beginPath();ctx.ellipse(785,426,47,17,.1,0,Math.PI*2);ctx.fill();
+    // Tufa arch on its own avenue, not randomly placed in the woods.
+    rect(330,68,16,75,"#8d8775");rect(400,68,16,75,"#8d8775");rect(330,63,86,13,"#b4aa91");
+    rect(349,81,48,62,"#536b5b");rect(358,88,30,55,"#c7d1c4");
+    // Starozhilovka and quieter palace grounds occupy the southern edge.
+    rect(0,465,960,75,"#799895");rect(0,475,960,6,"#b5cbc0");
+    for(let i=0;i<20;i++){const x=i*52;tree(x+15,430+(i%3)*12,.7+(i%4)*.1,i%2?"#31533e":"#456b4b");}
+    for(let i=0;i<20;i++){const x=(i*83)%960,y=25+(i*61)%440;rect(x,y,2,2,"#e8eee1");}
+  } else if(type==="busstop"){
         const current=JSON.parse(canvas.dataset.busStopCurrent||"null");
         if(!nearGoal){message.textContent="ПОДОЙДИТЕ К ОСТАНОВКЕ И ДОЖДИТЕСЬ АВТОБУСА.";return;}
         if(canvas.dataset.busStopReady!=="1"){message.textContent="АВТОБУС ЕЩЁ НЕ ОСТАНОВИЛСЯ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО МОМЕНТА.";return;}
