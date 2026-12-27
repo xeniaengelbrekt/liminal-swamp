@@ -1626,6 +1626,7 @@ function startOsinovayaFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ОСИНОВАЯ РОЩА // СВОБОДНАЯ ПРОГУЛКА","НИЗИНА<br><em>ПЕРЕХОДИТ В ХОЛМЫ.</em>","Северная влажная котловина остаётся позади, впереди — неровные холмы, отдельные озёра и более светлая южная часть. Можно идти в любом направлении и возвращаться.","metro-scene","ОСИНОВАЯ РОЩА · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
   drawPixelScene(ctx,"osinovayaFreeWalk","");
+  drawOsinovayaZone(ctx,"osinovayaFreeWalk");
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
     panel.innerHTML='<p class="eyebrow">ОСИНОВАЯ РОЩА // ВЫХОД</p><h2>ЛЕС<br><em>НЕ ЗАКРЫВАЕТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открыткам. Ничего не было пропущено.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
@@ -1640,6 +1641,54 @@ function startOsinovayaArrival(code,start){
   panel.querySelector("#scene-next").addEventListener("click",()=>startOsinovayaFreeWalk(code,start));
 }
 
+
+
+function drawOsinovayaZone(ctx,type){
+  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();};
+  const tree=(x,y,scale=1)=>{r(x-4*scale,y-3*scale,8*scale,22*scale,"#594b38");poly([[x,y-62*scale],[x-25*scale,y-5*scale],[x+25*scale,y-5*scale]],"#365b42");poly([[x,y-38*scale],[x-30*scale,y+3*scale],[x+30*scale,y+3*scale]],"#52764e");};
+  r(0,0,960,540,"#c1cbb8");
+  r(0,0,960,540,"#aab89f");
+  // A pale, restrained path connects the landscape fragments.
+  ctx.strokeStyle="#d6c6a1";ctx.lineWidth=24;ctx.lineCap="round";ctx.beginPath();
+  if(type==="osinovayaFreeWalk"){ctx.moveTo(480,270);ctx.lineTo(480,65);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(480,485);ctx.moveTo(480,270);ctx.lineTo(120,390);}
+  if(type==="osinovayaWetland"){ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(220,120);}
+  if(type==="osinovayaKames"){ctx.moveTo(70,460);ctx.lineTo(450,270);ctx.lineTo(880,100);}
+  if(type==="osinovayaLakes"){ctx.moveTo(70,270);ctx.lineTo(480,270);ctx.lineTo(880,270);}
+  if(type==="osinovayaEstate"){ctx.moveTo(480,540);ctx.lineTo(480,270);ctx.lineTo(820,120);}
+  if(type==="osinovayaSouth"){ctx.moveTo(480,0);ctx.lineTo(480,540);}
+  ctx.stroke();
+  if(type==="osinovayaFreeWalk"){
+    for(let i=0;i<15;i++)tree(30+i*65,450-(i%4)*24,.7+(i%3)*.1);
+    [[105,405,70,30],[300,445,48,22],[585,425,66,27],[805,350,55,24]].forEach(([x,y,rx,ry])=>{ctx.fillStyle="#668f8e";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();});
+    poly([[115,310],[155,220],[235,190],[305,238],[345,330],[300,370],[155,365]],"#657f65");
+    poly([[360,320],[415,215],[500,205],[565,255],[595,355],[535,385],[400,370]],"#607b61");
+  } else if(type==="osinovayaWetland"){
+    r(0,0,960,540,"#91aa9b");
+    for(let i=0;i<9;i++){r(i*112,180+(i%3)*34,70,5,"#b8c9ad");r(i*112+24,215+(i%4)*20,4,30,"#64836e");}
+    for(let i=0;i<12;i++)tree(30+i*82,465,.65+(i%3)*.08);
+    poly([[0,410],[180,360],[350,390],[520,350],[700,400],[960,360],[960,540],[0,540]],"#9eae91");
+  } else if(type==="osinovayaKames"){
+    poly([[70,440],[160,160],[290,105],[420,210],[470,440]],"#657f65");
+    poly([[130,430],[210,190],[290,150],[370,240],[410,430]],"#91a681");
+    poly([[480,450],[590,170],[730,125],[890,260],[940,450]],"#607b61");
+    poly([[560,430],[640,205],[720,170],[835,285],[875,430]],"#8da17c");
+    for(let i=0;i<10;i++)tree(30+i*95,500,.7);
+  } else if(type==="osinovayaLakes"){
+    [[160,190,100,42],[420,300,75,32],[690,180,90,38],[780,420,65,27]].forEach(([x,y,rx,ry])=>{ctx.fillStyle="#668f8e";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#a9c5b7";ctx.beginPath();ctx.ellipse(x-5,y-6,rx*.75,ry*.5,0,0,Math.PI*2);ctx.fill();});
+    for(let i=0;i<13;i++)tree(30+i*72,490-(i%3)*25,.72);
+  } else if(type==="osinovayaEstate"){
+    for(let i=0;i<13;i++){const x=90+i*64;tree(x,455-(i%3)*25,.85);}
+    r(270,175,410,8,"#d4c6a4");r(470,110,8,310,"#d4c6a4");
+    r(390,190,180,110,"#778c75");r(410,170,140,20,"#c6b99b");
+    for(let i=0;i<5;i++)r(410+i*30,215,12,65,"#394f3d");
+  } else if(type==="osinovayaSouth"){
+    r(0,0,960,540,"#c8bb98");
+    for(let i=0;i<20;i++){const x=20+i*48;r(x,390-(i%4)*20,26,4,"#9eaa79");r(x+8,365-(i%3)*15,4,30,"#6e8965");if(i%3===0)tree(x+34,440,.65);}
+    poly([[0,480],[170,420],[330,455],[510,410],[720,450],[960,400],[960,540],[0,540]],"#b6aa89");
+  }
+  for(let i=0;i<18;i++)r((i*83)%950,35+(i*61)%470,2,2,"#e8eee1");
+}
 
 function drawShuvalovskyZone(ctx,type){
   const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
@@ -2020,6 +2069,21 @@ drawPixelScene = function(ctx,type,label) {
       {id:"cliff",x:480,y:285,marker:"УСТУП",title:"БЕРЕГ ДРЕВНЕГО МОРЯ",text:"Литориновый уступ — старый берег моря, которое существовало здесь тысячи лет назад. Сейчас по его склону проходит лесная терраса."},
       {id:"grass",x:630,y:390,marker:"РАСТЕНИЯ",title:"ЖИЗНЬ НА ПЕСКЕ",text:"Невысокие травы и кустарники удерживают песок. Между ними растут низкие приморские сосны."}
     ],
+    osinovayaWetland:[
+      {id:"marsh",x:460,y:330,marker:"НИЗИНА",title:"ВЛАЖНАЯ КОТЛОВИНА",text:"Вода здесь не собирается в большое озеро. Она проступает в низких местах, между травой и островками более сухой земли."}
+    ],
+    osinovayaKames:[
+      {id:"kamecrest",x:650,y:220,marker:"КАМ",title:"КАМОВЫЙ ГРЕБЕНЬ",text:"Холм сложен ледниковыми отложениями. Его склон закрывает часть пространства, и за ним открывается другая высота."}
+    ],
+    osinovayaLakes:[
+      {id:"lakechain",x:420,y:300,marker:"ВОДОЁМЫ",title:"ОЗЁРА В ОТДЕЛЬНЫХ ПОНИЖЕНИЯХ",text:"Каждое озеро занимает собственную чашу. Между ними остаются лесные перемычки и участки суши."}
+    ],
+    osinovayaEstate:[
+      {id:"oldpark",x:480,y:260,marker:"ПОСАДКИ",title:"СТАРЫЙ ПАРК",text:"Регулярные линии старых посадок существуют внутри более крупного лесного пространства. Парк не отделён от природы — он стал одним из её слоёв."}
+    ],
+    osinovayaSouth:[
+      {id:"sandplain",x:520,y:410,marker:"ПЕСОК",title:"ЮЖНАЯ РАВНИНА",text:"Здесь рельеф становится спокойнее, а песчаная основа заметнее. Лес постепенно меняет плотность и состав."}
+    ],
     osinovayaFreeWalk:[
       {id:"wetbasin",x:145,y:105,marker:"НИЗИНА",title:"СЕВЕРНАЯ КОТЛОВИНА",text:"Здесь рельеф почти не поднимается. Влажные низины и луговые окна сменяют друг друга между тёмными участками леса."},
       {id:"kame",x:455,y:270,marker:"ХОЛМЫ",title:"КАМОВЫЙ РЕЛЬЕФ",text:"Центральная часть собрана из неровных холмов и замкнутых понижений. За одним подъёмом пространство не обязательно продолжается на той же высоте."},
@@ -2149,6 +2213,12 @@ drawPixelScene = function(ctx,type,label) {
     shuvalovskyTufa:{down:"shuvalovskyFreeWalk",right:"shuvalovskyPalace"},
     shuvalovskyPalace:{up:"shuvalovskyFreeWalk",left:"shuvalovskyTufa",right:"shuvalovskyStarozhilovka"},
     shuvalovskyStarozhilovka:{up:"shuvalovskyFreeWalk",left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyFreeWalk"},
+    osinovayaFreeWalk:{up:"osinovayaWetland",right:"osinovayaKames",down:"osinovayaLakes",left:"osinovayaEstate"},
+    osinovayaWetland:{down:"osinovayaFreeWalk",right:"osinovayaKames"},
+    osinovayaKames:{left:"osinovayaFreeWalk",down:"osinovayaLakes",up:"osinovayaWetland"},
+    osinovayaLakes:{up:"osinovayaFreeWalk",right:"osinovayaSouth",left:"osinovayaKames"},
+    osinovayaEstate:{right:"osinovayaFreeWalk",down:"osinovayaSouth"},
+    osinovayaSouth:{up:"osinovayaLakes",left:"osinovayaEstate"},
     komarovoFreeWalk:{left:"komarovoVillaFree",right:"komarovoForestFree",up:"komarovoDunesFree",down:"komarovoLittorinaFree"},
     komarovoVillaFree:{right:"komarovoFreeWalk"},
     komarovoForestFree:{left:"komarovoFreeWalk",down:"komarovoLittorinaFree",right:"komarovoShoreFree"},
@@ -2160,6 +2230,7 @@ drawPixelScene = function(ctx,type,label) {
     type=next;
     drawPixelScene(ctx,type,"");
     if(type.startsWith("shuvalovsky")) drawShuvalovskyZone(ctx,type);
+    if(type.startsWith("osinovaya")) drawOsinovayaZone(ctx,type);
     background=ctx.getImageData(0,0,canvas.width,canvas.height);
     sceneObjects=inspectables[type]||[];
     discoveredHere.clear();
@@ -2167,7 +2238,7 @@ drawPixelScene = function(ctx,type,label) {
     actor.x=from==="left"?canvas.width-90:from==="right"?55:480;
     actor.y=from==="up"?canvas.height-90:from==="down"?100:360;
     clampActor();
-    message.textContent=type.startsWith("shuvalovsky")?"Вы перешли в другой участок парка. Аллеи можно продолжить или оставить позади.":"Вы перешли в другой участок берега. Можно осмотреться или вернуться прежним направлением.";
+    message.textContent=type.startsWith("shuvalovsky")?"Вы перешли в другой участок парка. Аллеи можно продолжить или оставить позади.":type.startsWith("osinovaya")?"Вы перешли в другой участок рощи. Можно задержаться здесь или выбрать другую сторону.":"Вы перешли в другой участок берега. Можно осмотреться или вернуться прежним направлением.";
   };
   const moveStep=dir=>{
     const amount=52;
