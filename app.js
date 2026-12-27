@@ -1787,7 +1787,7 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
-  const freeRoam=type==="komarovoFreeWalk";
+  const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk";
   const panel=canvas.closest(".journey-panel");
   frame.classList.toggle("forest-awake",worldColorUnlocked);
   const background=ctx.getImageData(0,0,canvas.width,canvas.height);
