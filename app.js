@@ -50,7 +50,7 @@ function showDepartureChoice(code) {
       return;
     }
     const hub=nearestRouteHub(code,"1","Ploshchad Vosstaniya");
-    if(!hub){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь от Московского вокзала.","Попробуйте ещё раз.",true);return;}
+    if(!hub){showFeedback("ПУТЬ НЕ ЗАПИСАН","От Московского вокзала пока не удалось восстановить этот переход.","Вернитесь к выбору отправной точки.",true);return;}
     selectedRouteAccess=hub.id;
     showRouteIntro(code,"МОСКОВСКИЙ ВОКЗАЛ",buildMetroItinerary(hub.path));
   });
@@ -274,7 +274,7 @@ function showStationChoice(code) {
       return;
     }
     const hub=nearestRouteHub(code,choice[0],selectedOriginStation);
-    if(!hub){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь от этой станции.","Выберите другую станцию метро.",true);return;}
+    if(!hub){showFeedback("СТАНЦИЯ НЕ СОВПАЛА С МАРШРУТОМ","От этой станции путь пока не складывается.","Выберите другую отправную точку.",true);return;}
     selectedRouteAccess=hub.id;
     showRouteIntro(code,selectedOriginStation,buildMetroItinerary(hub.path));
   });
@@ -308,7 +308,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
       else selectedRailAccess=choice;
       const route=locationRoute(code);
       const path=metroPath(originLine,originStation,route.metroTarget.lineId,route.metroTarget.station);
-      if(!path.length){showFeedback("МАРШРУТ НЕ НАЙДЕН","Не удалось построить путь к выбранной точке отправления.","Попробуйте другой вариант.",true);return;}
+      if(!path.length){showFeedback("СВЯЗЬ МЕЖДУ ТОЧКАМИ НЕ НАЙДЕНА","Архив не смог соединить выбранные места.","Попробуйте другую точку отправления.",true);return;}
       showRouteIntro(code,isVisitor?"МОСКОВСКИЙ ВОКЗАЛ":originStation,buildMetroItinerary(path));
     });
   });
@@ -2104,10 +2104,10 @@ function revealLocation(code){
 form.addEventListener("submit", event => {
   event.preventDefault();
   const code=input.value.trim();
-  if(!/^\d{3}$/.test(code)){showFeedback("НЕВЕРНЫЙ ФОРМАТ КОДА","Введите три цифры, напечатанные на открытке.","КОД ЗАПИСИ ДОЛЖЕН СОСТОЯТЬ РОВНО ИЗ ТРЁХ ЦИФР.",true);input.focus();return;}
+  if(!/^\d{3}$/.test(code)){showFeedback("ЗАПИСЬ НЕ ЧИТАЕТСЯ","На открытке должно быть три цифры. Архив ждёт номер.","ФОРМАТ: ТРИ ЦИФРЫ. ДРУГИЕ ЗНАКИ НЕ ПРИНЯТЫ.",true);input.focus();return;}
   if(code==="404"){showFeedback("ЗАПИСЬ АНОМАЛИИ РАСПОЗНАНА","ЛЕС НЕ НАЙДЕН.","Эта запись уже известна архиву. Место назначения пока засекречено.",true);return;}
-  if(!records.has(code)){showFeedback("ОШИБКА 404 // ЗАПИСЬ НЕ НАЙДЕНА","Для этого кода нет записи в архиве.","Проверьте номер на открытке и попробуйте ещё раз.",true);return;}
-  if(!["001","893","052"].includes(code)){showFeedback("ЗАПИСЬ НАЙДЕНА // "+code,"Это место уже внесено в архив.","МАРШРУТ ПОКА НЕДОСТУПЕН: АРХИВ ВСЁ ЕЩЁ НАНОСИТ ЭТО МЕСТО НА КАРТУ.");return;}
+  if(!records.has(code)){showFeedback("404 // В КАРТОТЕКЕ ПУСТО","Под этим номером пока ничего не хранится.","Сверьте номер с открыткой. Иногда цифры меняются местами.",true);return;}
+  if(!["001","893","052"].includes(code)){showFeedback("ЗАПИСЬ НАЙДЕНА // "+code,"Это место уже внесено в архив.","ПЕРЕХОД НЕ СОСТАВЛЕН // МЕСТО ЕЩЁ НАНОСЯТ НА КАРТУ.");return;}
   showDepartureChoice(code);
 });
 
@@ -2305,13 +2305,13 @@ drawPixelScene = function(ctx,type,label) {
 
   const controls=document.createElement("div");
   controls.className="touch-controls";
-  controls.setAttribute("aria-label","Управление движением");
+  controls.setAttribute("aria-label","Перемещение по пространству");
   controls.innerHTML='<button type="button" data-dir="up" aria-label="Вверх">↑</button><button type="button" data-dir="left" aria-label="Влево">←</button><button type="button" data-dir="down" aria-label="Вниз">↓</button><button type="button" data-dir="right" aria-label="Вправо">→</button>';
   frame.append(controls);
 
   const hint=document.createElement("p");
   hint.className="control-hint";
-  hint.textContent="ДВИЖЕНИЕ: СТРЕЛКИ / WASD · ОСМОТР И ДЕЙСТВИЕ: E / ENTER";
+  hint.textContent="ПЕРЕМЕЩЕНИЕ: WASD / СТРЕЛКИ · ОСМОТР: E · ЗАКРЫТЬ ЗАПИСЬ: ESC";
   frame.append(hint);
 
   const message=document.createElement("p");
@@ -2323,7 +2323,7 @@ drawPixelScene = function(ctx,type,label) {
   const inspectButton=document.createElement("button");
   inspectButton.type="button";
   inspectButton.className="inspect-button";
-  inspectButton.textContent="ОСМОТРЕТЬ ОБЪЕКТ";
+  inspectButton.textContent="ОСМОТРЕТЬ РЯДОМ";
   inspectButton.disabled=true;
   frame.append(inspectButton);
 
@@ -2428,7 +2428,7 @@ drawPixelScene = function(ctx,type,label) {
         if(canvas.dataset.busStopReady!=="1"){message.textContent="АВТОБУС ЕЩЁ НЕ ОСТАНОВИЛСЯ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО МОМЕНТА.";return;}
         if(!current||!current.valid){
           message.textContent=current?"ЭТОТ РЕЙС НЕ ПОДХОДИТ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО.":"МАРШРУТ НЕ РАСПОЗНАН.";
-          const status=frame.querySelector(".bus-stop-status");if(status)status.textContent="НЕ ПОДХОДИТ · № "+(current?.number||"?")+" · ЖДИТЕ СЛЕДУЮЩИЙ АВТОБУС.";
+          const status=frame.querySelector(".bus-stop-status");if(status)status.textContent="НЕ ЭТОТ РЕЙС · № "+(current?.number||"?")+" · ЖДИТЕ СЛЕДУЮЩИЙ АВТОБУС.";
           return;
         }
         if(!nextButton.disabled)nextButton.click();
@@ -2846,7 +2846,7 @@ drawPixelScene = function(ctx,type,label) {
     inspectButton.disabled=!activeObject;
     if(activeObject){
       inspectButton.textContent="ОСМОТРЕТЬ // "+activeObject.marker;
-      message.textContent="ОБЪЕКТ РЯДОМ // НАЖМИТЕ E ИЛИ КНОПКУ ОСМОТРА.";
+      message.textContent="РЯДОМ ЧТО-ТО ОСТАЛОСЬ // E — ОСМОТРЕТЬ ИЛИ КОСНУТЬСЯ КНОПКИ.";
     } else {
       inspectButton.textContent="ОСМОТРЕТЬ ОБЪЕКТ";
     }
@@ -2867,11 +2867,11 @@ drawPixelScene = function(ctx,type,label) {
     const busStopValid=type!=="busstop"||!!(busStopCurrent&&busStopCurrent.valid);
     const canProceed=freeRoam||(nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady&&busStopReady&&busStopValid);
     nextButton.disabled=!canProceed;
-    nextButton.textContent=canProceed?originalButtonText:type==="busstop"?"ЖДИТЕ ПОДХОДЯЩИЙ АВТОБУС":"ДОЙДИТЕ ДО ЗЕЛЁНОЙ МЕТКИ";
+    nextButton.textContent=canProceed?originalButtonText:type==="busstop"?"ОЖИДАЙТЕ РЕЙС С НУЖНЫМ НОМЕРОМ.":"МЕТКА ОЖИДАЕТ // ПОДОЙДИТЕ БЛИЖЕ.";
     if(type==="busstop"){
       const status=frame.querySelector(".bus-stop-status");
       if(status&&busStopCurrent)status.textContent=busStopReady
-        ?(busStopCurrent.valid?"ПОДХОДИТ · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · НАЖМИТЕ E":"НЕ ПОДХОДИТ · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · ПРОПУСТИТЕ ЕГО")
+        ?(busStopCurrent.valid?"ЭТОТ РЕЙС · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · НАЖМИТЕ E":"НЕ ПОДХОДИТ · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · ПРОПУСТИТЕ ЕГО")
         :"СЛЕДУЮЩИЙ РЕЙС · "+busStopCurrent.kind+" № "+busStopCurrent.number+" → "+busStopCurrent.destination;
     }
     if(activeObject){
@@ -2899,9 +2899,9 @@ drawPixelScene = function(ctx,type,label) {
     } else if(type==="suburbantrain"&&!railReady){
       message.textContent="ПОЕЗД ПРИБЫЛ // ДВЕРИ ОТКРЫВАЮТСЯ.";
     } else if(freeRoam){
-      message.textContent="ПРОГУЛКА // ИДИТЕ КУДА ХОТИТЕ. РЯДОМ МОЖЕТ БЫТЬ ЧТО-ТО ИНТЕРЕСНОЕ.";
+      message.textContent="ЗАПИСЬ ОТКРЫТА // МОЖНО ОСТАТЬСЯ, ВЕРНУТЬСЯ ИЛИ ИДТИ ДАЛЬШЕ.";
     } else {
-      message.textContent="ВЫ НАШЛИ ДОРОГУ // НАЖМИТЕ E ИЛИ КНОПКУ НИЖЕ.";
+      message.textContent="ПЕРЕХОД ОТКРЫТ // E ИЛИ КНОПКА НИЖЕ.";
     }
     message.classList.toggle("is-active",canProceed&&!freeRoam);
     if(pressed.size) walking+=.24*dt;
