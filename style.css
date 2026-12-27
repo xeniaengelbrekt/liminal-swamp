@@ -299,8 +299,8 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   letter-spacing: .04em;
 }
 .game-frame .game-message.is-active {
-  color: var(--green);
-  text-shadow: 0 0 10px rgba(183,243,75,.22);
+  color: #e4eadc;
+  text-shadow: none;
 }
 .touch-controls {
   grid-template-columns: repeat(3, 58px);
@@ -630,7 +630,7 @@ button:focus-visible, select:focus-visible, input:focus-visible {
   background: #111a14;
 }
 .game-frame .game-message {
-  text-shadow: 1px 1px 0 rgba(0,0,0,.85);
+  text-shadow: none;
 }
 .touch-controls button {
   border: 2px solid #647767;
