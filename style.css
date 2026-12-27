@@ -1468,3 +1468,98 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     padding:14px 16px;
   }
 }
+
+
+/* Final pass: make the scene transition feel like a deliberate control, not a banner. */
+.scene-actions {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  margin:12px auto 0;
+  padding:12px 0 2px;
+  border-top:1px solid rgba(182,198,160,.12);
+  background:transparent;
+}
+.scene-actions .start-button,
+.scene-actions #scene-next {
+  position:relative;
+  width:auto;
+  min-width:min(300px,100%);
+  max-width:min(420px,100%);
+  min-height:52px;
+  margin:0 auto;
+  padding:12px 48px 12px 22px;
+  border:1px solid rgba(190,207,174,.7);
+  border-radius:2px;
+  background:#aebd9f;
+  color:#111812;
+  box-shadow:0 2px 0 #71806a, 0 5px 16px rgba(0,0,0,.18);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.075em;
+  line-height:1.45;
+  text-align:center;
+}
+.scene-actions .start-button::after,
+.scene-actions #scene-next::after {
+  content:"→";
+  position:absolute;
+  right:17px;
+  top:50%;
+  transform:translateY(-50%);
+  display:grid;
+  place-items:center;
+  width:20px;
+  height:20px;
+  border-left:1px solid rgba(17,24,18,.24);
+  padding-left:10px;
+  font-size:17px;
+}
+.scene-actions .start-button:hover:not(:disabled),
+.scene-actions #scene-next:hover:not(:disabled) {
+  background:#c5d0b8;
+  border-color:#d6e0ca;
+  color:#111812;
+  transform:translateY(-1px);
+}
+.scene-actions .start-button:active:not(:disabled),
+.scene-actions #scene-next:active:not(:disabled) {
+  transform:translateY(1px);
+  box-shadow:0 1px 0 #71806a, 0 2px 8px rgba(0,0,0,.18);
+}
+.scene-actions .start-button:disabled,
+.scene-actions #scene-next:disabled {
+  background:#202a22;
+  border-color:rgba(182,198,160,.24);
+  color:#849181;
+  box-shadow:none;
+  opacity:1;
+}
+@media (max-width:760px) {
+  .scene-actions {
+    position:sticky;
+    bottom:0;
+    z-index:8;
+    justify-content:stretch;
+    margin:12px -14px -14px;
+    width:calc(100% + 28px);
+    padding:10px 14px max(12px, env(safe-area-inset-bottom));
+    border-top:1px solid rgba(182,198,160,.22);
+    background:rgba(8,13,11,.96);
+    box-shadow:0 -8px 22px rgba(0,0,0,.2);
+    backdrop-filter:blur(12px);
+  }
+  .scene-actions .start-button,
+  .scene-actions #scene-next {
+    width:100%;
+    min-width:0;
+    max-width:560px;
+    min-height:54px;
+    margin:0 auto;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  .scene-actions .start-button,
+  .scene-actions #scene-next { transition:none; }
+}
