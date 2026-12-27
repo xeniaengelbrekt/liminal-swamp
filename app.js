@@ -823,7 +823,7 @@ function drawPixelScene(ctx,type,label) {
     for(let i=0;i<20;i++) tree(i*54-5,445+(i%3)*14,.9+(i%3)*.14,i%2?"#284b36":"#3c6847");
     poly([[0,540],[250,350],[430,330],[650,385],[960,540]],"#c4b995");
     rect(0,495,w,45,"#51644f");
-    sign(640,85,245,"ОСТАНОВКА","ДАЛЬШЕ НА АВТОБУСЕ","#b7f34b");
+    sign(640,85,245,"МЕСТО ОЖИДАНИЯ","ДАЛЬШЕ НА АВТОБУСЕ","#b7f34b");
   } else if(type==="pargolovostop"){
     rect(0,0,w,h,"#9eb0a4");
     rect(0,0,w,300,"#c2cec1");
@@ -837,7 +837,7 @@ function drawPixelScene(ctx,type,label) {
     rect(620,180,210,10,"#d4dfd1");
     rect(650,190,12,180,"#273c30");
     rect(630,150,55,48,"#b7f34b");
-    txt("АВТОБУС",655,181,11,"#17231d","center");
+    txt("АВТОБУС · НАЗЕМНЫЙ ПЕРЕХОД",655,181,11,"#17231d","center");
     poly([[0,455],[220,420],[470,450],[720,415],[960,440],[960,540],[0,540]],"#4b5c4d");
   } else if(type==="stairs"){
     rect(0,0,w,h,"#17231d");
@@ -2105,9 +2105,9 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   const code=input.value.trim();
   if(!/^\d{3}$/.test(code)){showFeedback("ЗАПИСЬ НЕ ЧИТАЕТСЯ","На открытке должно быть три цифры. Архив ждёт номер.","ФОРМАТ: ТРИ ЦИФРЫ. ДРУГИЕ ЗНАКИ НЕ ПРИНЯТЫ.",true);input.focus();return;}
-  if(code==="404"){showFeedback("ЗАПИСЬ АНОМАЛИИ РАСПОЗНАНА","ЛЕС НЕ НАЙДЕН.","Эта запись уже известна архиву. Место назначения пока засекречено.",true);return;}
+  if(code==="404"){showFeedback("ЗАПИСЬ АНОМАЛИИ РАСПОЗНАНА","ЛЕС НЕ СОВПАЛ С ОПИСАНИЕМ.","Эта запись уже известна архиву. Место назначения пока засекречено.",true);return;}
   if(!records.has(code)){showFeedback("404 // В КАРТОТЕКЕ ПУСТО","Под этим номером пока ничего не хранится.","Сверьте номер с открыткой. Иногда цифры меняются местами.",true);return;}
-  if(!["001","893","052"].includes(code)){showFeedback("ЗАПИСЬ НАЙДЕНА // "+code,"Это место уже внесено в архив.","ПЕРЕХОД НЕ СОСТАВЛЕН // МЕСТО ЕЩЁ НАНОСЯТ НА КАРТУ.");return;}
+  if(!["001","893","052"].includes(code)){showFeedback("ЗАПИСЬ СОВПАЛА // "+code,"Это место уже оставляло здесь свою запись.","ПЕРЕХОД НЕ СОСТАВЛЕН // МЕСТО ЕЩЁ НАНОСЯТ НА КАРТУ.");return;}
   showDepartureChoice(code);
 });
 
@@ -2393,7 +2393,7 @@ drawPixelScene = function(ctx,type,label) {
     actor.x=from==="left"?canvas.width-90:from==="right"?55:480;
     actor.y=from==="up"?canvas.height-90:from==="down"?100:360;
     clampActor();
-    message.textContent=type.startsWith("shuvalovsky")?"Парк сменил свой участок. Аллеи расходятся дальше, но ни одна из них не требует продолжения.":type.startsWith("osinovaya")?"Вы перешли в другой участок рощи. Можно задержаться здесь или выбрать другую сторону.":"Вы перешли в другой участок берега. Можно осмотреться или вернуться прежним направлением.";
+    message.textContent=type.startsWith("shuvalovsky")?"Парк сменил свой участок. Аллеи расходятся дальше, но ни одна из них не требует продолжения.":type.startsWith("osinovaya")?"Роща сменила очертания. Можно задержаться, вернуться или позволить тропе продолжиться.":"Берег оказался по другую сторону прежнего вида. Можно остаться у воды или вернуться.";
   };
   const moveStep=dir=>{
     const amount=52;
@@ -2427,8 +2427,8 @@ drawPixelScene = function(ctx,type,label) {
         if(!nearGoal){message.textContent="ПОДОЙДИТЕ К ОСТАНОВКЕ И ДОЖДИТЕСЬ АВТОБУСА.";return;}
         if(canvas.dataset.busStopReady!=="1"){message.textContent="АВТОБУС ЕЩЁ НЕ ОСТАНОВИЛСЯ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО МОМЕНТА.";return;}
         if(!current||!current.valid){
-          message.textContent=current?"ЭТОТ РЕЙС НЕ ПОДХОДИТ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО.":"МАРШРУТ НЕ РАСПОЗНАН.";
-          const status=frame.querySelector(".bus-stop-status");if(status)status.textContent="НЕ ЭТОТ РЕЙС · № "+(current?.number||"?")+" · ЖДИТЕ СЛЕДУЮЩИЙ АВТОБУС.";
+          message.textContent=current?"ЭТОТ РЕЙС НЕ ПОДХОДИТ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО.":"ПУТЬ НЕ СОВПАЛ С ЗАПИСЬЮ.";
+          const status=frame.querySelector(".bus-stop-status");if(status)status.textContent="НЕ СОВПАЛО НАПРАВЛЕНИЕ · № "+(current?.number||"?")+" · СЛЕДУЮЩИЙ РЕЙС БУДЕТ ДРУГИМ.";
           return;
         }
         if(!nextButton.disabled)nextButton.click();
@@ -2467,14 +2467,14 @@ drawPixelScene = function(ctx,type,label) {
     if(!freeRoam&&!discoveredHere.has(object.id)){
       discoveredHere.add(object.id);
       fieldNotes.push({title:object.title,text:object.text,scene:type});
-      traceCounter.textContent="НАХОДКИ В ЭТОЙ СЦЕНЕ // "+discoveredHere.size+" НАЙДЕНО";
+      traceCounter.textContent="ЗАПИСИ ЭТОГО МЕСТА // "+discoveredHere.size+" ОСТАЛОСЬ В АРХИВЕ";
     }
     noteTitle.textContent=object.title;
     noteText.textContent=object.text;
     notePanel.hidden=false;
-    message.textContent="ОСМОТРЕН ОБЪЕКТ // "+object.title;
+    message.textContent="ОБЪЕКТ ОСТАВИЛ ЗАПИСЬ // "+object.title;
     message.classList.add("is-active");
-    inspectButton.textContent="ОСМОТРЕТЬ ОБЪЕКТ";
+    inspectButton.textContent="ПРОЧИТАТЬ ОСТАВЛЕННОЕ";
   }
   inspectButton.addEventListener("click",()=>inspectObject(activeObject));
 
@@ -2604,7 +2604,7 @@ drawPixelScene = function(ctx,type,label) {
     if(type==="busstop"){
       const buses=busStopBuses,cycle=360,phase=ambience%cycle;
       const index=buses.length?Math.floor(ambience/cycle)%buses.length:0;
-      const bus=buses[index]||{kind:"АВТОБУС",number:"?",destination:"МАРШРУТ"};
+      const bus=buses[index]||{kind:"АВТОБУС",number:"?",destination:"ЛИНИЯ СЛЕДОВАНИЯ"};
       const ready=phase>=110&&phase<250;
       const busX=phase<110?960-(phase/110)*370:phase<250?590:590+((phase-250)/110)*370;
       canvas.dataset.busStopIndex=String(index);canvas.dataset.busStopReady=ready?"1":"0";canvas.dataset.busStopCurrent=JSON.stringify(bus);
@@ -2845,7 +2845,7 @@ drawPixelScene = function(ctx,type,label) {
     activeObject=closest;
     inspectButton.disabled=!activeObject;
     if(activeObject){
-      inspectButton.textContent="ОСМОТРЕТЬ // "+activeObject.marker;
+      inspectButton.textContent="ПРИБЛИЗИТЬСЯ К ЗАПИСИ // "+activeObject.marker;
       message.textContent="РЯДОМ ЧТО-ТО ОСТАЛОСЬ // E — ОСМОТРЕТЬ ИЛИ КОСНУТЬСЯ КНОПКИ.";
     } else {
       inspectButton.textContent="ОСМОТРЕТЬ ОБЪЕКТ";
