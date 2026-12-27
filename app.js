@@ -2573,6 +2573,41 @@ drawPixelScene = function(ctx,type,label) {
         ctx.fillRect(x,y,5,4);
       }
     }
+    // Quiet environmental motion in the three free-walk regions.
+    // These are ambience layers only: they never affect movement or interaction.
+    const waterZones={
+      osinovayaWetland:[[0,180,960,250]],
+      osinovayaLakes:[[60,145,200,90],[320,245,190,110],[620,130,210,100],[710,365,160,90]],
+      shuvalovskyFreeWalk:[[398,205,165,125]],
+      shuvalovskyStarozhilovka:[[0,320,960,110]],
+      komarovoFreeWalk:[[735,0,225,325]],
+      komarovoLittorinaFree:[[0,345,960,195]],
+      komarovoDunesFree:[[570,250,390,290]],
+      komarovoShoreFree:[[0,280,960,260]]
+    };
+    const pools=waterZones[type]||[];
+    pools.forEach((area,areaIndex)=>{
+      const [x,y,w,h]=area;
+      for(let i=0;i<5;i++){
+        const phase=ambience*.035+i*1.71+areaIndex*.83;
+        const rx=x+((i*79+ambience*.42)%Math.max(1,w-42));
+        const ry=y+h*.25+Math.sin(phase)*h*.22+(i%2)*h*.18;
+        const width=12+((i*7)%19);
+        ctx.fillStyle=i%2?"rgba(218,231,214,.19)":"rgba(232,226,199,.16)";
+        ctx.fillRect(Math.round(rx),Math.round(ry),width,2);
+        if(i%2===0)ctx.fillRect(Math.round(rx+5),Math.round(ry+3),Math.max(5,width-12),1);
+      }
+    });
+    const woodedZones=["osinovayaFreeWalk","osinovayaWetland","osinovayaKames","osinovayaEstate","shuvalovskyFreeWalk","shuvalovskyOldParnassus","shuvalovskyNewParnassus","shuvalovskyTufa","shuvalovskyPalace","komarovoFreeWalk","komarovoForestFree"];
+    if(woodedZones.includes(type)){
+      for(let i=0;i<9;i++){
+        const drift=(ambience*.24+i*107)%(canvas.width+24)-12;
+        const y=95+(i*53)%330+Math.sin(ambience*.025+i)*5;
+        ctx.fillStyle=i%3===0?"rgba(191,169,126,.48)":"rgba(173,190,139,.38)";
+        ctx.fillRect(Math.round(drift),Math.round(y),3,2);
+        if(i%3===0)ctx.fillRect(Math.round(drift+1),Math.round(y+2),1,2);
+      }
+    }
     drawGoal();
     applyTimeOfDayTint(ctx);
 
