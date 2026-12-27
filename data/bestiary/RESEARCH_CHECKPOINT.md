@@ -1,6 +1,46 @@
 # LIMINAL SWAMP — Bestiary research checkpoint
 
-Status: research only. No creature in this file is approved for implementation.
+## Status: superseded by Bestiary v2.1
+
+The research-only checkpoint below is retained as a record of earlier research, but it is no longer the current production status.
+
+The current canonical design reference is **LIMINAL SWAMP POSTAL SERVICE — Бестиарий и атлас обитателей, редакция 2.1** (user-provided project document).
+
+### Current decisions
+
+- The first local game set is conceptually fixed at ten characters: two for Osinovaya Roshcha, two for Shuvalovsky Park, two for Komarovsky Bereg, two for panel-building surroundings, and two CRT monitor passengers for metro and suburban trains.
+- The Frog and Mushroom remain central characters and are outside the ten-character local roster.
+- The CRT monitors are full characters seated on ordinary passenger seats. Their presence is treated as normal by other passengers.
+- The fungal layer is a required independent part of the world, distinct from the central Mushroom. It includes individual authorial concepts, groups/communities, spatial systems, and phenomena; these are not all separate NPCs.
+- Folklore, biological evidence, authorial design, and gameplay decisions must remain explicitly distinguished.
+- No additional creatures are to be invented or added merely to increase population.
+- Encounters remain rare, optional, non-combat, and non-collectible. No creature may become a mandatory quest gate, resource source, or ecological punishment mechanic.
+
+### Former research candidates — do not auto-promote
+
+Vetehinen and Haltija, including the previously discussed domestic dog / spotted-cat appearance, remain research material only unless separately reviewed and approved. They are not part of the ten-character roster in Bestiary v2.1.
+
+The earlier notes about regional caution remain valid: broader Finnish/Karelian evidence does not establish a specific Komarovsky tradition. The domestic dog / spotted-cat appearance is not established by the cited sources.
+
+### Production order from Bestiary v2.1
+
+**First priority:** Auntie from the Berry Sleeve; Mother of Shallow Water (Vesi-emä); CRT passenger “Snow”.
+
+**Second priority:** Dry Altias; Singing Stump; Folded Guide.
+
+**Third priority:** Shoreline Collector; Entrance Resident; Window Neighbor; CRT passenger “Delayed Frame”.
+
+For the fungal layer, first clarify the central Mushroom design and prepare a silhouette sheet for ordinary mushrooms, Listeners, Mushroom Gathering, and White Host. Do not produce full animation sets before silhouettes and concepts are approved.
+
+### Implementation boundary
+
+Do not add creatures to `app.js`, spawn tables, route scenes, dialogue, or seasonal systems solely on the basis of this checkpoint. Implement only from Bestiary v2.1 and after the relevant concept art / silhouette has been approved. Encounter locations and seasonal variants remain production decisions to be assigned without changing the approved roster.
+
+### Historical research notes
+
+The former candidate notes for Vetehinen and Haltija are preserved below as historical research. They do not override Bestiary v2.1.
+
+---
 
 This note preserves the current boundary between folklore research and game decisions. Do not add these candidates to scenes, spawn tables, dialogue, art, or seasonal systems until their cards are reviewed against the Project Bible.
 
@@ -48,3 +88,4 @@ Use explicit evidence labels:
 `[SOURCE]`, `[HYPOTHESIS]`, `[AUTHORIAL]`, `[GAMEPLAY]`.
 
 A research source can support a folklore motif without determining the final game design.
+
