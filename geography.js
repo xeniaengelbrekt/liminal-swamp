@@ -27,6 +27,26 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       {id:"central-historic-park",label:"Центральный исторический парк",dominant:"старые посадки широколиственных и хвойных пород, смешанные древостои",confidence:"source-described"},
       {id:"south-introduced-woods",label:"Южные участки парка",dominant:"преимущественно широколиственные интродуцированные лесные сообщества",confidence:"source-described"}
     ],
+    gameMapConcept:{
+      status:"art-direction-ready-not-a-navigation-map",
+      purpose:"Художественная карта Осиновой рощи, сохраняющая контраст природной котловины, камового центра и исторического парка.",
+      composition:"Не изображать всю территорию как однородный сосновый лес. Собрать пространство из трёх крупных ландшафтных поясов и цепочки озёр; центральный усадебный парк должен читаться как культурный слой внутри более крупного природного массива.",
+      zones:[
+        {id:"north-wet-basin",label:"Северная Охтинская котловина",visual:"плоские влажные низины, заболоченные просветы, луговые окна и тёмные участки леса",anchors:["north-okhta-basin","north-natural-complex"]},
+        {id:"central-kame-park",label:"Центральные камовые холмы и усадебный парк",visual:"неровные холмы, замкнутые понижения, старые смешанные посадки и следы регулярного парка",anchors:["central-kame-hills","estate-park","central-historic-park"]},
+        {id:"lake-chain",label:"Озёрная система",visual:"несколько водоёмов в понижениях, каждый с собственным просветом и береговой линией; не сводить их к одному озеру",anchors:["big-lake","glukhoe","small-lake","middle-lake"]},
+        {id:"south-sandy-woods",label:"Южная песчаная равнина",visual:"более ровный светлый рельеф, широколиственные и смешанные лесные участки, более открытые переходы",anchors:["south-sandy-plain","south-introduced-woods"]}
+      ],
+      layoutRules:[
+        "Сохранить последовательность крупных форм: северная низина — центральные холмы — южная песчаная равнина.",
+        "Показать озёра как отдельные водные ориентиры в понижениях, не переставлять их произвольно относительно ландшафтных поясов.",
+        "Исторический парк должен быть заметен как отдельный культурный слой, но не занимать всю природную территорию.",
+        "Можно сокращать расстояния и объединять близкие участки; не нужно воспроизводить все дороги и дренажные каналы.",
+        "Не изображать северную котловину как холмистую, а центральные камы — как ровную равнину."
+      ],
+      visualPriority:["contrast-wet-north-and-hilly-center","separate-lake-basins","old-park-within-woodland","sandy-southern-plain"],
+      sourceBasis:"Картографическая и геоботаническая модель в этом файле; точная топология троп пока не подтверждена."
+    },
     terrainModel:{
       mappedAreaHa:163,
       sourceMapScaleOriginal:"1:5000",
@@ -259,7 +279,28 @@ window.LIMINAL_SWAMP_GEOGRAPHY = {
       "The protected heritage description lists twelve ponds and hydraulic structures. It also specifies the round pond with eight surrounding hills and ten radial avenues in the Star district.",
       "The New Parnassus composition includes the Upper Pond (Shapka Napoleona) and Lower Pond (Rubakha Napoleona); the historical summit height is specified as 62 m.",
       "The topographic reference gives a broad park elevation range of 16–60 m; treat this as secondary terrain context, not a substitute for contour digitization."
-    ]
+    ],
+    gameMapConcept:{
+      status:"art-direction-ready-not-a-navigation-map",
+      purpose:"Художественная карта Шуваловского парка, в которой читаются историческая радиальная композиция, холмы и система прудов.",
+      composition:"Построить пространство вокруг района «Звезды» и его круглого пруда. От него расходятся аллеи к холмам и историческим ориентирам; отдельным выразительным ансамблем становится ось Нового Парнаса с двумя прудами. Не превращать парк в произвольный лес с разбросанными водоёмами.",
+      zones:[
+        {id:"star-junction",label:"Район «Звезды»",visual:"круглый пруд и расходящиеся от него лучевые аллеи; восемь окружающих холмов задают ритм пространства",anchors:["star","round-pond"]},
+        {id:"parnassus-hills",label:"Холмы Старого и Нового Парнаса",visual:"крупные подъёмы и спуски, дальние виды между двумя холмами, соединяющая их прямая аллея",anchors:["old-parnassus","new-parnassus","small-parnassus"]},
+        {id:"napoleon-pond-axis",label:"Ось прудов Нового Парнаса",visual:"два последовательно расположенных водоёма на подходе к возвышению; верхний и нижний пруды должны различаться по положению",anchors:["upper-napoleon-pond","lower-napoleon-pond"]},
+        {id:"tufa-avenue",label:"Аллея Туфовой арки",visual:"историческая аллея с каменной аркой как самостоятельным архитектурным ориентиром",anchors:["tufa-arch"]},
+        {id:"palace-and-river",label:"Дворцовый район и Старожиловка",visual:"более спокойная парковая часть с историческими следами и природной линией реки",anchors:["palace-area","starozhilovka","figured-ponds"]}
+      ],
+      layoutRules:[
+        "Сохранить центральность района «Звезды», круглого пруда и радиальных направлений.",
+        "Сохранить взаимное положение Старого и Нового Парнаса и соединяющую их аллею.",
+        "Два пруда Наполеона должны образовывать отдельную пространственную ось Нового Парнаса.",
+        "Туфовая арка — архитектурный ориентир на исторической аллее, а не случайный объект в лесу.",
+        "Можно упрощать мелкие ответвления и расстояния, но нельзя разрушать крупную историческую композицию."
+      ],
+      visualPriority:["radial-star-composition","round-pond-and-hills","parnassus-relief-and-pond-axis","tufa-arch","historic-park-and-river"],
+      sourceBasis:"Описание предмета охраны и топографические сведения, перечисленные в sourceNotes; точные линии аллей ещё не оцифрованы."
+    }
   },
   "052": {
     id:"052", name:"Комаровский берег",
