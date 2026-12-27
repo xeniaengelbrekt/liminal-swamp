@@ -359,7 +359,7 @@ function showRouteIntro(code,start,itinerary) {
     ? '<span>ЛИНИЯ</span><b>'+line.name+'</b><span>БЛИЖАЙШАЯ ОСТАНОВКА</span><b>'+firstConnection+'</b>'
     : '<span>СЛЕДУЮЩИЙ ЭТАП</span><b>'+firstConnection+'</b>';
   const startLabel=start==="МОСКОВСКИЙ ВОКЗАЛ"?"МОСКОВСКИЙ ВОКЗАЛ":displayStation(start);
-  const startAction=route.groundStart?"ИДТИ К ОСТАНОВКЕ ↗":firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
+  const startAction=route.afterMetro==="walk"?"ИДТИ ПЕШКОМ В ПАРК ↗":route.groundStart?"ИДТИ К ОСТАНОВКЕ ↗":firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
   panel.innerHTML='<p class="eyebrow">МАРШРУТ ГОТОВ // ЗАПИСЬ № '+code+'</p><h2>ИДИТЕ ПО<br><em>МАРШРУТУ.</em></h2><p class="journey-copy">Место назначения останется скрытым до финала. Подсказки будут появляться по мере движения.</p><div class="route-ticket"><span>ТОЧКА СТАРТА</span><b>'+startLabel+'</b>'+routeDetails+'<p class="route-note">На пересадках появятся отдельные указатели. Промежуточные станции проходите, не выходя из поезда.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
 }
@@ -2350,9 +2350,9 @@ drawPixelScene = function(ctx,type,label) {
   const inspectButton=document.createElement("button");
   inspectButton.type="button";
   inspectButton.className="inspect-button";
-  inspectButton.textContent="ОСМОТРЕТЬ РЯДОМ";
+  inspectButton.textContent="ПОДОЙДИТЕ К ОБЪЕКТУ";
   inspectButton.disabled=true;
-  frame.append(inspectButton);
+  frame.insertBefore(inspectButton,controls);
 
   const notePanel=document.createElement("div");
   notePanel.className="field-note";
@@ -2875,7 +2875,7 @@ drawPixelScene = function(ctx,type,label) {
     activeObject=closest;
     inspectButton.disabled=!activeObject;
     if(activeObject){
-      inspectButton.textContent="ПРИБЛИЗИТЬСЯ К ЗАПИСИ // "+activeObject.marker;
+      inspectButton.textContent="ОСМОТРЕТЬ: "+activeObject.marker;
       message.textContent="РЯДОМ ЧТО-ТО ОСТАЛОСЬ // E — ОСМОТРЕТЬ ИЛИ КОСНУТЬСЯ КНОПКИ.";
     } else {
       inspectButton.textContent="ОСМОТРЕТЬ РЯДОМ";
