@@ -1728,6 +1728,53 @@ function drawShuvalovskyZone(ctx,type){
     r(0,320,960,100,"#799895");r(0,332,960,8,"#b5cbc0");
     for(let i=0;i<18;i++)tree(25+i*54,285,.75);
   }
+  // Distinctive landmarks and foreground layers make each park sector readable at a glance.
+  if(type==="shuvalovskyFreeWalk"){
+    // The central pond has a stepped, irregular bank and a small landing.
+    r(393,258,174,7,"#526f69");r(405,248,150,5,"#a9c2b5");
+    r(452,303,56,12,"#8d8775");r(460,315,40,5,"#d4c6a1");
+    for(let i=0;i<7;i++)r(420+i*18,330+(i%2)*7,3,12,"#607e66");
+  } else if(type==="shuvalovskyOldParnassus"){
+    // Exposed layered slopes and a narrow worn path across the old hill.
+    for(let i=0;i<5;i++){
+      const y=300+i*22;
+      r(220-i*7,y,150+i*14,3,i%2?"#718b70":"#a1ad89");
+    }
+    path([[265,430],[285,355],[305,292],[320,228],[338,170]],"#c9bd9e");
+    r(178,418,34,8,"#526d55");r(365,412,42,7,"#526d55");
+  } else if(type==="shuvalovskyNewParnassus"){
+    // Two separate pond edges and the open saddle between the newer hills.
+    r(602,398,96,5,"#b6c9bb");r(754,458,72,5,"#b6c9bb");
+    for(let i=0;i<8;i++){
+      const x=430+i*42;
+      r(x,355-(i%3)*15,18,3,"#a4b18e");
+      r(x+7,347-(i%3)*15,3,9,"#71886a");
+    }
+    path([[490,390],[545,325],[590,278],[642,245]],"#d0c3a5");
+  } else if(type==="shuvalovskyTufa"){
+    // Tufa arch is framed by pale mineral layers and darker recessed stone.
+    r(399,162,165,11,"#c0b49a");r(405,173,153,5,"#6e7466");
+    r(421,188,12,133,"#746f61");r(530,188,12,133,"#746f61");
+    r(438,215,82,107,"#71877b");
+    for(let i=0;i<6;i++)r(390+i*28,338+(i%2)*6,16,4,"#b9b29a");
+    for(let i=0;i<5;i++)r(445+i*17,145+(i%2)*5,4,18,"#8b927c");
+  } else if(type==="shuvalovskyPalace"){
+    // A formal approach axis, facade rhythm and a low reflecting basin.
+    r(474,360,12,92,"#d2c5a5");r(438,442,84,7,"#d2c5a5");
+    r(420,354,120,7,"#566f5f");
+    for(let i=0;i<5;i++){r(382+i*43,210,7,118,"#d0c5a9");r(386+i*43,214,2,110,"#879787");}
+    r(400,337,160,6,"#c5b99c");r(430,345,100,4,"#e0d9c2");
+    r(470,155,20,7,"#d9d0b8");
+  } else if(type==="shuvalovskyStarozhilovka"){
+    // The watercourse is edged with reeds and crossed by a modest footbridge.
+    r(0,314,960,5,"#b8cfbf");r(0,425,960,5,"#566f66");
+    r(390,306,180,8,"#8e8067");r(405,298,150,5,"#d4c6a1");
+    for(let i=0;i<16;i++){
+      const x=20+i*59;
+      r(x,285+(i%3)*9,3,22,"#6f8965");r(x-4,283+(i%3)*9,11,3,"#a2ad7b");
+    }
+    for(let i=0;i<8;i++)r(405+i*20,315,2,15,"#5b756c");
+  }
   for(let i=0;i<18;i++)r((i*83)%950,90+(i*61)%350,2,2,"#e8eee1");
 }
 
