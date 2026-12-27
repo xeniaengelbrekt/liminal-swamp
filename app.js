@@ -50,7 +50,7 @@ function showDepartureChoice(code) {
       return;
     }
     const hub=nearestRouteHub(code,"1","Ploshchad Vosstaniya");
-    if(!hub){showFeedback("ПУТЬ НЕ ЗАПИСАН","От Московского вокзала пока не удалось восстановить этот переход.","Вернитесь к выбору отправной точки.",true);return;}
+    if(!hub){showFeedback("ПУТЬ НЕ ЗАПИСАН","Архив не помнит, как отсюда начинается путь.","Вернитесь к списку мест отправления.",true);return;}
     selectedRouteAccess=hub.id;
     showRouteIntro(code,"МОСКОВСКИЙ ВОКЗАЛ",buildMetroItinerary(hub.path));
   });
@@ -274,7 +274,7 @@ function showStationChoice(code) {
       return;
     }
     const hub=nearestRouteHub(code,choice[0],selectedOriginStation);
-    if(!hub){showFeedback("СТАНЦИЯ НЕ СОВПАЛА С МАРШРУТОМ","От этой станции путь пока не складывается.","Укажите другую точку, откуда начинается путь.",true);return;}
+    if(!hub){showFeedback("СТАНЦИЯ НЕ СОВПАЛА С МАРШРУТОМ","Эта станция не соединяется с выбранным местом.","В списке отправления есть другие точки.",true);return;}
     selectedRouteAccess=hub.id;
     showRouteIntro(code,selectedOriginStation,buildMetroItinerary(hub.path));
   });
@@ -308,7 +308,7 @@ function showRailAccessChoice(code,originLine,originStation,isVisitor) {
       else selectedRailAccess=choice;
       const route=locationRoute(code);
       const path=metroPath(originLine,originStation,route.metroTarget.lineId,route.metroTarget.station);
-      if(!path.length){showFeedback("СВЯЗЬ МЕЖДУ ТОЧКАМИ НЕ НАЙДЕНА","Архив не смог соединить выбранные места.","Эта связь не восстановлена. Проверьте другую точку отправления.",true);return;}
+      if(!path.length){showFeedback("СВЯЗЬ МЕЖДУ ТОЧКАМИ НЕ НАЙДЕНА","Между этими местами не обнаружено общей линии.","Эта линия обрывается в архиве. Попробуйте другую точку отправления.",true);return;}
       showRouteIntro(code,isVisitor?"МОСКОВСКИЙ ВОКЗАЛ":originStation,buildMetroItinerary(path));
     });
   });
@@ -1348,7 +1348,7 @@ function startPlatform(code,start,itinerary,legIndex){
   const leg=itinerary[legIndex];
   const line=metroLine(leg.lineId);
   const next=leg.stops[0]||"Prospekt Prosveshcheniya";
-  const ctx=sceneShell(panel,"ПЛАТФОРМА // "+line.id,"ДОЖДИТЕСЬ<br><em>ПОЕЗДА.</em>","Ориентируйтесь по указателям и табло. Проверьте номер линии и направление поезда.","metro-scene",line.name,"СЕСТЬ В ПОЕЗД");
+  const ctx=sceneShell(panel,"ПЛАТФОРМА // "+line.id,"ДОЖДИТЕСЬ<br><em>ПОЕЗДА.</em>","Указатели и табло ещё помнят порядок. Сверьте номер линии и направление поезда.","metro-scene",line.name,"ВОЙТИ В ПОЕЗД");
   drawPixelScene(ctx,"platform",line.id+"|"+next);
   panel.querySelector("#scene-next").addEventListener("click",()=>startTrain(code,start,itinerary,legIndex,0));
 }
@@ -1370,7 +1370,7 @@ function startTrain(code,start,itinerary,legIndex,stopIndex){
   const line=metroLine(leg.lineId);
   const destination=leg.to||leg.stops[leg.stops.length-1]||leg.from;
   const action="ВЫЙТИ НА СТАНЦИИ «"+displayStation(destination)+"»";
-  const ctx=sceneShell(panel,"В ПУТИ // "+line.id,"ГОРОД<br><em>ПРОПЛЫВАЕТ ЗА ОКНОМ.</em>","Поезд проходит промежуточные станции без остановки для вашего путешествия. Выходить нужно только здесь — на пересадке или на конечной станции маршрута.","metro-scene",line.name+" · В ПУТИ",action);
+  const ctx=sceneShell(panel,"В ПУТИ // "+line.id,"ГОРОД<br><em>ПРОПЛЫВАЕТ ЗА ОКНОМ.</em>","Промежуточные станции останутся за окном. Выходите только на отмеченной пересадке или конечной станции этого пути.","metro-scene",line.name+" · В ПУТИ",action);
   drawPixelScene(ctx,"train",line.id+"|"+destination);
   panel.querySelector("#scene-next").addEventListener("click",()=>continueAfterRide(code,start,itinerary,legIndex));
 }
@@ -1414,7 +1414,7 @@ function startEscalator(code,station,direction="up",onComplete=null){
   const descending=direction==="down";
   const title=descending?"ВНИЗ<br><em>ПО ЭСКАЛАТОРУ.</em>":"НАВЕРХ<br><em>К ГОРОДУ.</em>";
   const copy=descending
-    ?"На этой станции к платформе ведёт эскалатор. Встаньте на ступени и спускайтесь под землю."
+    ?"Здесь платформа ниже городского уровня. Эскалатор уже ждёт; спускайтесь по его ступеням."
     :"Город остался далеко наверху. Встаньте на ступени эскалатора и поднимайтесь к выходу.";
   const goal=descending?"ДОБРАТЬСЯ ДО ПЛАТФОРМЫ":"ДОБРАТЬСЯ ДО ВЕРХА";
   const ctx=sceneShell(panel,descending?"СПУСК НА ПЛАТФОРМУ":"ВЫХОД ИЗ МЕТРО",title,copy,"metro-scene",displayStation(station),goal);
@@ -1430,8 +1430,8 @@ function startMetroStairs(code,station,direction,onComplete){
   const descending=direction==="down";
   const title=descending?"СПУСКАЕМСЯ<br><em>ПО ЛЕСТНИЦЕ.</em>":"ПОДНИМАЕМСЯ<br><em>ПО ЛЕСТНИЦЕ.</em>";
   const copy=descending
-    ?"Здесь нет эскалатора: к платформе ведёт обычная лестница. Лягушка перебирается по ступеням вниз."
-    :"На этой станции выход ведёт по лестнице. Поднимитесь к городскому уровню.";
+    ?"Эскалатора здесь нет. К платформе ведёт лестница; Лягушка спускается по ступеням."
+    :"Здесь город начинается с лестницы. Поднимитесь на поверхность.";
   const goal=descending?"СПУСТИТЬСЯ К ПОЕЗДУ":"ВЫЙТИ НА УЛИЦУ";
   const ctx=sceneShell(panel,"ЛЕСТНИЧНЫЙ ПЕРЕХОД · "+displayStation(station),title,copy,"metro-scene",displayStation(station),goal);
   drawPixelScene(ctx,"stairs",direction);
@@ -1464,7 +1464,7 @@ function startStreet(code,start){
 
 function startLanskayaStation(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ЖЕЛЕЗНОДОРОЖНАЯ СТАНЦИЯ // 04","ПРОМЕЖУТОЧНАЯ<br><em>ПОСАДКА.</em>","Выйдите к платформам станции «Ланская» и проверьте табло Выборгского направления.","metro-scene","СТАНЦИЯ «ЛАНСКАЯ»","НАЙТИ ЭЛЕКТРИЧКУ");
+  const ctx=sceneShell(panel,"ЖЕЛЕЗНОДОРОЖНАЯ СТАНЦИЯ // 04","ПРОМЕЖУТОЧНАЯ<br><em>ПОСАДКА.</em>","Платформы Ланской находятся за выходом со станции. На табло ищите Выборгское направление.","metro-scene","СТАНЦИЯ «ЛАНСКАЯ»","СВЕРИТЬСЯ С ТАБЛО");
   drawPixelScene(ctx,"railstation","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanPlatform(code,start,"Ланская"));
 }
@@ -1658,7 +1658,7 @@ function startBusStopScene(code,start,access){
 
 function startBusScene(code,start,onComplete=null,routeLabel="АВТОБУС · В ПУТИ"){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"В ПУТИ // 05","ГОРОД<br><em>ОСТАЁТСЯ ПОЗАДИ.</em>","Автобус проходит жилые кварталы и постепенно выходит к окраине. Двери откроются на нужном участке маршрута.","metro-scene",routeLabel,"ВЫЙТИ ИЗ АВТОБУСА");
+  const ctx=sceneShell(panel,"В ПУТИ // 05","ГОРОД<br><em>ОСТАЁТСЯ ПОЗАДИ.</em>","Автобус проходит жилые кварталы и постепенно выходит к окраине. Двери откроются на нужном участке маршрута.","metro-scene",routeLabel,"ОСТАВИТЬ АВТОБУС");
   drawPixelScene(ctx,"bus","");
   panel.querySelector("#scene-next").addEventListener("click",()=>onComplete?onComplete():startForestScene(code,start));
 }
@@ -1919,7 +1919,7 @@ function startParkApproach(code,start){
 
 function startFinlandskyStation(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ЖЕЛЕЗНОДОРОЖНЫЙ УЗЕЛ // 04","ДРУГАЯ<br><em>ПЛАТФОРМА.</em>","Снова открытый воздух. До Финляндского вокзала путь лежит по городу; пригородные платформы находятся за его дверями.","metro-scene","ФИНЛЯНДСКИЙ ВОКЗАЛ","НАЙТИ ПЛАТФОРМУ");
+  const ctx=sceneShell(panel,"ЖЕЛЕЗНОДОРОЖНЫЙ УЗЕЛ // 04","ДРУГАЯ<br><em>ПЛАТФОРМА.</em>","Снова открытый воздух. До Финляндского вокзала путь лежит по городу; пригородные платформы находятся за его дверями.","metro-scene","ФИНЛЯНДСКИЙ ВОКЗАЛ","НАЙТИ НУЖНУЮ ПЛАТФОРМУ");
   drawPixelScene(ctx,"railstation","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanPlatform(code,start,"Финляндский вокзал"));
 }
@@ -1954,7 +1954,7 @@ function startPargolovoWalk(code,start){
 
 function startPargolovoForest(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"КРАЙ ПОСЁЛКА // 05","МЕЖДУ<br><em>ЛЕСОМ И ДОРОГОЙ.</em>","Тропа выводит к остановке. Дальше путь до железнодорожной станции продолжится на автобусе.","metro-scene","ПЕШКОМ · ПАРНАС","НАЙТИ ОСТАНОВКУ");
+  const ctx=sceneShell(panel,"КРАЙ ПОСЁЛКА // 05","МЕЖДУ<br><em>ЛЕСОМ И ДОРОГОЙ.</em>","Тропа выводит к остановке. Дальше путь до железнодорожной станции продолжится на автобусе.","metro-scene","ПЕШКОМ · ПАРНАС","НАЙТИ ОСТАНОВКУ У ДОРОГИ");
   drawPixelScene(ctx,"parnasforest","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startBusStopScene(code,start,"pargolovoParnas"));
 }
@@ -1980,7 +1980,7 @@ function startPargolovoStation(code,start){
 
 function startSuburbanPlatform(code,start,fromStation="Финляндский вокзал"){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ВЫБОРГСКОЕ НАПРАВЛЕНИЕ // 05","ЖДЁМ<br><em>ПРИГОРОДНУЮ ЭЛЕКТРИЧКУ.</em>","Табло хранит несколько вариантов одного направления. Сверьте остановки до посадки: не каждая электричка делает одну и ту же запись в расписании.","metro-scene",fromStation+" · ПРИГОРОДНЫЕ ПОЕЗДА","СЕСТЬ В ЭЛЕКТРИЧКУ");
+  const ctx=sceneShell(panel,"ВЫБОРГСКОЕ НАПРАВЛЕНИЕ // 05","ЖДЁМ<br><em>ПРИГОРОДНУЮ ЭЛЕКТРИЧКУ.</em>","Табло хранит несколько вариантов одного направления. Сверьте остановки до посадки: не каждая электричка делает одну и ту же запись в расписании.","metro-scene",fromStation+" · ПРИГОРОДНЫЕ ПОЕЗДА","ВОЙТИ В ЭЛЕКТРИЧКУ");
   drawPixelScene(ctx,"railplatform","СЕВЕРНОЕ НАПРАВЛЕНИЕ");
   panel.querySelector("#scene-next").addEventListener("click",()=>startSuburbanTrain(code,start,fromStation));
 }
@@ -2027,7 +2027,7 @@ function startKomarovskyVilla(code,start){
 function startKomarovskyAntForest(code,start){
   awakenForest();
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"СТАРОВОЗРАСТНЫЙ ЛЕС // 09","ЕЛЬНИК<br><em>И МУРАВЕЙНИКИ.</em>","Вы вошли в старый еловый лес. Здесь особенно много гнёзд северного лесного муравья — они образуют целые группы, похожие на маленькие города.","metro-scene","СЕВЕРНЫЙ ЛЕСНОЙ МУРАВЕЙ","ОСМОТРЕТЬ ЛЕС");
+  const ctx=sceneShell(panel,"СТАРОВОЗРАСТНЫЙ ЛЕС // 09","ЕЛЬНИК<br><em>И МУРАВЕЙНИКИ.</em>","Вы вошли в старый еловый лес. Здесь особенно много гнёзд северного лесного муравья — они образуют целые группы, похожие на маленькие города.","metro-scene","СЕВЕРНЫЙ ЛЕСНОЙ МУРАВЕЙ","ОСТАТЬСЯ СРЕДИ ЕЛЕЙ");
   drawPixelScene(ctx,"antforest","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovoBoardwalk(code,start));
 }
@@ -2048,14 +2048,14 @@ function startKomarovskyLitorin(code,start){
 
 function startKomarovskyDunes(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ПРИМОРСКИЕ ДЮНЫ // 12","ПЕСОК И<br><em>НИЗКИЕ СОСНЫ.</em>","Лес становится реже. На песчаных дюнах растут невысокие сосны, злаки и другие растения, приспособленные к жизни на песке.","metro-scene","ПРИМОРСКИЕ ДЮНЫ","ВЫЙТИ К МОРЮ");
+  const ctx=sceneShell(panel,"ПРИМОРСКИЕ ДЮНЫ // 12","ПЕСОК И<br><em>НИЗКИЕ СОСНЫ.</em>","Лес становится реже. На песчаных дюнах растут невысокие сосны, злаки и другие растения, приспособленные к жизни на песке.","metro-scene","ПРИМОРСКИЕ ДЮНЫ","ДОЙТИ ДО БЕРЕГА");
   drawPixelScene(ctx,"dunes","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyShore(code,start));
 }
 
 function startKomarovskyShore(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ФИНСКИЙ ЗАЛИВ // 13","ЛЕС ВСТРЕЧАЕТСЯ<br><em>С ВОДОЙ.</em>","Тропа выходит к песчаному побережью Финского залива. Вы прошли разные ландшафты одной небольшой природной территории.","metro-scene","ПЕСЧАНЫЙ ПЛЯЖ · ФИНСКИЙ ЗАЛИВ","ЗАВЕРШИТЬ ПРОГУЛКУ");
+  const ctx=sceneShell(panel,"ФИНСКИЙ ЗАЛИВ // 13","ЛЕС ВСТРЕЧАЕТСЯ<br><em>С ВОДОЙ.</em>","Тропа выходит к песчаному побережью Финского залива. Вы прошли разные ландшафты одной небольшой природной территории.","metro-scene","ПЕСЧАНЫЙ ПЛЯЖ · ФИНСКИЙ ЗАЛИВ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"shoreline","");
   panel.querySelector("#scene-next").addEventListener("click",()=>revealLocation(code));
 }
