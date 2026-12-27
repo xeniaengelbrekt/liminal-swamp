@@ -503,15 +503,15 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 }
 
 
-/* The city stays monochrome until the first step into the protected woodland. */
+/* Winter daylight palette: colour is present in the city, transport and park.
+   The liminal shift belongs to encounters and local anomalies, not a grayscale filter. */
 .game-frame {
-  transition: filter 1.8s ease;
+  filter: none;
+  transition: none;
 }
+.game-frame.forest-awake,
 .game-frame:not(.forest-awake) {
-  filter: grayscale(1);
-}
-.game-frame.forest-awake {
-  filter: grayscale(0);
+  filter: none;
 }
 
 /* Clear movement pad with a dedicated jump action. */
