@@ -1150,7 +1150,28 @@ function drawPixelScene(ctx,type,label) {
     rect(0,503,w,37,"#273c2e");
     for(let i=0;i<24;i++) rect((i*73)%960,30+(i*91)%420,3,3,"#f1f3eb");
   }
-  if(type==="busstop"){
+  if(type==="komarovoFreeWalk"){
+    rect(0,0,w,h,"#9eafa2");rect(0,0,w,540,"#c6d1c1");
+    rect(0,0,205,540,"#a8b8a7");
+    for(let i=0;i<8;i++) tree(18+i*27,300+(i%3)*20,.82+(i%4)*.12,i%2?"#31533e":"#3f6848");
+    rect(0,385,205,155,"#7f9a87");
+    ctx.fillStyle="#6e9a9a";ctx.beginPath();ctx.ellipse(108,410,70,42,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#b9d1c6";ctx.beginPath();ctx.ellipse(108,403,59,31,0,0,Math.PI*2);ctx.fill();
+    rect(205,0,220,540,"#344b3b");
+    for(let i=0;i<12;i++) tree(220+i*18,380+(i%4)*18,.98+(i%3)*.12,i%2?"#274936":"#365c40");
+    rect(425,0,105,540,"#9c9276");poly([[425,0],[490,0],[530,540],[425,540]],"#b7a57f");
+    for(let i=0;i<9;i++) rect(438+i*9,260+(i%3)*25,4,30,"#d1bd91");
+    rect(530,0,205,540,"#c8bd98");
+    for(let i=0;i<17;i++){const x=545+i*12;rect(x,360+(i%4)*18,4,70,"#8a9b69");rect(x+3,350+(i%3)*15,3,18,"#b1aa76");}
+    for(let i=0;i<5;i++) tree(570+i*38,280+(i%2)*18,.58+(i%3)*.1,"#456b4b");
+    rect(735,0,225,540,"#9aafb0");rect(735,0,225,185,"#c5d3d0");rect(735,185,225,140,"#7f9d9c");rect(735,325,225,215,"#c9bb99");
+    for(let i=0;i<13;i++) rect(750+i*17,215+(i%3)*13,34,2,"rgba(230,239,231,.55)");
+    poly([[0,500],[160,470],[310,490],[455,455],[590,475],[735,445],[960,475],[960,540],[0,540]],"#b8b394");
+    poly([[65,540],[150,410],[260,350],[390,300],[520,350],[650,410],[820,430],[960,450],[960,500],[800,480],[640,460],[500,405],[380,360],[270,410],[170,470],[120,540]],"#d5c7a6");
+    poly([[150,540],[240,420],[330,380],[410,400],[480,540]],"#c9b894");
+    poly([[470,540],[545,430],[650,400],[760,420],[830,540]],"#d0c19e");
+    for(let i=0;i<26;i++){const x=(i*83)%960,y=35+(i*61)%470;rect(x,y,2,2,"#e8eee1");}
+  } else if(type==="busstop"){
     rect(0,0,w,h,"#26372d");rect(0,0,w,245,"#35483d");
     for(let i=0;i<8;i++){
       const x=i*128-14;rect(x,48,100,174,i%2?"#41584a":"#3b5144");rect(x+10,60,80,150,"#536b5b");
@@ -1631,7 +1652,18 @@ function startKomarovoWalk(code,start){
     :"От станции Комарово пройдите по Морской улице к главному входу на экотропу. Здесь заканчивается дорога к месту на открытке.";
   const ctx=sceneShell(panel,"КОМАРОВО // ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПО МОРСКОЙ<br><em>УЛИЦЕ К БЕРЕГУ.</em>",copy,"metro-scene","КОМАРОВО · ПОСЛЕДНИЙ ПЕШИЙ УЧАСТОК","ПРИЙТИ К МЕСТУ");
   drawPixelScene(ctx,"komarovo","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyVilla(code,start));
+  panel.querySelector("#scene-next").addEventListener("click",()=>startKomarovskyFreeWalk(code,start));
+}
+
+function startKomarovskyFreeWalk(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"КОМАРОВСКИЙ БЕРЕГ // СВОБОДНАЯ ПРОГУЛКА","МЕЖДУ<br><em>ЛЕСОМ И ВОДОЙ.</em>","Экотропа осталась позади как одна из возможных линий. Здесь можно гулять в своём темпе, возвращаться, останавливаться у воды или идти дальше. Ничего не нужно собирать и никуда обязательно приходить.","metro-scene","КОМАРОВСКИЙ БЕРЕГ · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
+  drawPixelScene(ctx,"komarovoFreeWalk","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
+    panel.innerHTML='<p class="eyebrow">КОМАРОВСКИЙ БЕРЕГ // ВЫХОД</p><h2>МОЖНО<br><em>ВОЗВРАЩАТЬСЯ.</em></h2><p class="journey-copy">Лес и берег останутся на месте. Ничего не было пропущено.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
+    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+  });
 }
 
 function startKomarovskyVilla(code,start){
@@ -1744,6 +1776,7 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
+  const freeRoam=type==="komarovoFreeWalk";
   const panel=canvas.closest(".journey-panel");
   frame.classList.toggle("forest-awake",worldColorUnlocked);
   const background=ctx.getImageData(0,0,canvas.width,canvas.height);
@@ -1774,9 +1807,10 @@ drawPixelScene = function(ctx,type,label) {
     shuvalovo:{x:780,y:410,marker:"СТАНЦИЯ",hint:"Пройдите от озера к железнодорожной станции."},
     parnaswalk:{x:780,y:440,marker:"ЛЕС",hint:"Идите между кварталами к зелёной полосе."},
     parnasforest:{x:780,y:430,marker:"ОСТАНОВКА",hint:"Выйдите к дороге и найдите автобусную остановку."},
-    pargolovostop:{x:780,y:360,marker:"АВТОБУС",hint:"Подойдите к автобусной остановке."}
+    pargolovostop:{x:780,y:360,marker:"АВТОБУС",hint:"Подойдите к автобусной остановке."},
+    komarovoFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Можно идти куда угодно, задерживаться у воды или просто смотреть по сторонам."}
   };
-  const goal=type==="escalator"&&label==="down"
+  const goal=freeRoam?goals.komarovoFreeWalk:type==="escalator"&&label==="down"
     ? {x:265,y:372,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
     : type==="stairs"&&label==="down"
       ? {x:320,y:430,marker:"ПЛАТФОРМА",hint:"Спускайтесь по ступеням до нижней площадки."}
@@ -1843,7 +1877,13 @@ drawPixelScene = function(ctx,type,label) {
     shuvalovo:[{id:"lake",x:430,y:375,marker:"ОЗЕРО",title:"ОЗЁРНЫЙ БЕРЕГ",text:"Городские кварталы остаются позади. За деревьями видна вода, а дорога постепенно выводит к железнодорожной платформе."}],
     parnaswalk:[{id:"yard",x:245,y:260,marker:"ДВОР",title:"МЕЖДУ ДОМАМИ",text:"Одинаковые фасады постепенно редеют. За последним двором начинается полоса деревьев и более тихая дорога."}],
     parnasforest:[{id:"edge",x:330,y:365,marker:"ЛЕС",title:"КРАЙ ЛЕСА",text:"Шум жилого района почти исчез. Впереди снова появляется дорога, по которой можно продолжить путь на автобусе."}],
-    pargolovostop:[{id:"route",x:460,y:210,marker:"ТАБЛО",title:"АВТОБУСНОЕ РАСПИСАНИЕ",text:"Номера маршрутов меняются, а на табло видна только часть строки. Перед поездкой проверьте актуальную остановку."}]
+    pargolovostop:[{id:"route",x:460,y:210,marker:"ТАБЛО",title:"АВТОБУСНОЕ РАСПИСАНИЕ",text:"Номера маршрутов меняются, а на табло видна только часть строки. Перед поездкой проверьте актуальную остановку."}],
+    komarovoFreeWalk:[
+      {id:"pond",x:108,y:410,marker:"ПРУД",title:"ОТРАЖЕНИЕ В ПРУДУ",text:"Вода неподвижна, хотя ветер шевелит кроны. В отражении деревья стоят чуть ближе друг к другу, чем на берегу."},
+      {id:"anthill",x:300,y:410,marker:"МУРАВЕЙНИК",title:"ГОРОД ПОД ХВОЕЙ",text:"Муравейник сложен из иголок и мелких веточек. Рядом заметны ещё несколько гнёзд — часть большой лесной колонии."},
+      {id:"cliff",x:480,y:285,marker:"УСТУП",title:"БЕРЕГ ДРЕВНЕГО МОРЯ",text:"Литориновый уступ — старый берег моря, которое существовало здесь тысячи лет назад. Сейчас по его склону проходит лесная терраса."},
+      {id:"grass",x:630,y:390,marker:"РАСТЕНИЯ",title:"ЖИЗНЬ НА ПЕСКЕ",text:"Невысокие травы и кустарники удерживают песок. Между ними растут низкие приморские сосны."}
+    ]
   };
   const sceneObjects=inspectables[type]||[];
   const discoveredHere=new Set();
@@ -1891,7 +1931,7 @@ drawPixelScene = function(ctx,type,label) {
   notePanel.className="field-note";
   notePanel.hidden=true;
   notePanel.setAttribute("aria-live","polite");
-  notePanel.innerHTML='<span class="field-note-label">ПОЛЕВАЯ ЗАМЕТКА // НАЙДЕНА</span><strong></strong><p></p><button type="button" class="field-note-close">ЗАКРЫТЬ ЗАМЕТКУ</button>';
+  notePanel.innerHTML='<span class="field-note-label">'+(freeRoam?"НАБЛЮДЕНИЕ // ПО ЖЕЛАНИЮ":"ПОЛЕВАЯ ЗАМЕТКА // НАЙДЕНА")+'</span><strong></strong><p></p><button type="button" class="field-note-close">ЗАКРЫТЬ</button>';
   frame.append(notePanel);
   const noteTitle=notePanel.querySelector("strong");
   const noteText=notePanel.querySelector("p");
@@ -1900,6 +1940,7 @@ drawPixelScene = function(ctx,type,label) {
   const traceCounter=document.createElement("p");
   traceCounter.className="trace-counter";
   traceCounter.textContent="НАХОДКИ В ЭТОЙ СЦЕНЕ // 0";
+  traceCounter.hidden=freeRoam;
   frame.append(traceCounter);
 
   const clampActor=()=>{
@@ -1980,7 +2021,7 @@ drawPixelScene = function(ctx,type,label) {
 
   function inspectObject(object){
     if(!object) return;
-    if(!discoveredHere.has(object.id)){
+    if(!freeRoam&&!discoveredHere.has(object.id)){
       discoveredHere.add(object.id);
       fieldNotes.push({title:object.title,text:object.text,scene:type});
       traceCounter.textContent="НАХОДКИ В ЭТОЙ СЦЕНЕ // "+discoveredHere.size+" НАЙДЕНО";
@@ -2010,6 +2051,7 @@ drawPixelScene = function(ctx,type,label) {
       ctx.fillStyle="rgba(183,243,75,.72)";
       ctx.fillRect(object.x-1,object.y+6,3,7);
     });
+    if(freeRoam) return;
     if(type==="bus"&&busDoorProgress<1) return;
     if(type==="suburbantrain"&&railDoorProgress<1) return;
     const pulse=.5+Math.sin(ambience*.07)*.5;
@@ -2310,7 +2352,7 @@ drawPixelScene = function(ctx,type,label) {
     if(horizontal) actor.facing=horizontal<0?"left":"right";
     else if(vertical) actor.facing=vertical<0?"up":"down";
     clampActor();
-    const reached=Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
+    const reached=freeRoam?false:Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
     if(reached!==nearGoal) nearGoal=reached;
     let closest=null,closestDistance=Infinity;
     sceneObjects.forEach(object=>{
@@ -2341,7 +2383,7 @@ drawPixelScene = function(ctx,type,label) {
     const busStopCurrent=type==="busstop"?JSON.parse(canvas.dataset.busStopCurrent||"null"):null;
     const busStopReady=type!=="busstop"||canvas.dataset.busStopReady==="1";
     const busStopValid=type!=="busstop"||!!(busStopCurrent&&busStopCurrent.valid);
-    const canProceed=nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady&&busStopReady&&busStopValid;
+    const canProceed=freeRoam||(nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady&&busStopReady&&busStopValid);
     nextButton.disabled=!canProceed;
     nextButton.textContent=canProceed?originalButtonText:type==="busstop"?"ЖДИТЕ ПОДХОДЯЩИЙ АВТОБУС":"ДОЙДИТЕ ДО ЗЕЛЁНОЙ МЕТКИ";
     if(type==="busstop"){
@@ -2374,10 +2416,12 @@ drawPixelScene = function(ctx,type,label) {
       message.textContent=railPhase===0?"ЭЛЕКТРИЧКА В ПУТИ // ГОРОД ОСТАЁТСЯ ПОЗАДИ.":railPhase===1?"ЭЛЕКТРИЧКА В ПУТИ // ДОМА И ПОЛЯ.":"ЭЛЕКТРИЧКА В ПУТИ // ПОЯС СОСНОВОГО ЛЕСА.";
     } else if(type==="suburbantrain"&&!railReady){
       message.textContent="ПОЕЗД ПРИБЫЛ // ДВЕРИ ОТКРЫВАЮТСЯ.";
+    } else if(freeRoam){
+      message.textContent="ПРОГУЛКА // ИДИТЕ КУДА ХОТИТЕ. РЯДОМ МОЖЕТ БЫТЬ ЧТО-ТО ИНТЕРЕСНОЕ.";
     } else {
       message.textContent="ВЫ НАШЛИ ДОРОГУ // НАЖМИТЕ E ИЛИ КНОПКУ НИЖЕ.";
     }
-    message.classList.toggle("is-active",canProceed);
+    message.classList.toggle("is-active",canProceed&&!freeRoam);
     if(pressed.size) walking+=.24*dt;
     drawFrog();
     raf=requestAnimationFrame(tick);
