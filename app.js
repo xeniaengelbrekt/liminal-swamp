@@ -1683,7 +1683,7 @@ function startBusScene(code,start,onComplete=null,routeLabel="АВТОБУС · 
 function startShuvalovskyWalk(code,start){
   if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"СЕВЕР ГОРОДА // 04","МЕЖДУ<br><em>НОВЫМИ ДОМАМИ.</em>","Оставьте станцию позади. Идите между высокими жилыми домами, дворами и зимними парковками. Впереди всё больше деревьев.","metro-scene","ПЕШКОМ · ПАРНАС","ПРОЙТИ ЧЕРЕЗ ДВОРЫ");
+  const ctx=sceneShell(panel,"ПАРНАС // ПЕШИЙ ПУТЬ","КВАРТАЛЫ<br><em>ОСТАЮТСЯ ПОЗАДИ.</em>","Длинная прогулка от жилого района к парку. Идите вдоль панельных домов, через дворы и дальше по улице. Путь не заканчивается одной кнопкой.","metro-scene","ПЕШКОМ · ПАРНАС → ШУВАЛОВСКИЙ ПАРК","");
   drawPixelScene(ctx,"courtyard","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
 }
@@ -1819,6 +1819,67 @@ function drawOsinovayaZone(ctx,type){
   for(let i=0;i<18;i++)r((i*83)%950,35+(i*61)%470,2,2,"#e8eee1");
 }
 
+function drawParnasApproachZone(ctx,type){
+  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();};
+  r(0,0,960,540,"#c9d8d1");
+  r(0,0,960,185,"#9fc3d0");
+  // bright winter afternoon; snow-covered yards, warm apartment windows
+  r(0,185,960,355,"#dce4d9");
+  for(let i=0;i<5;i++){
+    const x=18+i*205-(type==="parnaswalk2"?40:0), y=type==="courtyard"?90+(i%2)*18:65+(i%2)*22;
+    r(x+8,y+12,176,220,"#7f918b");r(x,y,188,220,"#b7c4bd");
+    r(x+4,y+4,180,7,"#e3e5d8");r(x+8,y+16,172,8,"#7d8f8b");
+    for(let row=0;row<5;row++)for(let col=0;col<6;col++){
+      const wx=x+16+col*27, wy=y+34+row*34;
+      r(wx,wy,17,22,"#526e72");r(wx+3,wy+3,11,15,(row+col+i)%5===0?"#e6c58e":"#9eb9bd");
+      r(wx,wy+19,17,3,"#e7e9dc");
+    }
+    r(x-5,y+220,198,12,"#e9eee5");
+    r(x+2,y+232,188,7,"#8d9d96");
+  }
+  // yard drives, parked cars, paths and small domestic details
+  r(0,430,960,110,"#c2d0c8");
+  for(let i=0;i<7;i++){
+    const x=35+i*140;
+    r(x,390,56,18,"#667c78");r(x+7,384,40,9,"#879c98");
+    r(x+9,405,12,7,"#354c50");r(x+38,405,12,7,"#354c50");
+    r(x+5,409,8,4,"#e4e6d9");r(x+44,409,8,4,"#e4e6d9");
+  }
+  // continuous sidewalk / street axis
+  poly([[0,315],[960,315],[960,385],[0,385]],"#8d9b96");
+  r(0,348,960,3,"#d8d7c6");
+  for(let x=18;x<960;x+=76)r(x,365,34,3,"#e6e2ce");
+  poly([[0,430],[960,430],[960,540],[0,540]],"#edf0e7");
+  // yards have snow mounds, bare trees, spruce and playground fragments
+  for(let i=0;i<10;i++){
+    const x=(i*103+37)%950, y=250+(i%4)*48;
+    r(x,y,4,36,"#725c49");r(x-10,y+6,24,4,"#725c49");r(x-17,y+15,18,3,"#725c49");r(x+4,y+17,18,3,"#725c49");
+    r(x-18,y+28,40,5,"#f7f5e9");
+  }
+  for(let i=0;i<8;i++){
+    const x=35+i*126;
+    r(x,260,5,28,"#654d3c");r(x-13,258,31,7,"#315f45");r(x-9,248,23,9,"#477a50");r(x-5,239,15,9,"#315f45");r(x-2,231,9,8,"#477a50");
+  }
+  if(type==="parnaswalk2"){
+    // buildings thin out; green belt and park-side footpath become dominant
+    r(0,185,960,355,"#b9d1c0");
+    for(let i=0;i<3;i++){const x=20+i*310;r(x,75,210,155,"#b6c4bd");r(x+10,90,190,135,"#829791");for(let c=0;c<5;c++)for(let row=0;row<3;row++)r(x+24+c*35,105+row*35,18,22,"#b7c9c4");}
+    r(0,310,960,230,"#dfe8dc");
+    poly([[0,430],[960,365],[960,540],[0,540]],"#eef0e7");
+    for(let i=0;i<16;i++){const x=15+i*62;r(x,290+(i%3)*22,5,45,"#5c4938");r(x-16,295+(i%3)*22,36,8,"#2f6948");r(x-12,283+(i%3)*22,28,8,"#438254");r(x-7,272+(i%3)*22,18,8,"#2f6948");}
+  }
+  if(type==="courtyard"){
+    // long residential canyon, several visible yard openings
+    r(0,0,960,80,"#91b6c5");
+    r(0,185,960,355,"#d4dfd5");
+    for(let i=0;i<3;i++){const x=15+i*330;r(x,60,270,240,"#aab9b2");r(x+8,68,254,12,"#e2e5d9");for(let c=0;c<7;c++)for(let row=0;row<5;row++){r(x+18+c*34,96+row*36,22,25,"#536d71");r(x+21+c*34,99+row*36,16,18,(c+row)%6===0?"#e6c88e":"#a6c1c3");}}
+    r(0,315,960,70,"#879892");
+    for(let i=0;i<5;i++){const x=85+i*185;r(x,404,58,18,"#718783");r(x+9,398,39,9,"#9bb2ad");}
+  }
+  // graphic accents: snow sparkle and tiny street furniture
+  for(let i=0;i<24;i++){const x=(i*137)%950,y=(i*83)%520;r(x,y,3,2,"#f7fbf4");}
+}
 function drawShuvalovskyZone(ctx,type){
   const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   const path=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();};
@@ -1949,7 +2010,6 @@ function startShuvalovskyFreeWalk(code,start){
   });
 }
 function startParkApproach(code,start){
-  // The park entrance is part of the walk, not a separate static screen.
   startShuvalovskyFreeWalk(code,start);
 }
 
@@ -2162,12 +2222,13 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
-  const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk"||type==="osinovayaFreeWalk";
+  const freeRoam=["komarovoFreeWalk","shuvalovskyFreeWalk","osinovayaFreeWalk","courtyard","parnaswalk","parnaswalk2"].includes(type);
   const panel=canvas.closest(".journey-panel");
   if(freeRoam){const actions=panel.querySelector(".scene-actions");if(actions)actions.hidden=true;}
   frame.classList.toggle("forest-awake",worldColorUnlocked||freeRoam);
   if(type.startsWith("shuvalovsky")) drawShuvalovskyZone(ctx,type);
   if(type.startsWith("osinovaya")) drawOsinovayaZone(ctx,type);
+  if(type==="courtyard"||type==="parnaswalk"||type==="parnaswalk2") drawParnasApproachZone(ctx,type);
   let background=ctx.getImageData(0,0,canvas.width,canvas.height);
   const goals={
     entrance:{x:480,y:405,marker:"ВХОД",hint:"Подойдите к подсвеченному входу в метро."},
@@ -2180,7 +2241,9 @@ drawPixelScene = function(ctx,type,label) {
     stairs:{x:790,y:140,marker:"ЛЕСТНИЦА",hint:"Идите по ступеням к нужному уровню."},
     street:{x:750,y:215,marker:"ОСТАНОВКА",hint:"Подойдите к автобусной остановке."},
     bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
-    courtyard:{x:900,y:300,marker:"К ПАРКУ",hint:"Идите прямо по широкой дорожке между панельными домами. Вход в парк будет в конце улицы."},
+    courtyard:{x:-1000,y:-1000,marker:"",hint:"Идите вдоль длинного жилого квартала. Дворы и улица продолжаются дальше."},
+    parnaswalk:{x:-1000,y:-1000,marker:"",hint:"За панельными домами начинается более открытая улица; продолжайте к зелёной полосе."},
+    parnaswalk2:{x:-1000,y:-1000,marker:"",hint:"Город постепенно отступает. Впереди видны деревья и вход в парк."},
     parkedge:{x:480,y:245,marker:"ВХОД",hint:"Найдите проход в ограждении и идите по тропе к деревьям."},
     shuvalovskyArrival:{x:480,y:430,marker:"ПАРК",hint:"За воротами начинается парк. Пройдите к развилке и выберите, куда свернуть."},
     railstation:{x:780,y:410,marker:"ПЛАТФОРМА",hint:"Следуйте указателям к пригородным платформам."},
@@ -2396,6 +2459,9 @@ drawPixelScene = function(ctx,type,label) {
     }
   };
   const freeZoneLinks={
+    courtyard:{left:"courtyard",right:"parnaswalk"},
+    parnaswalk:{left:"courtyard",right:"parnaswalk2"},
+    parnaswalk2:{left:"parnaswalk",right:"shuvalovskyFreeWalk"},
     shuvalovskyFreeWalk:{left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyTufa",down:"shuvalovskyPalace"},
     shuvalovskyOldParnassus:{right:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
     shuvalovskyNewParnassus:{left:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
@@ -2420,6 +2486,7 @@ drawPixelScene = function(ctx,type,label) {
     drawPixelScene(ctx,type,"");
     if(type.startsWith("shuvalovsky")) drawShuvalovskyZone(ctx,type);
     if(type.startsWith("osinovaya")) drawOsinovayaZone(ctx,type);
+    if(type==="courtyard"||type==="parnaswalk"||type==="parnaswalk2") drawParnasApproachZone(ctx,type);
     background=ctx.getImageData(0,0,canvas.width,canvas.height);
     sceneObjects=inspectables[type]||[];
     discoveredHere.clear();
@@ -2554,7 +2621,7 @@ drawPixelScene = function(ctx,type,label) {
   function drawFrog() {
     ctx.putImageData(background,0,0);
     ambience++;
-    if(type==="street"||type==="forest"||type==="busstop"){
+    if(type==="street"||type==="forest"||type==="busstop"||type==="courtyard"||type==="parnaswalk"||type==="parnaswalk2"||type.startsWith("shuvalovsky")){
       const season=journeyClock.season||"winter";
       if(season==="winter"){
         ctx.fillStyle="rgba(239,246,250,.78)";
