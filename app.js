@@ -1687,6 +1687,61 @@ function drawOsinovayaZone(ctx,type){
     for(let i=0;i<20;i++){const x=20+i*48;r(x,390-(i%4)*20,26,4,"#9eaa79");r(x+8,365-(i%3)*15,4,30,"#6e8965");if(i%3===0)tree(x+34,440,.65);}
     poly([[0,480],[170,420],[330,455],[510,410],[720,450],[960,400],[960,540],[0,540]],"#b6aa89");
   }
+  // Local details: each part of the reserve has its own ground texture and landmarks.
+  if(type==="osinovayaFreeWalk"){
+    // Wet northern hollow: dark drainage seams and sedge islands.
+    for(let i=0;i<8;i++){
+      const x=35+i*126;
+      r(x,115+(i%3)*8,64,3,"#66877a");
+      r(x+18,122+(i%3)*8,3,18,"#607f6b");
+      r(x+26,116+(i%3)*8,3,24,"#718d70");
+    }
+    // Kame ridges are separated by a shallow saddle.
+    poly([[105,388],[205,355],[330,380],[445,352],[560,386],[690,358],[830,385],[960,360],[960,395],[820,418],[680,392],[545,422],[400,397],[270,420],[130,410]],"#829477");
+    for(let i=0;i<11;i++){const x=115+i*71;r(x,398+(i%3)*5,18,3,"#a8b18e");}
+    // Sandy southern edge, with sparse low vegetation.
+    for(let i=0;i<12;i++){const x=20+i*83;r(x,505+(i%3)*7,34,2,"#e0d1ad");}
+  } else if(type==="osinovayaWetland"){
+    // Shallow pools, reed beds and saturated peat patches.
+    for(let i=0;i<7;i++){
+      const x=55+i*133,y=265+(i%3)*28;
+      r(x,y,78,7,"#6e9388");r(x+8,y+8,55,3,"#b7c9ae");
+      for(let j=0;j<4;j++){r(x+12+j*15,y-20-(j%2)*6,3,24,"#647f63");r(x+8+j*15,y-22-(j%2)*6,10,3,"#a5ad7d");}
+    }
+    poly([[0,448],[120,425],[240,444],[360,416],[510,445],[660,420],[810,448],[960,425],[960,540],[0,540]],"#788f79");
+    for(let i=0;i<9;i++){const x=35+i*112;r(x,465+(i%3)*9,50,5,"#697e6b");}
+  } else if(type==="osinovayaKames"){
+    // Exposed sandy cuts and layered moraine on the hill faces.
+    for(let i=0;i<5;i++){
+      const y=275+i*28;
+      r(170-i*7,y,130+i*12,3,i%2?"#a8b18b":"#c0b994");
+      r(620+i*5,y-35,115-i*5,3,i%2?"#9aaa82":"#c0b994");
+    }
+    poly([[430,430],[470,345],[515,320],[555,350],[585,440]],"#b6a987");
+    for(let i=0;i<8;i++){const x=150+i*91;r(x,445+(i%2)*9,22,4,"#71866b");}
+  } else if(type==="osinovayaLakes"){
+    // Separate shorelines and narrow wet margins around the lake basins.
+    [[160,190,108,48],[420,300,82,38],[690,180,99,44],[780,420,72,32]].forEach(([x,y,rx,ry])=>{
+      ctx.strokeStyle="#b8b28e";ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke();
+    });
+    for(let i=0;i<14;i++){const x=30+i*68;r(x,440+(i%3)*13,3,22,"#6d8767");r(x-4,438+(i%3)*13,11,3,"#a3ad7d");}
+    r(520,360,68,4,"#c6b995");
+  } else if(type==="osinovayaEstate"){
+    // Old regular planting pattern and the remains of a formal garden axis.
+    r(265,162,425,5,"#b9ad8e");r(270,168,5,220,"#8d9479");r(680,168,5,220,"#8d9479");
+    for(let i=0;i<7;i++){const x=300+i*54;r(x,205,3,135,"#596e51");r(x-8,238,18,3,"#b2b18c");}
+    r(380,320,200,5,"#c9bd9e");r(450,305,55,4,"#d8ceb2");
+    for(let i=0;i<6;i++)r(335+i*49,370+(i%2)*9,20,3,"#9c9b79");
+  } else if(type==="osinovayaSouth"){
+    // Dry sandy clearing, heather-like low growth and scattered young pines.
+    poly([[0,450],[170,425],[330,455],[500,430],[680,458],[820,430],[960,448],[960,540],[0,540]],"#cbbb96");
+    for(let i=0;i<18;i++){
+      const x=18+i*54,y=390+(i%4)*19;
+      r(x,y,24,4,i%2?"#8e9a70":"#a6a47b");
+      r(x+7,y-12,3,14,"#71866a");
+    }
+    for(let i=0;i<8;i++){const x=65+i*121;r(x,465+(i%3)*8,5,24,"#6e7657");r(x-9,458+(i%3)*8,18,4,"#87936c");}
+  }
   for(let i=0;i<18;i++)r((i*83)%950,35+(i*61)%470,2,2,"#e8eee1");
 }
 
