@@ -40,7 +40,7 @@ function showDepartureChoice(code) {
       <button class="choice" data-start="local"><span>01</span><b>Я ЖИВУ В САНКТ-ПЕТЕРБУРГЕ</b><small>Начать от станции метро</small></button>
       <button class="choice" data-start="visitor"><span>02</span><b>Я ПРИЕХАЛ(А) ИЗ ДРУГОГО ГОРОДА</b><small>Начать от Московского вокзала</small></button>
     </div>
-    <button class="choice" data-start="ground-parnas" ${code==="001"?"":"hidden"}><span>03</span><b>Я НАХОЖУСЬ В РАЙОНЕ ПАРНАСА</b><small>Без метро · начать с ближайшей дороги</small></button>
+    <button class="choice" data-start="ground-parnas" ${code==="001"||code==="893"?"":"hidden"}><span>03</span><b>Я НАХОЖУСЬ В РАЙОНЕ ПАРНАСА</b><small>Без метро · начать с ближайшей дороги</small></button>
     <p class="hint">АРХИВ ПОМНИТ НЕ ВСЕ ДОРОГИ. НЕКОТОРЫЕ НАЧИНАЮТСЯ ПРЯМО У ДОМА.</p>`;
   entry.append(panel);
   panel.querySelector('[data-start="local"]').addEventListener("click", () => showStationChoice(code));
