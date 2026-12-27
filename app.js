@@ -2302,9 +2302,9 @@ drawPixelScene = function(ctx,type,label) {
     noteTitle.textContent=object.title;
     noteText.textContent=object.text;
     notePanel.hidden=false;
-    message.textContent="НАЙДЕНА ЗАМЕТКА // "+object.title;
+    message.textContent="ОСМОТРЕН ОБЪЕКТ // "+object.title;
     message.classList.add("is-active");
-    inspectButton.textContent="ПРОЧИТАТЬ ЗАМЕТКУ";
+    inspectButton.textContent="ОСМОТРЕТЬ ОБЪЕКТ";
   }
   inspectButton.addEventListener("click",()=>inspectObject(activeObject));
 
