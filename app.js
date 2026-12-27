@@ -1938,13 +1938,16 @@ function startShuvalovskyFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"shuvalovskyFreeWalk","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>{
+  const exit=document.createElement("button");
+  exit.type="button";exit.className="text-button park-exit";exit.textContent="ЗАВЕРШИТЬ ПРОГУЛКУ";
+  panel.querySelector(".game-frame").after(exit);
+  exit.addEventListener("click",()=>{
     if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
+    exit.remove();
     panel.innerHTML='<p class="eyebrow">ШУВАЛОВСКИЙ ПАРК // ВЫХОД</p><h2>АЛЛЕИ<br><em>ОСТАНУТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открытке. Парк не закрывается.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
     panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
   });
 }
-
 function startParkApproach(code,start){
   // The park entrance is part of the walk, not a separate static screen.
   startShuvalovskyFreeWalk(code,start);
@@ -2161,7 +2164,8 @@ drawPixelScene = function(ctx,type,label) {
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
   const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk"||type==="osinovayaFreeWalk";
   const panel=canvas.closest(".journey-panel");
-  frame.classList.toggle("forest-awake",worldColorUnlocked);
+  if(freeRoam){const actions=panel.querySelector(".scene-actions");if(actions)actions.hidden=true;}
+  frame.classList.toggle("forest-awake",worldColorUnlocked||freeRoam);
   if(type.startsWith("shuvalovsky")) drawShuvalovskyZone(ctx,type);
   if(type.startsWith("osinovaya")) drawOsinovayaZone(ctx,type);
   let background=ctx.getImageData(0,0,canvas.width,canvas.height);
@@ -2232,7 +2236,7 @@ drawPixelScene = function(ctx,type,label) {
       {id:"ticket",x:180,y:370,marker:"БИЛЕТ",title:"БИЛЕТ НА ПОЛУ",text:"На билете нет ни слова. В бумагу вдавлена крошечная сосновая иголка, словно закладка."}
     ],
     courtyard:[
-      {id:"noticeboard",x:155,y:275,marker:"ПОСАДКА",title:"ДОСКА ОБЪЯВЛЕНИЙ",text:"На доске объявления о ремонте, потерянных ключах и собрании, которое состоится завтра."}
+      {id:"noticeboard",x:155,y:275,marker:"ОБЪЯВЛЕНИЯ",title:"ДОСКА ОБЪЯВЛЕНИЙ",text:"На доске объявления о ремонте, потерянных ключах и собрании, которое состоится завтра."}
     ],
     parkedge:[
       {id:"fence",x:270,y:285,marker:"ЗНАК",title:"РЖАВЫЙ УКАЗАТЕЛЬ",text:"Краска облупилась. Остались только три слова: «НЕ СХОДИТЕ С ТРОПЫ»."}
@@ -2515,13 +2519,9 @@ drawPixelScene = function(ctx,type,label) {
       if(discoveredHere.has(object.id)) return;
       const pulse=.5+Math.sin(ambience*.08+index)*.5;
       ctx.save();ctx.translate(Math.round(object.x),Math.round(object.y));
-      // Neutral glitch halo makes optional artifacts legible without turning the whole scene into a beacon.
-      ctx.fillStyle="rgba(220,228,220,"+(.12+pulse*.13)+")";ctx.fillRect(-24,-27,48,42);
-      ctx.fillStyle="rgba(183,243,75,"+(.12+pulse*.18)+")";ctx.fillRect(-20,-24,40,36);
-      ctx.fillStyle="rgba(220,228,220,"+(.18+pulse*.16)+")";
-      ctx.fillRect(-27,-18,5,2);ctx.fillRect(22,-8,6,2);ctx.fillRect(-19,18,8,2);
-      ctx.fillStyle="rgba(183,243,75,"+(.24+pulse*.2)+")";
-      ctx.fillRect(-23,-22,3,7);ctx.fillRect(20,8,4,5);ctx.fillRect(-5,22,12,2);
+      // Interactive objects get a quiet ground shadow; glitches belong to anomalies, not every UI target.
+      ctx.fillStyle="rgba(12,20,15,"+(.18+pulse*.08)+")";ctx.fillRect(-18,15,36,5);
+      ctx.fillStyle="rgba(226,232,218,.32)";ctx.fillRect(-17,-18,34,2);
       const kind=object.kind||"sign";
       if(kind==="mailbox"){ctx.fillStyle="#26392d";ctx.fillRect(-13,-12,26,22);ctx.fillStyle="#a5b99c";ctx.fillRect(-10,-9,20,4);ctx.fillStyle="#b7f34b";ctx.fillRect(-3,-17,6,5);ctx.fillRect(7,-3,3,3);}
       else if(kind==="jar"){ctx.fillStyle="#9db49a";ctx.fillRect(-9,-14,18,23);ctx.fillStyle="#d4d8b3";ctx.fillRect(-8,-18,16,5);ctx.fillStyle="#b7f34b";ctx.fillRect(-5,-7,10,7);}
