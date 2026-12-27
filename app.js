@@ -1233,6 +1233,38 @@ function drawPixelScene(ctx,type,label) {
     poly([[0,280],[170,250],[340,290],[520,245],[700,275],[850,240],[960,260],[960,330],[0,330]],"#8eaa9c");
     for(let i=0;i<14;i++){const x=i*72;rect(x,355+(i%4)*28,28,3,"#b9a77f");}
     for(let i=0;i<6;i++)tree(60+i*165,270+(i%2)*18,.58,"#41674b");
+  } else if(type==="komarovoFreeWalk"||type==="komarovoVillaFree"||type==="komarovoForestFree"||type==="komarovoLittorinaFree"||type==="komarovoDunesFree"||type==="komarovoShoreFree"){
+    // Small-scale coastal details distinguish the forest, old shore terraces and open beach.
+    if(type==="komarovoFreeWalk"){
+      // A sequence of pine shade, old sandy road and the first open water.
+      for(let i=0;i<8;i++){const x=18+i*27;rect(x,305+(i%3)*16,5,28,"#7f8e6d");rect(x-8,312+(i%3)*16,20,3,"#a4a77b");}
+      rect(430,0,6,540,"#887d61");rect(438,0,3,540,"#d4c29c");
+      for(let i=0;i<10;i++){const x=755+i*19;rect(x,195+(i%4)*19,22,2,"#dce4d1");}
+    } else if(type==="komarovoVillaFree"){
+      // Villa park boundary, trimmed planting and the pond's stone rim.
+      ctx.strokeStyle="#b6ad91";ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(255,285,158,96,0,0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<6;i++){rect(475+i*53,170+(i%2)*18,4,66,"#9e9a7b");rect(467+i*53,167+(i%2)*18,18,4,"#c9bd9d");}
+      rect(100,470,760,5,"#c8b994");rect(100,478,760,3,"#8c9877");
+    } else if(type==="komarovoForestFree"){
+      // Dense pine understory, root shadows and a narrow forest track.
+      poly([[400,540],[454,340],[493,325],[550,540]],"#b8aa87");
+      poly([[0,475],[150,440],[280,468],[420,440],[560,475],[720,445],[960,475],[960,540],[0,540]],"#506b50");
+      for(let i=0;i<22;i++){const x=i*45;rect(x,420+(i%4)*17,20,3,i%2?"#718566":"#3f5b43");}
+    } else if(type==="komarovoLittorinaFree"){
+      // A visible old shoreline terrace and pale shell/sand bands.
+      poly([[0,185],[270,205],[475,260],[660,350],[820,430],[960,450],[960,475],[790,455],[640,380],[450,295],[250,235],[0,215]],"#b7aa88");
+      for(let i=0;i<12;i++){const x=610+i*27,y=300+i*12;rect(x,y,18,3,"#ded2b1");}
+      for(let i=0;i<7;i++){const x=80+i*47;rect(x,120+(i%3)*22,4,28,"#506c4e");}
+    } else if(type==="komarovoDunesFree"){
+      // Wind-shaped dune crests and separate grass clumps.
+      for(let i=0;i<5;i++){const y=320+i*34;poly([[0,y+18],[180,y-8],[360,y+12],[540,y-18],[760,y+8],[960,y-5],[960,y+8],[760,y+25],[540,y],[360,y+30],[180,y+8],[0,y+30]],i%2?"#e2d2aa":"#c3b28b");}
+      for(let i=0;i<18;i++){const x=18+i*53,y=280+(i%5)*24;rect(x,y,3,24,"#657e5c");rect(x-6,y-2,14,3,"#87956a");}
+    } else if(type==="komarovoShoreFree"){
+      // Fine wet-sand bands and a long shallow-water line.
+      for(let i=0;i<7;i++){const y=325+i*25;rect(0,y,960,2,i%2?"#b9b08f":"#e0d1ad");}
+      rect(0,297,960,4,"#c4d5c9");rect(0,304,960,2,"#547f80");
+      for(let i=0;i<11;i++){const x=45+i*88;rect(x,345+(i%3)*21,24,2,"#9f9878");}
+    }
   } else if(type==="busstop"){
     rect(0,0,w,h,"#26372d");rect(0,0,w,245,"#35483d");
     for(let i=0;i<8;i++){
