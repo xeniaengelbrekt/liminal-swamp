@@ -40,9 +40,15 @@ function showDepartureChoice(code) {
       <button class="choice" data-start="local"><span>01</span><b>Я ЖИВУ В САНКТ-ПЕТЕРБУРГЕ</b><small>Начать от станции метро</small></button>
       <button class="choice" data-start="visitor"><span>02</span><b>Я ПРИЕХАЛ(А) ИЗ ДРУГОГО ГОРОДА</b><small>Начать от Московского вокзала</small></button>
     </div>
-    <p class="hint">АРХИВ ЗНАЕТ ДОРОГУ. ВАМ ОСТАЁТСЯ ТОЛЬКО ИДТИ ПО МАРШРУТУ.</p>`;
+    <button class="choice" data-start="ground-parnas" ${code==="001"?"":"hidden"}><span>03</span><b>Я НАХОЖУСЬ В РАЙОНЕ ПАРНАСА</b><small>Без метро · начать с ближайшей дороги</small></button>
+    <p class="hint">АРХИВ ПОМНИТ НЕ ВСЕ ДОРОГИ. НЕКОТОРЫЕ НАЧИНАЮТСЯ ПРЯМО У ДОМА.</p>`;
   entry.append(panel);
   panel.querySelector('[data-start="local"]').addEventListener("click", () => showStationChoice(code));
+  const groundParnas=panel.querySelector('[data-start="ground-parnas"]');
+  if(groundParnas) groundParnas.addEventListener("click",()=>{
+    selectedRouteAccess="parnas";
+    showRouteIntro(code,"РАЙОН ПАРНАСА",[]);
+  });
   panel.querySelector('[data-start="visitor"]').addEventListener("click", () => {
     if(code==="052"){
       selectedOriginStation="МОСКОВСКИЙ ВОКЗАЛ";
@@ -135,7 +141,7 @@ function locationRoute(code){
   }
   if(code==="001"||code==="893"){
     const hubs={
-      parnas:{metroTarget:{lineId:"2",station:"Parnas"},afterMetro:"busstop"},
+      parnas:{groundStart:true,afterMetro:"busstop"},
       prosveshcheniya:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"busstop"},
       ozerki:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"busstop"}
     };
@@ -353,7 +359,7 @@ function showRouteIntro(code,start,itinerary) {
     ? '<span>ЛИНИЯ</span><b>'+line.name+'</b><span>БЛИЖАЙШАЯ ОСТАНОВКА</span><b>'+firstConnection+'</b>'
     : '<span>СЛЕДУЮЩИЙ ЭТАП</span><b>'+firstConnection+'</b>';
   const startLabel=start==="МОСКОВСКИЙ ВОКЗАЛ"?"МОСКОВСКИЙ ВОКЗАЛ":displayStation(start);
-  const startAction=firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
+  const startAction=route.groundStart?"ИДТИ К ОСТАНОВКЕ ↗":firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
   panel.innerHTML='<p class="eyebrow">МАРШРУТ ГОТОВ // ЗАПИСЬ № '+code+'</p><h2>ИДИТЕ ПО<br><em>МАРШРУТУ.</em></h2><p class="journey-copy">Место назначения останется скрытым до финала. Подсказки будут появляться по мере движения.</p><div class="route-ticket"><span>ТОЧКА СТАРТА</span><b>'+startLabel+'</b>'+routeDetails+'<p class="route-note">На пересадках появятся отдельные указатели. Промежуточные станции проходите, не выходя из поезда.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>startMetroEntrance(code,start,itinerary));
 }
@@ -1327,8 +1333,9 @@ function startMetroEntrance(code,start,itinerary){
   }
   const hasMetroRide=itinerary.some(item=>item.type==="ride"&&item.stops.length>0);
   if(!hasMetroRide){
-    const accessType=locationRoute(code).afterMetro;
-    if(accessType==="walk"||accessType==="pargolovoParnas") startStreet(code,start);
+    const route=locationRoute(code);
+    const accessType=route.afterMetro;
+    if(route.groundStart||accessType==="walk"||accessType==="pargolovoParnas") startStreet(code,start);
     else startMetroExit(code,start);
     return;
   }
@@ -1623,14 +1630,14 @@ function startBusStopScene(code,start,access){
   const config=busStopConfig(code,access);
   const panel=document.querySelector(".journey-panel");
   const title="ОЖИДАНИЕ<br><em>ТРАНСПОРТА.</em>";
-  const copy="Остановка: "+config.stop+". Транспорт подъезжает один за другим. Сверяйте только номер маршрута: некоторые автобусы здесь не подходят.";
+  const copy="Остановка осталась позади города. Автобусы будут подъезжать один за другим: один знает дорогу, другой увезёт туда, где этой записи нет.";
   const ctx=sceneShell(panel,"ОЖИДАНИЕ ТРАНСПОРТА // "+config.stop,title,copy,"metro-scene",config.stop,"СЕСТЬ В ПОДХОДЯЩИЙ ТРАНСПОРТ");
   drawPixelScene(ctx,"busstop",JSON.stringify(config.buses));
   const frame=panel.querySelector(".game-frame");
   const status=document.createElement("p");
   status.className="bus-stop-status";
   status.setAttribute("aria-live","polite");
-  status.textContent="ЛЯГУШКА ОСТАЛАСЬ У ЗНАКА // ДОЖДИТЕСЬ РЕЙСА, КОТОРЫЙ ЗНАЕТ ЭТУ ДОРОГУ.";
+  status.textContent="ЛЯГУШКА ЖДЁТ // НЕ КАЖДЫЙ АВТОБУС ЗНАЕТ, КУДА ВАМ НУЖНО.";
   frame.querySelector(".game-hud").after(status);
   if(code==="893"&&access==="parnas"){
     const walk=document.createElement("button");
@@ -1641,7 +1648,7 @@ function startBusStopScene(code,start,access){
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     const bus=JSON.parse(ctx.canvas.dataset.busStopCurrent||"null");
     if(!bus||!bus.valid)return;
-    const label=bus.kind+" № "+bus.number+" · "+bus.destination;
+    const label=bus.valid?"АВТОБУС · ЭТА ДОРОГА":"АВТОБУС · NO WAY";
     const after=code==="001"
       ?()=>startOsinovayaArrival(code,start)
       :code==="893"
@@ -2512,7 +2519,7 @@ drawPixelScene = function(ctx,type,label) {
   function drawFrog() {
     ctx.putImageData(background,0,0);
     ambience++;
-    if(type==="street"||type==="forest"){
+    if(type==="street"||type==="forest"||type==="busstop"){
       const season=journeyClock.season||"winter";
       if(season==="winter"){
         ctx.fillStyle="rgba(239,246,250,.78)";
@@ -2616,9 +2623,9 @@ drawPixelScene = function(ctx,type,label) {
       ctx.fillStyle="#263b30";ctx.fillRect(busX+15,309,172,46);
       for(let i=0;i<4;i++){ctx.fillStyle="#a9c2b1";ctx.fillRect(busX+21+i*40,315,31,31);}
       ctx.fillStyle="#17231d";ctx.fillRect(busX+195,309,48,69);
-      ctx.fillStyle="#b7f34b";ctx.fillRect(busX+201,315,36,22);
-      ctx.fillStyle="#17231d";ctx.font="bold 13px monospace";ctx.textAlign="center";ctx.fillText(String(bus.number),busX+219,331);
-      ctx.fillStyle="#18231d";ctx.font="bold 9px monospace";ctx.fillText("МАРШРУТ",busX+129,302);ctx.textAlign="left";
+      ctx.fillStyle=bus.valid?"#b7f34b":"#b98d87";ctx.fillRect(busX+201,315,36,22);
+      ctx.fillStyle="#17231d";ctx.font="bold 10px monospace";ctx.textAlign="center";ctx.fillText(bus.valid?"THIS WAY":"NO WAY",busX+219,330);
+      ctx.fillStyle="#18231d";ctx.font="bold 9px monospace";ctx.fillText("БЕЗ НОМЕРА",busX+129,302);ctx.textAlign="left";
       ctx.fillStyle="#111a14";ctx.fillRect(busX+29,377,42,18);ctx.fillRect(busX+190,377,42,18);
       ctx.fillStyle="#8a9b8e";ctx.fillRect(busX+34,380,32,12);ctx.fillRect(busX+195,380,32,12);
       if(ready){ctx.fillStyle="#b7f34b";ctx.fillRect(busX+195,350,48,4);ctx.fillStyle="#f1f3e8";ctx.font="bold 10px monospace";ctx.fillText("ОСТАНОВКА",busX+130,270);}
@@ -2775,8 +2782,10 @@ drawPixelScene = function(ctx,type,label) {
     applyTimeOfDayTint(ctx);
 
     const happy=worldColorUnlocked;
-    const bob=pressed.size&&Math.sin(walking)>.2?2:0;
-    const frogY=actor.y-(happy?2:0)+(happy?0:2);
+    const coldWait=type==="busstop"&&(journeyClock.season||"winter")==="winter";
+    const shiver=coldWait?Math.round(Math.sin(ambience*.42)*2):0;
+    const bob=(pressed.size&&Math.sin(walking)>.2?2:0)+shiver;
+    const frogY=actor.y-(happy?2:0)+(happy?0:2)+shiver;
     ctx.fillStyle="rgba(8,18,12,.42)";
     ctx.fillRect(actor.x+2,actor.y+31,34,7);
     // Layered 16-bit frog sprite with a small travel pack and clustered highlights.
@@ -2803,6 +2812,11 @@ drawPixelScene = function(ctx,type,label) {
     ctx.fillStyle="#91c34a";ctx.fillRect(actor.x-2,frogY+23+bob,10,7);ctx.fillRect(actor.x+28,frogY+23+bob,10,7);
     ctx.fillStyle="#c2e17b";ctx.fillRect(actor.x,frogY+24+bob,5,2);ctx.fillRect(actor.x+31,frogY+24+bob,5,2);
     if(happy){ctx.fillStyle="rgba(211,244,153,.82)";ctx.fillRect(actor.x+3,frogY+17+bob,4,3);ctx.fillRect(actor.x+29,frogY+17+bob,4,3);}
+    if(coldWait){
+      ctx.fillStyle="#b8cbd0";ctx.fillRect(actor.x+8,frogY+13+bob,22,4);ctx.fillRect(actor.x+24,frogY+16+bob,5,8);
+      ctx.fillStyle="#e4edf0";ctx.fillRect(actor.x+3,frogY-7+bob,3,3);ctx.fillRect(actor.x+28,frogY-8+bob,3,3);
+      if(Math.sin(ambience*.19)>0.72){ctx.fillStyle="#e4edf0";ctx.fillRect(actor.x+38,frogY+4+bob,3,3);}
+    }
 
   }
 
@@ -2863,12 +2877,12 @@ drawPixelScene = function(ctx,type,label) {
     const busStopValid=type!=="busstop"||!!(busStopCurrent&&busStopCurrent.valid);
     const canProceed=freeRoam||(nearGoal&&trainReady&&metroDoorsReady&&busReady&&railReady&&busStopReady&&busStopValid);
     nextButton.disabled=!canProceed;
-    nextButton.textContent=canProceed?originalButtonText:type==="busstop"?"НОМЕР РЕЙСА ДОЛЖЕН СОВПАСТЬ // ОСТАНОВКА ПОКА НЕ ОТПУСКАЕТ.":"МЕЖА ЕЩЁ НЕ ДОСТИГНУТА // СДЕЛАЙТЕ ЕЩЁ НЕСКОЛЬКО ШАГОВ.";
+    nextButton.textContent=canProceed?originalButtonText:type==="busstop"?(busStopReady&&busStopCurrent&&!busStopCurrent.valid?"NO WAY // ЭТОТ АВТОБУС УЕДЕТ В ДРУГОЕ МЕСТО":"АВТОБУС ЕЩЁ НЕ ПОДОШЁЛ"):"МЕЖА ЕЩЁ НЕ ДОСТИГНУТА // СДЕЛАЙТЕ ЕЩЁ НЕСКОЛЬКО ШАГОВ.";
     if(type==="busstop"){
       const status=frame.querySelector(".bus-stop-status");
       if(status&&busStopCurrent)status.textContent=busStopReady
-        ?(busStopCurrent.valid?"ЭТОТ РЕЙС · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · E — ВОЙТИ":"НЕ ЭТОТ РЕЙС · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · ПРОПУСТИТЕ ЕГО")
-        :"СЛЕДУЮЩИЙ РЕЙС · "+busStopCurrent.kind+" № "+busStopCurrent.number+" → "+busStopCurrent.destination;
+        ?(busStopCurrent.valid?"ЭТОТ АВТОБУС ЗНАЕТ ДОРОГУ // E — ВОЙТИ":"NO WAY // ЭТОТ АВТОБУС УЕДЕТ В ДРУГОЕ МЕСТО")
+        :"ИЗДАЛЕКА ПОДХОДИТ СЛЕДУЮЩИЙ АВТОБУС // ПОКА НЕЯСНО, КУДА ОН ИДЁТ.";
     }
     if(activeObject){
       message.textContent="РЯДОМ ЕСТЬ ЗАПИСЬ // E — ПРОЧИТАТЬ, ESC — ЗАКРЫТЬ.";
@@ -2915,7 +2929,7 @@ drawPixelScene = function(ctx,type,label) {
     controls.remove();
     inspectButton.remove();
     notePanel.remove();
-    traceCounter.remove();
+    // Collection counter is intentionally absent in free-walk mode.
   };
 };
 
