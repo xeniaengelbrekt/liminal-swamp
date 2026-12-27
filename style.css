@@ -1563,3 +1563,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .scene-actions .start-button,
   .scene-actions #scene-next { transition:none; }
 }
+
+
+/* Pixel-art rendering: keep the authored canvas pixels crisp on high-DPI screens. */
+.game-frame canvas,
+.crt-screen canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -ms-interpolation-mode: nearest-neighbor;
+}
