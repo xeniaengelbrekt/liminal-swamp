@@ -359,9 +359,13 @@ function showRouteIntro(code,start,itinerary) {
     ? '<span>ЛИНИЯ</span><b>'+line.name+'</b><span>БЛИЖАЙШАЯ ОСТАНОВКА</span><b>'+firstConnection+'</b>'
     : '<span>СЛЕДУЮЩИЙ ЭТАП</span><b>'+firstConnection+'</b>';
   const startLabel=start==="МОСКОВСКИЙ ВОКЗАЛ"?"МОСКОВСКИЙ ВОКЗАЛ":displayStation(start);
-  const startAction=code==="893"&&selectedRouteAccess==="prosveshcheniya"?"ИДТИ К АВТОБУСНОЙ ОСТАНОВКЕ ↗":route.afterMetro==="walk"?"ИДТИ ПЕШКОМ В ПАРК ↗":route.groundStart?"ИДТИ К ОСТАНОВКЕ ↗":firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
+  const startAction=code==="893"&&selectedRouteAccess==="parnas"?"НАЧАТЬ ПЕШИЙ ПУТЬ ↗":code==="893"&&selectedRouteAccess==="prosveshcheniya"?"ИДТИ К АВТОБУСНОЙ ОСТАНОВКЕ ↗":route.afterMetro==="walk"?"ИДТИ ПЕШКОМ В ПАРК ↗":route.groundStart?"ИДТИ К ОСТАНОВКЕ ↗":firstRide?"ВОЙТИ В МЕТРО ↗":"ОТКРЫТЬ ПУТЬ ↗";
   panel.innerHTML='<p class="eyebrow">МАРШРУТ ГОТОВ // ЗАПИСЬ № '+code+'</p><h2>ИДИТЕ ПО<br><em>МАРШРУТУ.</em></h2><p class="journey-copy">Место назначения останется скрытым до финала. Подсказки будут появляться по мере движения.</p><div class="route-ticket"><span>ТОЧКА СТАРТА</span><b>'+startLabel+'</b>'+routeDetails+'<p class="route-note">На пересадках появятся отдельные указатели. Промежуточные станции проходите, не выходя из поезда.</p></div><button class="start-button" id="begin-game">'+startAction+'</button>';
   panel.querySelector("#begin-game").addEventListener("click",()=>{
+    if(code==="893"&&selectedRouteAccess==="parnas"){
+      startShuvalovskyWalk(code,start);
+      return;
+    }
     if(code==="893"&&selectedRouteAccess==="prosveshcheniya"){
       startBusStopScene(code,start,"prosveshcheniya");
       return;
@@ -1683,9 +1687,16 @@ function startBusScene(code,start,onComplete=null,routeLabel="АВТОБУС · 
 function startShuvalovskyWalk(code,start){
   if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ПАРНАС // ПЕШИЙ ПУТЬ","КВАРТАЛЫ<br><em>ОСТАЮТСЯ ПОЗАДИ.</em>","Длинная прогулка от жилого района к парку. Идите вдоль панельных домов, через дворы и дальше по улице. Путь не заканчивается одной кнопкой.","metro-scene","ПЕШКОМ · ПАРНАС → ШУВАЛОВСКИЙ ПАРК","");
+  const ctx=sceneShell(panel,"ПАРНАС // ПЕШКОМ К ПАРКУ","ДВОРЫ<br><em>НЕ ЗАКАНЧИВАЮТСЯ СРАЗУ.</em>","От района Парнаса начинается длинная прогулка. Можно идти вдоль панельных домов, сворачивать во дворы и возвращаться к улице. Впереди постепенно появляется зелёная полоса парка.","metro-scene","ПЕШКОМ · ПАРНАС → ШУВАЛОВСКИЙ ПАРК","");
   drawPixelScene(ctx,"courtyard","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
+  const leave=document.createElement("button");
+  leave.type="button";leave.className="text-button";leave.textContent="ЗАВЕРШИТЬ ПУТЬ";
+  panel.querySelector(".game-frame").after(leave);
+  leave.addEventListener("click",()=>{
+    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
+    panel.innerHTML='<p class="eyebrow">ПАРНАС // ВЫХОД</p><h2>ДОРОГА<br><em>ОСТАЛАСЬ ЗДЕСЬ.</em></h2><p class="journey-copy">Прогулку можно закончить в любой момент.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
+    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+  });
 }
 
 function startOsinovayaFreeWalk(code,start){
