@@ -2007,7 +2007,7 @@ function startKomarovoWalk(code,start){
 
 function startKomarovskyFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"КОМАРОВСКИЙ БЕРЕГ // СВОБОДНАЯ ПРОГУЛКА","МЕЖДУ<br><em>ЛЕСОМ И ВОДОЙ.</em>","Экотропа осталась позади как одна из возможных линий. Здесь можно гулять в своём темпе, возвращаться, останавливаться у воды или идти дальше. Ничего не нужно собирать и никуда обязательно приходить.","metro-scene","КОМАРОВСКИЙ БЕРЕГ · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
+  const ctx=sceneShell(panel,"КОМАРОВСКИЙ БЕРЕГ // СВОБОДНАЯ ПРОГУЛКА","МЕЖДУ<br><em>ЛЕСОМ И ВОДОЙ.</em>","Экотропа осталась позади как одна из возможных линий. Здесь можно гулять в своём темпе, возвращаться, останавливаться у воды или идти дальше. Ничего не нужно собирать и никуда обязательно приходить.","metro-scene","КОМАРОВСКИЙ БЕРЕГ · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"komarovoFreeWalk","");
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
@@ -2337,11 +2337,7 @@ drawPixelScene = function(ctx,type,label) {
   const noteText=notePanel.querySelector("p");
   notePanel.querySelector(".field-note-close").addEventListener("click",()=>notePanel.hidden=true);
 
-  const traceCounter=document.createElement("p");
-  traceCounter.className="trace-counter";
-  traceCounter.textContent="НАХОДКИ В ЭТОЙ СЦЕНЕ // 0";
-  traceCounter.hidden=freeRoam;
-  frame.append(traceCounter);
+  // No collection counter: the walk is intentionally unscored and non-collectible.
 
   const clampActor=()=>{
     actor.x=Math.max(16,Math.min(canvas.width-48,actor.x));
@@ -2848,7 +2844,7 @@ drawPixelScene = function(ctx,type,label) {
       inspectButton.textContent="ПРИБЛИЗИТЬСЯ К ЗАПИСИ // "+activeObject.marker;
       message.textContent="РЯДОМ ЧТО-ТО ОСТАЛОСЬ // E — ОСМОТРЕТЬ ИЛИ КОСНУТЬСЯ КНОПКИ.";
     } else {
-      inspectButton.textContent="ОСМОТРЕТЬ ОБЪЕКТ";
+      inspectButton.textContent="ОСМОТРЕТЬ РЯДОМ";
     }
     const trainReady=type!=="platform"||ambience>=165;
     if(type==="train"&&nearGoal) doorProgress=Math.min(1,doorProgress+.06);
