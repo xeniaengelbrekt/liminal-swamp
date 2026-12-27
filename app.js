@@ -1994,6 +1994,59 @@ function drawShuvalovskyZone(ctx,type){
   for(let i=0;i<18;i++)r((i*83)%950,90+(i*61)%350,2,2,"#e8eee1");
 }
 
+
+/* Top-down winter map: layout follows the documented historic park plan.
+   Star district and round pond are west of Parnassus; Tufa avenue runs north;
+   Old and New Parnassus face each other; Napoleon ponds form the New Parnassus axis. */
+drawShuvalovskyZone = function(ctx,type){
+  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+  const ellipse=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();};
+  const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();};
+  const line=(pts,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();};
+  r(0,0,960,540,"#b8d2bb");
+  // Snow-covered woodland is mottled, not a flat green or monochrome field.
+  for(let i=0;i<34;i++){const x=(i*173+31)%960,y=(i*97+21)%540;r(x,y,18+(i%4)*8,10+(i%3)*5,i%3===0?"#c8d9c6":i%3===1?"#a8c5aa":"#b5ceb2");}
+  // Park edge and surrounding urban fabric, kept separate from the playable green.
+  r(0,0,960,28,"#91aeb5");r(0,512,960,28,"#91aeb5");
+  for(let i=0;i<10;i++){r(i*101+8,4,58,18,"#c6cfc2");r(i*101+8,518,64,16,"#c6cfc2");}
+  // Star district: central round pond, eight low hills and ten radial avenues.
+  const cx=365,cy=302;
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;ellipse(cx+Math.cos(a)*170,cy+Math.sin(a)*135,42,30,"#8eae88");ellipse(cx+Math.cos(a)*170,cy+Math.sin(a)*135,30,18,"#a9c5a1");}
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;line([[cx+Math.cos(a)*47,cy+Math.sin(a)*35],[cx+Math.cos(a)*195,cy+Math.sin(a)*153]],"#e8dfc7",14);line([[cx+Math.cos(a)*47,cy+Math.sin(a)*35],[cx+Math.cos(a)*195,cy+Math.sin(a)*153]],"#f4efdf",5);}
+  ellipse(cx,cy,57,45,"#607f85");ellipse(cx,cy,48,36,"#78a9ad");ellipse(cx-10,cy-7,17,5,"#b5d7d0");
+  // The northern central avenue passes through the Tufa Arch.
+  line([[365,257],[365,205],[365,160],[365,116]],"#e8dfc7",18);
+  line([[365,257],[365,205],[365,160],[365,116]],"#f4efdf",6);
+  // Tufa arch, as a small stone crossing on the north axis.
+  r(330,112,12,34,"#8d8874");r(388,112,12,34,"#8d8874");r(330,106,70,10,"#c1b69b");r(347,120,36,26,"#b8d2bb");
+  // Old and New Parnassus face one another and connect by a straight avenue.
+  ellipse(165,180,76,48,"#789a78");ellipse(165,180,59,34,"#a6c39b");
+  ellipse(570,160,82,54,"#739675");ellipse(570,160,62,38,"#a7c39d");
+  line([[241,180],[365,170],[488,160]],"#e8dfc7",17);line([[241,180],[365,170],[488,160]],"#f4efdf",5);
+  // Napoleon pond axis: two distinct ponds below New Parnassus.
+  ellipse(575,260,43,23,"#5d858b");ellipse(575,260,35,16,"#80b3b5");
+  ellipse(635,350,55,31,"#557f86");ellipse(635,350,46,23,"#79a9ad");
+  line([[570,214],[575,237],[575,283],[605,318],[635,319]],"#e8dfc7",13);
+  // Palace district and the historic river are on the southern/eastern side.
+  poly([[700,385],[740,365],[790,375],[825,410],[810,470],[755,480],[710,445]],"#9ab58f");
+  r(730,400,86,42,"#b7c4b1");r(741,390,64,12,"#d7d4c0");r(746,411,8,25,"#627d6d");r(767,411,8,25,"#627d6d");r(788,411,8,25,"#627d6d");
+  line([[860,35],[830,105],[850,170],[820,235],[850,300],[820,370],[855,510]],"#6c9da0",18);
+  line([[860,35],[830,105],[850,170],[820,235],[850,300],[820,370],[855,510]],"#9bc5bd",7);
+  // Tree groups are irregular pixel clusters; no repeated triangle silhouettes.
+  const tree=(x,y,scale=1,tone=0)=>{const w=Math.round(24*scale),h=Math.round(19*scale);r(x-w/2+3,y-h/2+3,w,h,"#536f4f");r(x-w/2,y-h/2,w-5,h-5,tone?"#315f43":"#3c7049");r(x-w/2+4,y-h/2+2,w-13,h-11,"#65915c");r(x-w/2+7,y-h/2+1,5,4,"#9fbd83");r(x-2,y+h/2-2,4,7,"#725d48");};
+  for(let i=0;i<110;i++){const x=(i*83+19)%830,y=(i*137+41)%500;if((x-cx)*(x-cx)/26000+(y-cy)*(y-cy)/17000>1 && !(x>530&&x<690&&y>220&&y<385))tree(x,y,.75+(i%4)*.12,i%3===0?1:0);}
+  // Snow banks and small path-side glints.
+  for(let i=0;i<75;i++){const x=(i*127+11)%950,y=(i*71+13)%530;r(x,y,3+(i%3),2,"#f4f6e9");}
+  // The active view is a region of the same geography, not a different invented park.
+  if(type==="shuvalovskyOldParnassus"){r(0,0,960,540,"#b6d0b8");ellipse(260,240,240,170,"#789b78");ellipse(260,240,190,130,"#a7c59d");line([[0,460],[230,300],[440,175],[660,90]],"#e8dfc7",22);for(let i=0;i<35;i++)tree((i*91)%950,(i*67)%520,.85);}
+  if(type==="shuvalovskyNewParnassus"){r(0,0,960,540,"#b6d0b8");ellipse(400,190,260,120,"#789b78");ellipse(400,190,215,85,"#a7c59d");ellipse(565,340,112,53,"#5d858b");ellipse(565,340,96,39,"#80b3b5");ellipse(750,445,130,65,"#557f86");ellipse(750,445,112,50,"#79a9ad");line([[90,410],[400,190],[565,340],[750,445]],"#e8dfc7",20);for(let i=0;i<30;i++)tree((i*101)%950,(i*79)%520,.8);}
+  if(type==="shuvalovskyTufa"){r(0,0,960,540,"#b6d0b8");line([[80,490],[300,330],[480,230],[720,95]],"#e8dfc7",28);r(430,175,25,120,"#8d8874");r(520,175,25,120,"#8d8874");r(430,164,115,15,"#c1b69b");r(455,190,65,104,"#b6d0b8");for(let i=0;i<50;i++)tree((i*79)%950,(i*97)%520,.82);}
+  if(type==="shuvalovskyPalace"){r(0,0,960,540,"#b6d0b8");line([[480,540],[480,320],[480,150]],"#e8dfc7",26);r(310,130,340,185,"#b7c4b1");r(335,110,290,25,"#d7d4c0");for(let i=0;i<7;i++){r(350+i*39,175,16,112,"#657e70");}for(let i=0;i<48;i++)tree((i*91)%950,(i*73)%520,.8);}
+  if(type==="shuvalovskyStarozhilovka"){r(0,0,960,540,"#b6d0b8");line([[0,270],[960,270]],"#6c9da0",44);line([[0,270],[960,270]],"#9bc5bd",26);line([[0,420],[960,420]],"#e8dfc7",18);for(let i=0;i<65;i++)tree((i*83)%950,(i*71)%520,.8);}
+  // Interactive landmarks are placed on the corresponding real compositional features.
+  if(type==="shuvalovskyFreeWalk"){ctx.fillStyle="rgba(183,243,75,.22)";ctx.fillRect(351,286,28,5);}
+};
+
 function startShuvalovskyFreeWalk(code,start){
   if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
   const panel=document.querySelector(".journey-panel");
