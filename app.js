@@ -1635,6 +1635,7 @@ function busStopConfig(code,access){
 
 
 function startBusStopScene(code,start,access){
+  if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
   const config=busStopConfig(code,access);
   const panel=document.querySelector(".journey-panel");
   const title="ОЖИДАНИЕ<br><em>ТРАНСПОРТА.</em>";
@@ -1680,6 +1681,7 @@ function startBusScene(code,start,onComplete=null,routeLabel="АВТОБУС · 
 
 
 function startShuvalovskyWalk(code,start){
+  if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"СЕВЕР ГОРОДА // 04","МЕЖДУ<br><em>НОВЫМИ ДОМАМИ.</em>","Оставьте станцию позади. Идите между высокими жилыми домами, дворами и зимними парковками. Впереди всё больше деревьев.","metro-scene","ПЕШКОМ · ПАРНАС","ПРОЙТИ ЧЕРЕЗ ДВОРЫ");
   drawPixelScene(ctx,"courtyard","");
@@ -1932,6 +1934,7 @@ function drawShuvalovskyZone(ctx,type){
 }
 
 function startShuvalovskyFreeWalk(code,start){
+  if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"shuvalovskyFreeWalk","");
