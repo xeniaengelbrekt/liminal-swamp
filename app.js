@@ -1640,10 +1640,53 @@ function startOsinovayaArrival(code,start){
   panel.querySelector("#scene-next").addEventListener("click",()=>startOsinovayaFreeWalk(code,start));
 }
 
+
+function drawShuvalovskyZone(ctx,type){
+  const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
+  const path=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();};
+  r(0,0,960,540,"#c7d1c4");
+  r(0,0,960,80,"#9eafa2");
+  r(0,440,960,100,"#829b87");
+  // A quiet park ground plane with branching pale paths.
+  ctx.strokeStyle="#d8c9a8";ctx.lineWidth=28;ctx.lineCap="square";ctx.beginPath();
+  if(type==="shuvalovskyFreeWalk"){ctx.moveTo(480,270);ctx.lineTo(480,35);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(170,470);ctx.moveTo(480,270);ctx.lineTo(760,470);}
+  if(type==="shuvalovskyOldParnassus"){ctx.moveTo(480,540);ctx.lineTo(480,310);ctx.moveTo(480,310);ctx.lineTo(220,120);}
+  if(type==="shuvalovskyNewParnassus"){ctx.moveTo(80,400);ctx.lineTo(420,270);ctx.lineTo(760,160);ctx.moveTo(760,160);ctx.lineTo(820,410);}
+  if(type==="shuvalovskyTufa"){ctx.moveTo(60,300);ctx.lineTo(900,300);}
+  if(type==="shuvalovskyPalace"){ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(720,100);}
+  if(type==="shuvalovskyStarozhilovka"){ctx.moveTo(60,210);ctx.lineTo(900,210);}
+  ctx.stroke();
+  const tree=(x,y,s=1)=>{r(x-4*s,y-4*s,8*s,24*s,"#594b38");path([[x,y-65*s],[x-24*s,y-8*s],[x+24*s,y-8*s]],"#31533e");path([[x,y-43*s],[x-29*s,y+2*s],[x+29*s,y+2*s]],"#456b4b");};
+  if(type==="shuvalovskyFreeWalk"){
+    ctx.fillStyle="#729891";ctx.beginPath();ctx.ellipse(480,270,82,55,0,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<16;i++)tree(80+i*52,420+(i%3)*22,.8);
+    path([[90,220],[140,105],[225,115],[270,230],[245,270],[110,270]],"#70896f");
+    path([[650,220],[710,90],[800,100],[850,220],[820,270],[675,270]],"#70896f");
+  } else if(type==="shuvalovskyOldParnassus"){
+    path([[150,420],[235,125],[340,110],[455,420]],"#627d68");path([[205,385],[260,165],[325,160],[400,385]],"#91a583");
+    for(let i=0;i<12;i++)tree(80+i*68,450,.85);
+  } else if(type==="shuvalovskyNewParnassus"){
+    path([[360,390],[560,105],[740,95],[900,390]],"#607b66");path([[470,360],[610,150],[725,145],[820,360]],"#91a583");
+    [[650,405,78,28],[790,465,58,22]].forEach(([x,y,rx,ry])=>{ctx.fillStyle="#6f9693";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();});
+  } else if(type==="shuvalovskyTufa"){
+    for(let i=0;i<16;i++)tree(30+i*60,440,.75);
+    r(410,180,28,150,"#8d8775");r(525,180,28,150,"#8d8775");r(410,170,143,20,"#b4aa91");r(440,205,83,125,"#c7d1c4");
+  } else if(type==="shuvalovskyPalace"){
+    for(let i=0;i<14;i++)tree(50+i*65,430,.8);
+    r(340,170,280,190,"#687b70");r(365,145,230,25,"#b4aa91");r(375,200,210,160,"#a4b3a5");
+    for(let i=0;i<5;i++)r(390+i*42,225,22,95,"#344b3b");
+  } else if(type==="shuvalovskyStarozhilovka"){
+    r(0,320,960,100,"#799895");r(0,332,960,8,"#b5cbc0");
+    for(let i=0;i<18;i++)tree(25+i*54,285,.75);
+  }
+  for(let i=0;i<18;i++)r((i*83)%950,90+(i*61)%350,2,2,"#e8eee1");
+}
+
 function startShuvalovskyFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
   drawPixelScene(ctx,"shuvalovskyFreeWalk","");
+  drawShuvalovskyZone(ctx,"shuvalovskyFreeWalk");
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
     panel.innerHTML='<p class="eyebrow">ШУВАЛОВСКИЙ ПАРК // ВЫХОД</p><h2>АЛЛЕИ<br><em>ОСТАНУТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открытке. Парк не закрывается.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
@@ -2001,6 +2044,22 @@ drawPixelScene = function(ctx,type,label) {
     komarovoShoreFree:[
       {id:"gulf",x:520,y:160,marker:"ВОДА",title:"ФИНСКИЙ ЗАЛИВ",text:"Берег открывается широкой полосой воды и песка. После плотного леса здесь особенно заметно расстояние до горизонта."}
     ],
+    shuvalovskyOldParnassus:[
+      {id:"oldrise",x:300,y:250,marker:"ХОЛМ",title:"СТАРЫЙ ПАРНАС",text:"Старый Парнас сохраняет отдельный рельефный силуэт. Аллея соединяет его с остальной исторической композицией парка."}
+    ],
+    shuvalovskyNewParnassus:[
+      {id:"newrise",x:650,y:200,marker:"ХОЛМ",title:"НОВЫЙ ПАРНАС",text:"Склон постепенно открывает вид на два отдельных пруда. Вода лежит ниже холма, а не в одной общей чаше."},
+      {id:"twoPonds",x:780,y:420,marker:"ПРУДЫ",title:"ДВА ПРУДА",text:"Верхний и нижний водоёмы образуют собственную ось у Нового Парнаса."}
+    ],
+    shuvalovskyTufa:[
+      {id:"arch",x:480,y:260,marker:"АРКА",title:"ТУФОВАЯ АРКА",text:"Арка отмечает историческую аллею. За каменным проёмом деревья снова выстраиваются в длинную перспективу."}
+    ],
+    shuvalovskyPalace:[
+      {id:"palace",x:480,y:260,marker:"УСАДЬБА",title:"ДВОРЦОВЫЙ РАЙОН",text:"Здесь парк напоминает о своей усадебной истории: регулярные линии соседствуют с более свободными посадками."}
+    ],
+    shuvalovskyStarozhilovka:[
+      {id:"river",x:480,y:360,marker:"РЕКА",title:"СТАРОЖИЛОВКА",text:"У южной части парка проходит река Старожиловка. Широкие аллеи постепенно уступают место более тихим береговым участкам."}
+    ],
     shuvalovskyFreeWalk:[
       {id:"roundpond",x:475,y:285,marker:"КРУГЛЫЙ ПРУД",title:"ЦЕНТРАЛЬНОЕ ОТРАЖЕНИЕ",text:"Пруд лежит в центре района «Звезды». От него расходятся исторические аллеи, словно кто-то однажды решил разложить парк по лучам."},
       {id:"tufa",x:373,y:108,marker:"АРКА",title:"ТУФОВАЯ АРКА",text:"Каменная арка отмечает отдельную историческую аллею. За ней пространство снова собирается в длинную линию деревьев."},
@@ -2084,6 +2143,12 @@ drawPixelScene = function(ctx,type,label) {
     }
   };
   const freeZoneLinks={
+    shuvalovskyFreeWalk:{left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyTufa",down:"shuvalovskyPalace"},
+    shuvalovskyOldParnassus:{right:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
+    shuvalovskyNewParnassus:{left:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
+    shuvalovskyTufa:{down:"shuvalovskyFreeWalk",right:"shuvalovskyPalace"},
+    shuvalovskyPalace:{up:"shuvalovskyFreeWalk",left:"shuvalovskyTufa",right:"shuvalovskyStarozhilovka"},
+    shuvalovskyStarozhilovka:{up:"shuvalovskyFreeWalk",left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyFreeWalk"},
     komarovoFreeWalk:{left:"komarovoVillaFree",right:"komarovoForestFree",up:"komarovoDunesFree",down:"komarovoLittorinaFree"},
     komarovoVillaFree:{right:"komarovoFreeWalk"},
     komarovoForestFree:{left:"komarovoFreeWalk",down:"komarovoLittorinaFree",right:"komarovoShoreFree"},
@@ -2094,6 +2159,7 @@ drawPixelScene = function(ctx,type,label) {
   const enterFreeZone=(next,from)=>{
     type=next;
     drawPixelScene(ctx,type,"");
+    if(type.startsWith("shuvalovsky")) drawShuvalovskyZone(ctx,type);
     background=ctx.getImageData(0,0,canvas.width,canvas.height);
     sceneObjects=inspectables[type]||[];
     discoveredHere.clear();
@@ -2101,7 +2167,7 @@ drawPixelScene = function(ctx,type,label) {
     actor.x=from==="left"?canvas.width-90:from==="right"?55:480;
     actor.y=from==="up"?canvas.height-90:from==="down"?100:360;
     clampActor();
-    message.textContent="Вы перешли в другой участок берега. Можно осмотреться или вернуться прежним направлением.";
+    message.textContent=type.startsWith("shuvalovsky")?"Вы перешли в другой участок парка. Аллеи можно продолжить или оставить позади.":"Вы перешли в другой участок берега. Можно осмотреться или вернуться прежним направлением.";
   };
   const moveStep=dir=>{
     const amount=52;
@@ -2127,33 +2193,7 @@ drawPixelScene = function(ctx,type,label) {
     if(key===" "&&!event.repeat){event.preventDefault();doJump();}
     if(key==="e"&&!event.repeat){
       event.preventDefault();
-      if(type==="shuvalovskyFreeWalk"){
-    rect(0,0,w,h,"#9eafa2");rect(0,0,w,540,"#c7d1c4");
-    // The Star is the central hub; radial avenues lead to separate park zones.
-    ctx.fillStyle="#7e9c8b";ctx.beginPath();ctx.ellipse(475,285,88,58,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#b9d1c6";ctx.beginPath();ctx.ellipse(475,285,72,43,0,0,Math.PI*2);ctx.fill();
-    const spokes=[[475,285,475,15],[475,285,770,95],[475,285,900,300],[475,285,760,495],[475,285,245,500],[475,285,55,300],[475,285,190,85]];
-    spokes.forEach(([x1,y1,x2,y2])=>line(x1,y1,x2,y2,"#d7c9a7",24));
-    spokes.forEach(([x1,y1,x2,y2])=>line(x1,y1,x2,y2,"#bca984",3));
-    // Old and New Parnassus are distinct rises, joined by a long avenue.
-    poly([[95,210],[145,100],[220,105],[270,210],[260,265],[110,265]],"#627d68");
-    poly([[115,210],[155,125],[210,128],[250,210]],"#8ca17f");
-    poly([[650,190],[710,55],[790,65],[845,195],[820,255],[675,255]],"#607b66");
-    poly([[675,185],[720,90],[780,96],[820,185]],"#91a583");
-    line(220,210,650,190,"#d9cba9",18);
-    // Two ponds form the New Parnassus axis.
-    ctx.fillStyle="#6f9693";ctx.beginPath();ctx.ellipse(735,345,70,30,-.12,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#b6cebf";ctx.beginPath();ctx.ellipse(735,340,58,21,-.12,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#6f9693";ctx.beginPath();ctx.ellipse(785,430,58,25,.1,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#b6cebf";ctx.beginPath();ctx.ellipse(785,426,47,17,.1,0,Math.PI*2);ctx.fill();
-    // Tufa arch on its own avenue, not randomly placed in the woods.
-    rect(330,68,16,75,"#8d8775");rect(400,68,16,75,"#8d8775");rect(330,63,86,13,"#b4aa91");
-    rect(349,81,48,62,"#536b5b");rect(358,88,30,55,"#c7d1c4");
-    // Starozhilovka and quieter palace grounds occupy the southern edge.
-    rect(0,465,960,75,"#799895");rect(0,475,960,6,"#b5cbc0");
-    for(let i=0;i<20;i++){const x=i*52;tree(x+15,430+(i%3)*12,.7+(i%4)*.1,i%2?"#31533e":"#456b4b");}
-    for(let i=0;i<20;i++){const x=(i*83)%960,y=25+(i*61)%440;rect(x,y,2,2,"#e8eee1");}
-  } else if(type==="busstop"){
+      if(type==="busstop"){
         const current=JSON.parse(canvas.dataset.busStopCurrent||"null");
         if(!nearGoal){message.textContent="ПОДОЙДИТЕ К ОСТАНОВКЕ И ДОЖДИТЕСЬ АВТОБУСА.";return;}
         if(canvas.dataset.busStopReady!=="1"){message.textContent="АВТОБУС ЕЩЁ НЕ ОСТАНОВИЛСЯ. ДОЖДИТЕСЬ СЛЕДУЮЩЕГО МОМЕНТА.";return;}
