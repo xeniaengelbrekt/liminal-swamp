@@ -1572,3 +1572,182 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   image-rendering: crisp-edges;
   -ms-interpolation-mode: nearest-neighbor;
 }
+
+
+/* LIMINAL SWAMP — unified 16-bit visual language */
+:root {
+  --bg:#101711;
+  --panel:#19251c;
+  --ink:#e0e8d8;
+  --muted:#9aa994;
+  --green:#b7c98a;
+  --line:rgba(183,201,138,.34);
+  --pixel-dark:#0a100c;
+  --pixel-mid:#293b2e;
+  --pixel-light:#d0d5b9;
+}
+html,body {
+  background:#101711 !important;
+  background-image:none !important;
+}
+body {
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--ink);
+}
+body::before {
+  opacity:.08;
+  background-image:
+    linear-gradient(rgba(220,232,210,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(220,232,210,.035) 1px,transparent 1px);
+  background-size:4px 4px;
+}
+h1,h2,.wordmark,.eyebrow,.system-status,.game-hud,
+button,input,select,.choice,.route-ticket,.control-hint {
+  font-family:'IBM Plex Mono',monospace !important;
+}
+h1,h2 {
+  font-weight:700 !important;
+  letter-spacing:.015em !important;
+  text-transform:uppercase;
+  text-shadow:3px 3px 0 #26382a;
+}
+.frog-mark {
+  width:64px;
+  height:42px;
+  border-radius:0;
+  transform:none;
+  background:#9db77a;
+  box-shadow:4px 4px 0 #344b35;
+  image-rendering:pixelated;
+}
+.frog-mark::before,.frog-mark::after {
+  top:-7px;
+  width:18px;
+  height:14px;
+  border-radius:0;
+  background:#9db77a;
+}
+.frog-eye {
+  width:4px;height:5px;border-radius:0;
+}
+.frog-mouth {
+  width:18px;height:4px;
+  border-radius:0;
+  border-bottom:2px solid #101711;
+}
+button,.choice,.route-ticket,.feedback,.journey-panel,.game-frame,
+input,.touch-controls {
+  border-radius:0 !important;
+  box-shadow:none;
+}
+button {
+  background:#aebf8b;
+  color:#101711;
+  border:2px solid #d1dbb6;
+  box-shadow:3px 3px 0 #42553d !important;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+}
+button:hover:not(:disabled) {
+  background:#d0d9b6;
+  color:#101711;
+  transform:translate(-1px,-1px);
+  box-shadow:4px 4px 0 #42553d !important;
+}
+button:active:not(:disabled) {
+  transform:translate(2px,2px);
+  box-shadow:1px 1px 0 #42553d !important;
+}
+button:disabled {
+  background:#29372c;
+  border-color:#52624e;
+  color:#87947d;
+  box-shadow:2px 2px 0 #101711 !important;
+}
+.choice {
+  border:2px solid #52634e;
+  background:#17231a;
+  box-shadow:3px 3px 0 #0a100c;
+}
+.choice:hover,.choice.selected {
+  border-color:#c0d29a;
+  background:#26372a;
+  color:#d5e4b7;
+}
+.route-ticket,.feedback {
+  border:2px solid #52634e;
+  background:#17231a;
+}
+.game-frame {
+  border:3px solid #718268;
+  box-shadow:5px 5px 0 #080e0a;
+  background:#101711;
+}
+.game-frame canvas,.crt-screen canvas {
+  display:block;
+  image-rendering:pixelated;
+  image-rendering:crisp-edges;
+  -ms-interpolation-mode:nearest-neighbor;
+}
+.game-hud {
+  background:#17231a;
+  color:#c0cbaa;
+  border-top:2px solid #52634e;
+  letter-spacing:.08em;
+}
+.scanline {
+  opacity:.045;
+}
+.text-button {
+  text-decoration:underline;
+  text-decoration-style:dotted;
+  text-underline-offset:4px;
+}
+input {
+  border:2px solid #52634e;
+  background:#0d150f;
+  box-shadow:3px 3px 0 #080e0a;
+}
+input:focus {
+  border-color:#c0d29a;
+  box-shadow:3px 3px 0 #42553d !important;
+}
+.scene-actions {
+  border-top:2px solid #344633;
+}
+.scene-actions .start-button,.scene-actions #scene-next {
+  border:2px solid #d1dbb6;
+  border-radius:0;
+  background:#aebf8b;
+  color:#101711;
+  box-shadow:3px 3px 0 #42553d;
+}
+.scene-actions .start-button::after,.scene-actions #scene-next::after {
+  border-left:2px solid rgba(16,23,17,.35);
+}
+.scene-actions .start-button:disabled,.scene-actions #scene-next:disabled {
+  background:#29372c;
+  color:#87947d;
+  border-color:#52624e;
+  box-shadow:2px 2px 0 #101711;
+}
+.touch-controls {
+  border:2px solid #52634e;
+  background:#111a13;
+  box-shadow:3px 3px 0 #080e0a;
+}
+.touch-controls button {
+  border:2px solid #829675;
+  border-radius:0;
+  background:#26372a;
+  color:#d0ddc4;
+  box-shadow:2px 2px 0 #080e0a;
+}
+.touch-controls button:active {
+  background:#b7c98a;
+  color:#101711;
+  box-shadow:none;
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
