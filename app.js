@@ -141,7 +141,7 @@ function locationRoute(code){
   }
   if(code==="001"||code==="893"){
     const hubs={
-      parnas:{groundStart:true,afterMetro:"busstop"},
+      parnas:{groundStart:true,afterMetro:code==="893"?"walk":"busstop"},
       prosveshcheniya:{metroTarget:{lineId:"2",station:"Prospekt Prosveshcheniya"},afterMetro:"busstop"},
       ozerki:{metroTarget:{lineId:"2",station:"Ozerki"},afterMetro:"busstop"}
     };
@@ -1817,7 +1817,7 @@ function drawShuvalovskyZone(ctx,type){
   r(0,440,960,100,"#829b87");
   // A quiet park ground plane with branching pale paths.
   ctx.strokeStyle="#d8c9a8";ctx.lineWidth=28;ctx.lineCap="square";ctx.beginPath();
-  if(type==="shuvalovskyFreeWalk"){ctx.moveTo(480,270);ctx.lineTo(480,35);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(170,470);ctx.moveTo(480,270);ctx.lineTo(760,470);}
+  if(type==="shuvalovskyFreeWalk"||type==="shuvalovskyArrival"){ctx.moveTo(480,270);ctx.lineTo(480,35);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(170,470);ctx.moveTo(480,270);ctx.lineTo(760,470);}
   if(type==="shuvalovskyOldParnassus"){ctx.moveTo(480,540);ctx.lineTo(480,310);ctx.moveTo(480,310);ctx.lineTo(220,120);}
   if(type==="shuvalovskyNewParnassus"){ctx.moveTo(80,400);ctx.lineTo(420,270);ctx.lineTo(760,160);ctx.moveTo(760,160);ctx.lineTo(820,410);}
   if(type==="shuvalovskyTufa"){ctx.moveTo(60,300);ctx.lineTo(900,300);}
@@ -1833,7 +1833,25 @@ function drawShuvalovskyZone(ctx,type){
     b(-28,-14,56,8,"#456b4b");b(-19,-6,38,6,"#456b4b");
     b(-18,-41,12,6,"#78916a");b(9,-27,14,6,"#294b39");b(-3,-56,5,5,"#a4c99c");
   };
-  if(type==="shuvalovskyFreeWalk"){
+  if(type==="shuvalovskyArrival"){
+    r(0,0,960,540,"#aebba9");
+    r(0,0,960,170,"#b8c8bb");
+    r(0,170,960,370,"#788f76");
+    for(let i=0;i<15;i++)tree(28+i*65,310+(i%3)*18,.72+(i%4)*.08,"#31533e");
+    r(0,350,960,190,"#617b63");
+    path([[365,540],[410,345],[440,250],[520,250],[550,345],[610,540]],"#c9bd9e");
+    path([[425,540],[450,350],[465,270],[495,270],[510,350],[545,540]],"#e0d4b8");
+    r(165,180,22,205,"#4b5143");r(773,180,22,205,"#4b5143");
+    r(180,188,12,190,"#9caa93");r(785,188,12,190,"#9caa93");
+    for(let x=200;x<770;x+=28){r(x,210,5,160,"#394a3d");r(x+8,210,3,160,"#a0aa91");}
+    r(155,170,650,13,"#394a3d");r(155,170,650,5,"#a7b49b");
+    r(420,155,120,28,"#35483a");r(430,161,100,15,"#d4d7bd");
+    txt("ШУВАЛОВСКИЙ ПАРК",480,173,10,"#26392d","center");
+    path([[450,310],[370,240],[280,205],[220,130],[300,95],[410,220]],"#b8b293");
+    path([[510,310],[590,240],[680,205],[740,130],[660,95],[550,220]],"#b8b293");
+    tree(360,285,1.05,"#31533e");tree(600,280,1.05,"#31533e");
+    r(90,420,75,8,"#9b7952");r(98,428,6,20,"#594b38");r(151,428,6,20,"#594b38");
+  } else if(type==="shuvalovskyFreeWalk"){
     ctx.fillStyle="#729891";ctx.beginPath();ctx.ellipse(480,270,82,55,0,0,Math.PI*2);ctx.fill();
     for(let i=0;i<16;i++)tree(80+i*52,420+(i%3)*22,.8);
     path([[90,220],[140,105],[225,115],[270,230],[245,270],[110,270]],"#70896f");
@@ -1909,7 +1927,6 @@ function startShuvalovskyFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"shuvalovskyFreeWalk","");
-  drawShuvalovskyZone(ctx,"shuvalovskyFreeWalk");
   panel.querySelector("#scene-next").addEventListener("click",()=>{
     if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
     panel.innerHTML='<p class="eyebrow">ШУВАЛОВСКИЙ ПАРК // ВЫХОД</p><h2>АЛЛЕИ<br><em>ОСТАНУТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открытке. Парк не закрывается.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
@@ -1919,8 +1936,8 @@ function startShuvalovskyFreeWalk(code,start){
 
 function startParkApproach(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВХОД<br><em>В ПАРК.</em>","За входом начинается большая историческая территория. Дорожки расходятся в нескольких направлениях; впереди видны холмы и старые посадки.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","ВОЙТИ В ЭТО МЕСТО");
-  drawPixelScene(ctx,"parkedge","");
+  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВОРОТА<br><em>ОСТАЛИСЬ ПОЗАДИ.</em>","За оградой расходятся старые аллеи. Впереди виден центральный пруд; дорожки ведут к холмам, арке и тихим участкам парка.","metro-scene","ШУВАЛОВСКИЙ ПАРК · ВХОД СО СТОРОНЫ ПАРНАСА","ВОЙТИ В ПАРК");
+  drawPixelScene(ctx,"shuvalovskyArrival","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startShuvalovskyFreeWalk(code,start));
 }
 
@@ -2136,6 +2153,8 @@ drawPixelScene = function(ctx,type,label) {
   const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk"||type==="osinovayaFreeWalk";
   const panel=canvas.closest(".journey-panel");
   frame.classList.toggle("forest-awake",worldColorUnlocked);
+  if(type.startsWith("shuvalovsky")) drawShuvalovskyZone(ctx,type);
+  if(type.startsWith("osinovaya")) drawOsinovayaZone(ctx,type);
   let background=ctx.getImageData(0,0,canvas.width,canvas.height);
   const goals={
     entrance:{x:480,y:405,marker:"ВХОД",hint:"Подойдите к подсвеченному входу в метро."},
@@ -2150,6 +2169,7 @@ drawPixelScene = function(ctx,type,label) {
     bus:{x:842,y:365,marker:"ВЫХОД",hint:"Оставайтесь в автобусе, пока город не сменится лесом. Двери откроются на нужной остановке."},
     courtyard:{x:800,y:450,marker:"ПЕШКОМ",hint:"Идите по светлой дорожке между жилыми домами."},
     parkedge:{x:480,y:245,marker:"ВХОД",hint:"Найдите проход в ограждении и идите по тропе к деревьям."},
+    shuvalovskyArrival:{x:480,y:430,marker:"ПАРК",hint:"За воротами начинается парк. Пройдите к развилке и выберите, куда свернуть."},
     railstation:{x:780,y:410,marker:"ПЛАТФОРМА",hint:"Следуйте указателям к пригородным платформам."},
     railplatform:{x:795,y:370,marker:"ПОСАДКА",hint:"Найдите платформу пригородных поездов северного направления."},
     suburbantrain:{x:842,y:365,marker:"ВЫХОД",hint:"Поезд ещё в пути. Следите за окнами: двери откроются по прибытии."},
