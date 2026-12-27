@@ -1200,6 +1200,39 @@ function drawPixelScene(ctx,type,label) {
       if(i%3===0)tree(x+34,492,.48,"#58785a");
     }
     for(let i=0;i<22;i++){const x=(i*97)%960,y=155+(i*47)%325;rect(x,y,3,3,"#dce4d1");}
+  } else if(type==="komarovoVillaFree"){
+    rect(0,0,w,h,"#9cae9c");rect(0,0,w,540,"#c4cfbd");
+    rect(0,0,w,540,"#9caf9b");
+    ctx.fillStyle="#6b9290";ctx.beginPath();ctx.ellipse(255,285,150,90,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#b4c9b8";ctx.beginPath();ctx.ellipse(255,275,125,65,0,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<15;i++){tree(30+i*65,470-(i%4)*25,.65+(i%3)*.1,"#365a43");}
+    line(80,450,840,450,"#d4c6a5",24);line(80,450,840,450,"#b8a47f",3);
+    for(let i=0;i<7;i++){rect(490+i*48,155+(i%3)*20,28,5,"#c4b58f");tree(510+i*48,220+(i%3)*20,.65,"#496d50");}
+  } else if(type==="komarovoForestFree"){
+    rect(0,0,w,h,"#718d79");rect(0,0,w,540,"#9caf9b");
+    for(let i=0;i<18;i++){const x=i*58;tree(x+15,470-(i%4)*25,.95+(i%3)*.12,i%2?"#294b38":"#365c43");}
+    poly([[390,540],[440,310],[520,260],[600,540]],"#c5b995");
+    line(0,440,960,440,"#9b9878",12);
+    for(let i=0;i<9;i++){rect(i*112+20,390-(i%3)*35,5,28,"#b3c2a8");}
+  } else if(type==="komarovoLittorinaFree"){
+    rect(0,0,w,h,"#9aa994");rect(0,0,w,540,"#c4cdb9");
+    poly([[0,0],[420,0],[520,150],[590,280],[720,540],[0,540]],"#647f68");
+    poly([[420,0],[960,0],[960,540],[720,540],[590,280],[520,150]],"#c5b58e");
+    line(520,150,720,540,"#887d61",18);
+    for(let i=0;i<10;i++){tree(60+i*48,180+(i%4)*35,.85,"#31543e");}
+    for(let i=0;i<9;i++){rect(650+i*34,330+(i%3)*22,24,4,"#8d9b6d");}
+  } else if(type==="komarovoDunesFree"){
+    rect(0,0,w,h,"#c7b995");rect(0,0,w,540,"#d4c5a0");
+    poly([[0,390],[130,300],[300,345],[430,260],[590,340],[760,255],[960,330],[960,540],[0,540]],"#b5a27c");
+    poly([[0,445],[160,370],[300,410],[470,330],[650,410],[830,330],[960,390],[960,540],[0,540]],"#d6c69d");
+    for(let i=0;i<15;i++){const x=i*68;rect(x,300+(i%5)*24,4,36,"#718b62");rect(x-9,300+(i%5)*24,22,3,"#8da16d");}
+    for(let i=0;i<7;i++)tree(65+i*135,275+(i%3)*35,.55,"#496d50");
+  } else if(type==="komarovoShoreFree"){
+    rect(0,0,w,h,"#b7c8bb");rect(0,0,w,300,"#6e9998");
+    rect(0,300,w,240,"#d4c49c");
+    poly([[0,280],[170,250],[340,290],[520,245],[700,275],[850,240],[960,260],[960,330],[0,330]],"#8eaa9c");
+    for(let i=0;i<14;i++){const x=i*72;rect(x,355+(i%4)*28,28,3,"#b9a77f");}
+    for(let i=0;i<6;i++)tree(60+i*165,270+(i%2)*18,.58,"#41674b");
   } else if(type==="busstop"){
     rect(0,0,w,h,"#26372d");rect(0,0,w,245,"#35483d");
     for(let i=0;i<8;i++){
@@ -1837,7 +1870,7 @@ drawPixelScene = function(ctx,type,label) {
   const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk"||type==="osinovayaFreeWalk";
   const panel=canvas.closest(".journey-panel");
   frame.classList.toggle("forest-awake",worldColorUnlocked);
-  const background=ctx.getImageData(0,0,canvas.width,canvas.height);
+  let background=ctx.getImageData(0,0,canvas.width,canvas.height);
   const goals={
     entrance:{x:480,y:405,marker:"ВХОД",hint:"Подойдите к подсвеченному входу в метро."},
     moscowstation:{x:784,y:390,marker:"МЕТРО",hint:"Пересеките площадь и найдите подсвеченный вход в метро."},
@@ -1951,6 +1984,23 @@ drawPixelScene = function(ctx,type,label) {
       {id:"estate",x:500,y:445,marker:"ПАРК",title:"УСАДЕБНЫЙ СЛОЙ",text:"Старые посадки и следы регулярного парка находятся внутри более крупной природной территории. Это не весь лес, а его отдельная историческая часть."},
       {id:"south",x:820,y:500,marker:"ПЕСЧАНАЯ РАВНИНА",title:"ЮЖНЫЕ УЧАСТКИ",text:"Южнее рельеф становится ровнее и светлее. Здесь заметнее песчаная основа и широколиственные лесные сообщества."}
     ],
+    komarovoVillaFree:[
+      {id:"villa",x:255,y:285,marker:"ПРУД",title:"ПРУД В ПАРКЕ ВИЛЛЫ РЕНО",text:"Вода лежит среди старых посадок. Парковая композиция здесь читается иначе, чем в окружающем лесу."},
+      {id:"oldtrees",x:670,y:210,marker:"ПОСАДКИ",title:"СТАРЫЕ ДЕРЕВЬЯ",text:"Деревья стоят не случайной стеной: в их расположении ещё угадывается прежний парк."}
+    ],
+    komarovoForestFree:[
+      {id:"spruce",x:280,y:230,marker:"ЕЛЬНИК",title:"СТАРЫЙ ЕЛЬНИК",text:"Под плотными кронами свет становится ровным и глухим. Лес здесь ощущается старше и замкнутее, чем у открытого берега."},
+      {id:"path",x:500,y:420,marker:"ТРОПА",title:"ЛЕСНАЯ ДОРОГА",text:"Тропа не торопит и не обещает короткого пути. За деревьями слышится более открытое пространство."}
+    ],
+    komarovoLittorinaFree:[
+      {id:"terrace",x:540,y:170,marker:"УСТУП",title:"ЛИТОРИНОВЫЙ УСТУП",text:"Это древняя береговая линия Литоринового моря. Перепад рельефа отделяет приподнятую лесную террасу от низкой прибрежной части."}
+    ],
+    komarovoDunesFree:[
+      {id:"dunegrass",x:300,y:350,marker:"ЗЛАКИ",title:"РАСТИТЕЛЬНОСТЬ ДЮН",text:"Злаки и кустарники удерживают песчаную поверхность. Рельеф здесь мягкий, но постоянно меняет линию горизонта."}
+    ],
+    komarovoShoreFree:[
+      {id:"gulf",x:520,y:160,marker:"ВОДА",title:"ФИНСКИЙ ЗАЛИВ",text:"Берег открывается широкой полосой воды и песка. После плотного леса здесь особенно заметно расстояние до горизонта."}
+    ],
     shuvalovskyFreeWalk:[
       {id:"roundpond",x:475,y:285,marker:"КРУГЛЫЙ ПРУД",title:"ЦЕНТРАЛЬНОЕ ОТРАЖЕНИЕ",text:"Пруд лежит в центре района «Звезды». От него расходятся исторические аллеи, словно кто-то однажды решил разложить парк по лучам."},
       {id:"tufa",x:373,y:108,marker:"АРКА",title:"ТУФОВАЯ АРКА",text:"Каменная арка отмечает отдельную историческую аллею. За ней пространство снова собирается в длинную линию деревьев."},
@@ -1959,7 +2009,7 @@ drawPixelScene = function(ctx,type,label) {
       {id:"river",x:475,y:500,marker:"РЕКА",title:"СТАРОЖИЛОВКА",text:"У южной части парка проходит река Старожиловка. Здесь широкие аллеи постепенно уступают место более тихим береговым участкам."}
     ]
   };
-  const sceneObjects=inspectables[type]||[];
+  let sceneObjects=inspectables[type]||[];
   const discoveredHere=new Set();
   let activeObject=null;
 
@@ -2033,12 +2083,36 @@ drawPixelScene = function(ctx,type,label) {
       actor.y=py+ny*offset;
     }
   };
+  const freeZoneLinks={
+    komarovoFreeWalk:{left:"komarovoVillaFree",right:"komarovoForestFree",up:"komarovoDunesFree",down:"komarovoLittorinaFree"},
+    komarovoVillaFree:{right:"komarovoFreeWalk"},
+    komarovoForestFree:{left:"komarovoFreeWalk",down:"komarovoLittorinaFree",right:"komarovoShoreFree"},
+    komarovoLittorinaFree:{up:"komarovoForestFree",right:"komarovoDunesFree",down:"komarovoShoreFree",left:"komarovoFreeWalk"},
+    komarovoDunesFree:{down:"komarovoFreeWalk",left:"komarovoLittorinaFree",right:"komarovoShoreFree"},
+    komarovoShoreFree:{left:"komarovoForestFree",up:"komarovoLittorinaFree",right:"komarovoDunesFree"}
+  };
+  const enterFreeZone=(next,from)=>{
+    type=next;
+    drawPixelScene(ctx,type,"");
+    background=ctx.getImageData(0,0,canvas.width,canvas.height);
+    sceneObjects=inspectables[type]||[];
+    discoveredHere.clear();
+    activeObject=null;
+    actor.x=from==="left"?canvas.width-90:from==="right"?55:480;
+    actor.y=from==="up"?canvas.height-90:from==="down"?100:360;
+    clampActor();
+    message.textContent="Вы перешли в другой участок берега. Можно осмотреться или вернуться прежним направлением.";
+  };
   const moveStep=dir=>{
     const amount=52;
     if(dir==="left"){actor.x-=amount;actor.facing="left";}
     if(dir==="right"){actor.x+=amount;actor.facing="right";}
     if(dir==="up"){actor.y-=amount;actor.facing="up";}
     if(dir==="down"){actor.y+=amount;actor.facing="down";}
+    if(freeRoam&&freeZoneLinks[type]&&freeZoneLinks[type][dir]){
+      const crossed=(dir==="left"&&actor.x<24)||(dir==="right"&&actor.x>canvas.width-60)||(dir==="up"&&actor.y<86)||(dir==="down"&&actor.y>canvas.height-60);
+      if(crossed){enterFreeZone(freeZoneLinks[type][dir],dir);return;}
+    }
     clampActor();
   };
 
