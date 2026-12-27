@@ -1171,6 +1171,35 @@ function drawPixelScene(ctx,type,label) {
     poly([[150,540],[240,420],[330,380],[410,400],[480,540]],"#c9b894");
     poly([[470,540],[545,430],[650,400],[760,420],[830,540]],"#d0c19e");
     for(let i=0;i<26;i++){const x=(i*83)%960,y=35+(i*61)%470;rect(x,y,2,2,"#e8eee1");}
+  } else if(type==="osinovayaFreeWalk"){
+    // North-to-south landscape sequence: wet basin, kame center, separate lakes, sandy southern woods.
+    rect(0,0,w,h,"#9ba995");rect(0,0,w,540,"#c1cbb8");
+    // Northern Ohta basin: low, open, wet ground.
+    rect(0,0,960,145,"#849f91");
+    for(let i=0;i<18;i++){const x=i*58;rect(x,72+(i%4)*13,34,4,"#b5c7ae");rect(x+15,95+(i%3)*9,3,18,"#5c816e");}
+    for(let i=0;i<7;i++)tree(35+i*145,142,.52+(i%3)*.08,"#526f5a");
+    // Central kame hills rise above the wet north.
+    poly([[115,310],[155,220],[235,190],[305,238],[345,330],[300,370],[155,365]],"#657f65");
+    poly([[155,305],[190,235],[240,214],[290,250],[315,320]],"#8da17c");
+    poly([[360,320],[415,215],[500,205],[565,255],[595,355],[535,385],[400,370]],"#607b61");
+    poly([[395,315],[440,240],[495,230],[545,270],[565,340]],"#91a681");
+    // Four independent lake basins; none merge into one water mass.
+    [[105,405,70,30],[300,445,48,22],[585,425,66,27],[805,350,55,24]].forEach(([x,y,rx,ry])=>{
+      ctx.fillStyle="#668f8e";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle="#a9c5b7";ctx.beginPath();ctx.ellipse(x-5,y-5,rx*.78,ry*.55,0,0,Math.PI*2);ctx.fill();
+    });
+    // Historic estate park sits within the larger woodland, not as the whole map.
+    for(let i=0;i<10;i++){const x=365+i*38;tree(x,455-(i%3)*15,.75+(i%2)*.12,"#385a43");}
+    line(350,400,700,400,"#d6c6a1",17);
+    // Southern sandy plain: lighter, more open and broad-leaved.
+    rect(0,490,960,50,"#c4b58f");
+    for(let i=0;i<13;i++){
+      const x=35+i*75;
+      rect(x,478-(i%3)*8,25,4,"#9eaa79");
+      rect(x+8,466-(i%4)*7,4,18,"#6e8965");
+      if(i%3===0)tree(x+34,492,.48,"#58785a");
+    }
+    for(let i=0;i<22;i++){const x=(i*97)%960,y=155+(i*47)%325;rect(x,y,3,3,"#dce4d1");}
   } else if(type==="busstop"){
     rect(0,0,w,h,"#26372d");rect(0,0,w,245,"#35483d");
     for(let i=0;i<8;i++){
@@ -1532,7 +1561,7 @@ function startBusStopScene(code,start,access){
     if(!bus||!bus.valid)return;
     const label=bus.kind+" № "+bus.number+" · "+bus.destination;
     const after=code==="001"
-      ?()=>startForestScene(code,start)
+      ?()=>startOsinovayaArrival(code,start)
       :code==="893"
         ?()=>startParkApproach(code,start)
         :access==="lanskaya"
@@ -1558,6 +1587,24 @@ function startShuvalovskyWalk(code,start){
   const ctx=sceneShell(panel,"СЕВЕР ГОРОДА // 04","МЕЖДУ<br><em>НОВЫМИ ДОМАМИ.</em>","Оставьте станцию позади. Идите между высокими жилыми домами, дворами и зимними парковками. Впереди всё больше деревьев.","metro-scene","ПЕШКОМ · ПАРНАС","ПРОЙТИ ЧЕРЕЗ ДВОРЫ");
   drawPixelScene(ctx,"courtyard","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startParkApproach(code,start));
+}
+
+function startOsinovayaFreeWalk(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"ОСИНОВАЯ РОЩА // СВОБОДНАЯ ПРОГУЛКА","НИЗИНА<br><em>ПЕРЕХОДИТ В ХОЛМЫ.</em>","Северная влажная котловина остаётся позади, впереди — неровные холмы, отдельные озёра и более светлая южная часть. Можно идти в любом направлении и возвращаться.","metro-scene","ОСИНОВАЯ РОЩА · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
+  drawPixelScene(ctx,"osinovayaFreeWalk","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>{
+    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
+    panel.innerHTML='<p class="eyebrow">ОСИНОВАЯ РОЩА // ВЫХОД</p><h2>ЛЕС<br><em>НЕ ЗАКРЫВАЕТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открыткам. Ничего не было пропущено.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
+    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+  });
+}
+
+function startOsinovayaArrival(code,start){
+  const panel=document.querySelector(".journey-panel");
+  const ctx=sceneShell(panel,"ОСИНОВАЯ РОЩА // ПРИБЫТИЕ","ЗА<br><em>ГОРОДСКОЙ ОКРАИНОЙ.</em>","Дорога выводит к лесному массиву. За входом пространство раскрывается: впереди низина, холмы и цепочка отдельных озёр.","metro-scene","ОСИНОВАЯ РОЩА · ВХОД","НАЧАТЬ ПРОГУЛКУ");
+  drawPixelScene(ctx,"parkedge","");
+  panel.querySelector("#scene-next").addEventListener("click",()=>startOsinovayaFreeWalk(code,start));
 }
 
 function startShuvalovskyFreeWalk(code,start){
@@ -1787,7 +1834,7 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
-  const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk";
+  const freeRoam=type==="komarovoFreeWalk"||type==="shuvalovskyFreeWalk"||type==="osinovayaFreeWalk";
   const panel=canvas.closest(".journey-panel");
   frame.classList.toggle("forest-awake",worldColorUnlocked);
   const background=ctx.getImageData(0,0,canvas.width,canvas.height);
@@ -1820,9 +1867,10 @@ drawPixelScene = function(ctx,type,label) {
     parnasforest:{x:780,y:430,marker:"ОСТАНОВКА",hint:"Выйдите к дороге и найдите автобусную остановку."},
     pargolovostop:{x:780,y:360,marker:"АВТОБУС",hint:"Подойдите к автобусной остановке."},
     komarovoFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Можно идти куда угодно, задерживаться у воды или просто смотреть по сторонам."},
-    shuvalovskyFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Лучевые аллеи расходятся от круглого пруда; можно выбрать любое направление."}
+    shuvalovskyFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в парке. Лучевые аллеи расходятся от круглого пруда; можно выбрать любое направление."},
+    osinovayaFreeWalk:{x:-1000,y:-1000,marker:"",hint:"Вы в Осиновой роще. Северная низина, холмы и отдельные озёра остаются открытыми направлениями прогулки."}
   };
-  const goal=freeRoam?goals.komarovoFreeWalk:type==="escalator"&&label==="down"
+  const goal=type==="komarovoFreeWalk"?goals.komarovoFreeWalk:type==="shuvalovskyFreeWalk"?goals.shuvalovskyFreeWalk:type==="osinovayaFreeWalk"?goals.osinovayaFreeWalk:type==="escalator"&&label==="down"
     ? {x:265,y:372,marker:"НИЗ",hint:"Двигайтесь по полотну эскалатора вниз к платформе."}
     : type==="stairs"&&label==="down"
       ? {x:320,y:430,marker:"ПЛАТФОРМА",hint:"Спускайтесь по ступеням до нижней площадки."}
@@ -1895,6 +1943,13 @@ drawPixelScene = function(ctx,type,label) {
       {id:"anthill",x:300,y:410,marker:"МУРАВЕЙНИК",title:"ГОРОД ПОД ХВОЕЙ",text:"Муравейник сложен из иголок и мелких веточек. Рядом заметны ещё несколько гнёзд — часть большой лесной колонии."},
       {id:"cliff",x:480,y:285,marker:"УСТУП",title:"БЕРЕГ ДРЕВНЕГО МОРЯ",text:"Литориновый уступ — старый берег моря, которое существовало здесь тысячи лет назад. Сейчас по его склону проходит лесная терраса."},
       {id:"grass",x:630,y:390,marker:"РАСТЕНИЯ",title:"ЖИЗНЬ НА ПЕСКЕ",text:"Невысокие травы и кустарники удерживают песок. Между ними растут низкие приморские сосны."}
+    ],
+    osinovayaFreeWalk:[
+      {id:"wetbasin",x:145,y:105,marker:"НИЗИНА",title:"СЕВЕРНАЯ КОТЛОВИНА",text:"Здесь рельеф почти не поднимается. Влажные низины и луговые окна сменяют друг друга между тёмными участками леса."},
+      {id:"kame",x:455,y:270,marker:"ХОЛМЫ",title:"КАМОВЫЙ РЕЛЬЕФ",text:"Центральная часть собрана из неровных холмов и замкнутых понижений. За одним подъёмом пространство не обязательно продолжается на той же высоте."},
+      {id:"lakes",x:585,y:425,marker:"ОЗЁРА",title:"НЕСКОЛЬКО ОТДЕЛЬНЫХ ВОДОЁМОВ",text:"Большое, Глухое, Малое и Среднее озёра занимают собственные понижения. Их не соединяет одна общая береговая линия."},
+      {id:"estate",x:500,y:445,marker:"ПАРК",title:"УСАДЕБНЫЙ СЛОЙ",text:"Старые посадки и следы регулярного парка находятся внутри более крупной природной территории. Это не весь лес, а его отдельная историческая часть."},
+      {id:"south",x:820,y:500,marker:"ПЕСЧАНАЯ РАВНИНА",title:"ЮЖНЫЕ УЧАСТКИ",text:"Южнее рельеф становится ровнее и светлее. Здесь заметнее песчаная основа и широколиственные лесные сообщества."}
     ],
     shuvalovskyFreeWalk:[
       {id:"roundpond",x:475,y:285,marker:"КРУГЛЫЙ ПРУД",title:"ЦЕНТРАЛЬНОЕ ОТРАЖЕНИЕ",text:"Пруд лежит в центре района «Звезды». От него расходятся исторические аллеи, словно кто-то однажды решил разложить парк по лучам."},
