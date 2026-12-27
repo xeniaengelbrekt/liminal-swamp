@@ -2235,6 +2235,8 @@ drawPixelScene = function(ctx,type,label) {
     sceneObjects=inspectables[type]||[];
     discoveredHere.clear();
     activeObject=null;
+    pressed.clear();
+    notePanel.hidden=true;
     actor.x=from==="left"?canvas.width-90:from==="right"?55:480;
     actor.y=from==="up"?canvas.height-90:from==="down"?100:360;
     clampActor();
@@ -2636,6 +2638,13 @@ drawPixelScene = function(ctx,type,label) {
     actor.y+=vertical*speed;
     if(horizontal) actor.facing=horizontal<0?"left":"right";
     else if(vertical) actor.facing=vertical<0?"up":"down";
+    if(freeRoam&&freeZoneLinks[type]){
+      const direction=actor.x<24&&freeZoneLinks[type].left?"left"
+        :actor.x>canvas.width-60&&freeZoneLinks[type].right?"right"
+        :actor.y<86&&freeZoneLinks[type].up?"up"
+        :actor.y>canvas.height-60&&freeZoneLinks[type].down?"down":null;
+      if(direction) enterFreeZone(freeZoneLinks[type][direction],direction);
+    }
     clampActor();
     const reached=freeRoam?false:Math.hypot(actor.x+17-goal.x,actor.y+15-goal.y)<74;
     if(reached!==nearGoal) nearGoal=reached;
