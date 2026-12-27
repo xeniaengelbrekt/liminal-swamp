@@ -1389,3 +1389,82 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 @media (hover:none) {
   .choice:hover, button:hover { transform:none; }
 }
+
+
+/* Primary scene action: compact, clearly attached to the game scene. */
+.scene-actions {
+  width:100%;
+  margin:0 auto;
+  padding:16px 0 4px;
+  border-top:1px solid rgba(182,198,160,.16);
+}
+.scene-actions .start-button,
+.scene-actions #scene-next {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  width:min(100%, 380px);
+  max-width:380px;
+  min-height:58px;
+  margin:0 auto;
+  padding:14px 22px;
+  border:1px solid #b6c6a0;
+  border-radius:2px;
+  background:linear-gradient(180deg,#c4d0b6,#aebd9f);
+  color:#111812;
+  box-shadow:0 3px 0 #66745f, 0 8px 22px rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.5);
+  font-size:clamp(10px,1vw,12px);
+  line-height:1.45;
+  letter-spacing:.09em;
+  text-align:center;
+  white-space:normal;
+  transition:transform .15s ease, box-shadow .15s ease, background .15s ease, opacity .15s ease;
+}
+.scene-actions .start-button::after,
+.scene-actions #scene-next::after {
+  content:"↗";
+  flex:0 0 auto;
+  font-size:17px;
+  line-height:1;
+}
+.scene-actions .start-button:hover:not(:disabled),
+.scene-actions #scene-next:hover:not(:disabled) {
+  transform:translateY(-1px);
+  background:#d0dbc4;
+  color:#101612;
+  box-shadow:0 4px 0 #66745f, 0 12px 26px rgba(0,0,0,.26);
+}
+.scene-actions .start-button:active:not(:disabled),
+.scene-actions #scene-next:active:not(:disabled) {
+  transform:translateY(2px);
+  box-shadow:0 1px 0 #66745f, 0 4px 12px rgba(0,0,0,.2);
+}
+.scene-actions .start-button:disabled,
+.scene-actions #scene-next:disabled {
+  border-color:rgba(182,198,160,.25);
+  background:rgba(182,198,160,.09);
+  color:#788477;
+  box-shadow:none;
+  opacity:.72;
+  cursor:wait;
+}
+@media (max-width:760px) {
+  .scene-actions {
+    position:sticky;
+    bottom:0;
+    z-index:6;
+    margin-top:10px;
+    padding:12px 10px max(12px, env(safe-area-inset-bottom));
+    border:1px solid rgba(182,198,160,.2);
+    background:rgba(8,13,11,.94);
+    backdrop-filter:blur(10px);
+  }
+  .scene-actions .start-button,
+  .scene-actions #scene-next {
+    width:100%;
+    max-width:520px;
+    min-height:56px;
+    padding:14px 16px;
+  }
+}
