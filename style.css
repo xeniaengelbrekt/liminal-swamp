@@ -1751,3 +1751,25 @@ input:focus {
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+
+/* LIMINAL SWAMP — readable weirdcore typography and in-world microcopy */
+:root { --type-main:'IBM Plex Mono','Courier New',monospace; --type-display:'IBM Plex Mono','Courier New',monospace; }
+html,body,button,input,select,textarea { font-family:var(--type-main) !important; }
+h1,h2,h3,.wordmark,.eyebrow,.system-status,.game-hud,.archive-label,.archive-stamp,.journey-clock,.control-hint {
+  font-family:var(--type-display) !important; font-weight:600; letter-spacing:.035em;
+}
+h1,h2 { letter-spacing:.025em !important; }
+.intro,.journey-copy,.game-message,.archive-card p,.choice small,.feedback,.hint {
+  font-family:var(--type-main) !important; font-weight:400;
+  font-size:clamp(11px,1.05vw,13px); line-height:1.85; letter-spacing:0; text-transform:none;
+}
+.eyebrow,.system-status,.game-hud,.archive-label,.control-hint { font-size:10px; line-height:1.7; letter-spacing:.075em; }
+button,.choice b,.route-ticket b { font-family:var(--type-main) !important; font-weight:600; letter-spacing:.035em; }
+.game-message { min-height:44px; padding:12px 14px; border-top:2px solid #344633; border-bottom:2px solid #344633; color:#c6d2b7; }
+.game-message.is-active { color:#e0e8c9; background:#1b2b20; }
+.control-hint { color:#a0ae94; text-align:center; }
+@media (max-width:600px) {
+ .intro,.journey-copy,.game-message,.archive-card p,.choice small,.feedback,.hint { font-size:12px; line-height:1.75; }
+ .eyebrow,.system-status,.game-hud,.archive-label,.control-hint { font-size:9px; }
+}
