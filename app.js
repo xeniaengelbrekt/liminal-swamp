@@ -268,7 +268,7 @@ function showStationChoice(code) {
   const groups=metroLines.map(line=>
     '<optgroup label="'+line.name+'">'+
     line.stations.map(station=>
-      '<option value="'+line.id+'|'+station+'" '+(line.id==="2"&&station==="Parnas"?"selected":"")+'>'+displayStation(station)+'</option>'
+      '<option value="'+line.id+'|'+station+'" '+(line.id==="2"&&station===(code==="001"?"Prospekt Prosveshcheniya":"Parnas")?"selected":"")+'>'+displayStation(station)+'</option>'
     ).join("")+'</optgroup>'
   ).join("");
   panel.innerHTML='<p class="eyebrow">МЕСТНЫЙ СТАРТ // ЗАПИСЬ № '+code+'</p><h2>ОТКУДА<br><em>НАЧИНАЕМ?</em></h2><p class="journey-copy">Выберите любую станцию метро. Архив подберёт ближайший подходящий транспортный узел; прямые наземные варианты появятся только там, где они действительно есть.</p><label class="station-label" for="metro-station">СТАНЦИЯ МЕТРО</label><select id="metro-station" class="station-select">'+groups+'</select><p class="station-note">МЕТРО САНКТ-ПЕТЕРБУРГА · ВЫБЕРИТЕ СТАРТОВУЮ СТАНЦИЮ</p><button class="start-button" id="confirm-station">ПОСТРОИТЬ МАРШРУТ ↗</button><button class="text-button" id="back-choice">← НАЗАД</button>';
