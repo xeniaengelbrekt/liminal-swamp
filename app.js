@@ -2198,7 +2198,7 @@ drawPixelScene = function(ctx,type,label) {
     shuvalovskyNewParnassus:{left:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
     shuvalovskyTufa:{down:"shuvalovskyFreeWalk",right:"shuvalovskyPalace"},
     shuvalovskyPalace:{up:"shuvalovskyFreeWalk",left:"shuvalovskyTufa",right:"shuvalovskyStarozhilovka"},
-    shuvalovskyStarozhilovka:{up:"shuvalovskyFreeWalk",left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyFreeWalk"},
+    shuvalovskyStarozhilovka:{up:"shuvalovskyFreeWalk",left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus"},
     osinovayaFreeWalk:{up:"osinovayaWetland",right:"osinovayaKames",down:"osinovayaLakes",left:"osinovayaEstate"},
     osinovayaWetland:{down:"osinovayaFreeWalk",right:"osinovayaKames"},
     osinovayaKames:{left:"osinovayaFreeWalk",down:"osinovayaLakes",up:"osinovayaWetland"},
@@ -2245,8 +2245,14 @@ drawPixelScene = function(ctx,type,label) {
     const key=event.key.toLowerCase();
     const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
     if(map[key]){event.preventDefault();pressed.add(map[key]);}
+    if(key==="escape"&&!notePanel.hidden){
+      event.preventDefault();
+      notePanel.hidden=true;
+      return;
+    }
     if(key==="e"&&!event.repeat){
       event.preventDefault();
+      if(!notePanel.hidden){notePanel.hidden=true;return;}
       if(type==="busstop"){
         const current=JSON.parse(canvas.dataset.busStopCurrent||"null");
         if(!nearGoal){message.textContent="ПОДОЙДИТЕ К ОСТАНОВКЕ И ДОЖДИТЕСЬ АВТОБУСА.";return;}
@@ -2277,6 +2283,7 @@ drawPixelScene = function(ctx,type,label) {
     const dir=button.dataset.dir;
     button.addEventListener("pointerdown",event=>{
       event.preventDefault();
+      if(button.setPointerCapture&&event.pointerId!==undefined){try{button.setPointerCapture(event.pointerId);}catch(_){}}
       pressed.add(dir);
       moveStep(dir);
     });
