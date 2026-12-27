@@ -2043,6 +2043,7 @@ drawShuvalovskyZone = function(ctx,type){
   if(type==="shuvalovskyTufa"){r(0,0,960,540,"#b6d0b8");line([[80,490],[300,330],[480,230],[720,95]],"#e8dfc7",28);r(430,175,25,120,"#8d8874");r(520,175,25,120,"#8d8874");r(430,164,115,15,"#c1b69b");r(455,190,65,104,"#b6d0b8");for(let i=0;i<50;i++)tree((i*79)%950,(i*97)%520,.82);}
   if(type==="shuvalovskyPalace"){r(0,0,960,540,"#b6d0b8");line([[480,540],[480,320],[480,150]],"#e8dfc7",26);r(310,130,340,185,"#b7c4b1");r(335,110,290,25,"#d7d4c0");for(let i=0;i<7;i++){r(350+i*39,175,16,112,"#657e70");}for(let i=0;i<48;i++)tree((i*91)%950,(i*73)%520,.8);}
   if(type==="shuvalovskyStarozhilovka"){r(0,0,960,540,"#b6d0b8");line([[0,270],[960,270]],"#6c9da0",44);line([[0,270],[960,270]],"#9bc5bd",26);line([[0,420],[960,420]],"#e8dfc7",18);for(let i=0;i<65;i++)tree((i*83)%950,(i*71)%520,.8);}
+  if(type==="shuvalovskyGate"){r(0,0,960,540,"#b8d2bb");for(let i=0;i<24;i++)tree((i*91)%950,(i*67)%510,.9);line([[0,420],[430,300],[600,210],[960,120]],"#e8dfc7",34);line([[0,420],[430,300],[600,210],[960,120]],"#f4efdf",9);r(585,165,18,125,"#8d8874");r(660,165,18,125,"#8d8874");r(585,155,93,15,"#c1b69b");r(607,178,50,106,"#b8d2bb");}
   // Interactive landmarks are placed on the corresponding real compositional features.
   if(type==="shuvalovskyFreeWalk"){ctx.fillStyle="rgba(183,243,75,.22)";ctx.fillRect(351,286,28,5);}
 };
@@ -2275,7 +2276,7 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
-  const freeRoam=["komarovoFreeWalk","shuvalovskyFreeWalk","osinovayaFreeWalk","courtyard","parnaswalk","parnaswalk2"].includes(type);
+  const freeRoam=["komarovoFreeWalk","shuvalovskyFreeWalk","osinovayaFreeWalk","courtyard","parnaswalk","parnaswalk2","shuvalovskyGate"].includes(type);
   const panel=canvas.closest(".journey-panel");
   if(freeRoam){const actions=panel.querySelector(".scene-actions");if(actions)actions.hidden=true;}
   frame.classList.toggle("forest-awake",worldColorUnlocked||freeRoam);
@@ -2512,15 +2513,16 @@ drawPixelScene = function(ctx,type,label) {
     }
   };
   const freeZoneLinks={
-    courtyard:{left:"courtyard",right:"parnaswalk"},
+    courtyard:{right:"parnaswalk"},
     parnaswalk:{left:"courtyard",right:"parnaswalk2"},
-    parnaswalk2:{left:"parnaswalk",right:"shuvalovskyFreeWalk"},
-    shuvalovskyFreeWalk:{left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyTufa",down:"shuvalovskyPalace"},
+    parnaswalk2:{left:"parnaswalk",right:"shuvalovskyGate"},
+    shuvalovskyGate:{left:"parnaswalk2",up:"shuvalovskyFreeWalk"},
+    shuvalovskyFreeWalk:{left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus",up:"shuvalovskyTufa",down:"shuvalovskyGate"},
     shuvalovskyOldParnassus:{right:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
     shuvalovskyNewParnassus:{left:"shuvalovskyFreeWalk",down:"shuvalovskyStarozhilovka"},
     shuvalovskyTufa:{down:"shuvalovskyFreeWalk",right:"shuvalovskyPalace"},
-    shuvalovskyPalace:{up:"shuvalovskyFreeWalk",left:"shuvalovskyTufa",right:"shuvalovskyStarozhilovka"},
-    shuvalovskyStarozhilovka:{up:"shuvalovskyFreeWalk",left:"shuvalovskyOldParnassus",right:"shuvalovskyNewParnassus"},
+    shuvalovskyPalace:{up:"shuvalovskyTufa",left:"shuvalovskyStarozhilovka"},
+    shuvalovskyStarozhilovka:{up:"shuvalovskyOldParnassus",left:"shuvalovskyPalace",right:"shuvalovskyNewParnassus"},
     osinovayaFreeWalk:{up:"osinovayaWetland",right:"osinovayaKames",down:"osinovayaLakes",left:"osinovayaEstate"},
     osinovayaWetland:{down:"osinovayaFreeWalk",right:"osinovayaKames"},
     osinovayaKames:{left:"osinovayaFreeWalk",down:"osinovayaLakes",up:"osinovayaWetland"},
@@ -2530,7 +2532,7 @@ drawPixelScene = function(ctx,type,label) {
     komarovoFreeWalk:{left:"komarovoVillaFree",right:"komarovoForestFree",up:"komarovoDunesFree",down:"komarovoLittorinaFree"},
     komarovoVillaFree:{right:"komarovoFreeWalk"},
     komarovoForestFree:{left:"komarovoFreeWalk",down:"komarovoLittorinaFree",right:"komarovoShoreFree"},
-    komarovoLittorinaFree:{up:"komarovoForestFree",right:"komarovoDunesFree",down:"komarovoShoreFree",left:"komarovoFreeWalk"},
+    komarovoLittorinaFree:{up:"komarovoFreeWalk",right:"komarovoDunesFree",down:"komarovoShoreFree",left:"komarovoForestFree"},
     komarovoDunesFree:{down:"komarovoFreeWalk",left:"komarovoLittorinaFree",right:"komarovoShoreFree"},
     komarovoShoreFree:{left:"komarovoForestFree",up:"komarovoLittorinaFree",right:"komarovoDunesFree"}
   };
