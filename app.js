@@ -2242,6 +2242,8 @@ drawPixelScene = function(ctx,type,label) {
   };
 
   const onKeyDown=event=>{
+    const target=event.target;
+    if(target&&(["INPUT","TEXTAREA","SELECT"].includes(target.tagName)||target.isContentEditable)) return;
     const key=event.key.toLowerCase();
     const map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right"};
     if(map[key]){event.preventDefault();pressed.add(map[key]);}
@@ -2289,8 +2291,8 @@ drawPixelScene = function(ctx,type,label) {
     });
     const stop=event=>{event.preventDefault();if(dir)pressed.delete(dir);};
     button.addEventListener("pointerup",stop);
-    button.addEventListener("pointerleave",stop);
     button.addEventListener("pointercancel",stop);
+    button.addEventListener("lostpointercapture",stop);
   });
 
   function inspectObject(object){
