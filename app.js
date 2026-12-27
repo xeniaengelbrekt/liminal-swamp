@@ -1320,7 +1320,7 @@ function drawPixelScene(ctx,type,label) {
 function startMetroEntrance(code,start,itinerary){
   if(start==="МОСКОВСКИЙ ВОКЗАЛ"){
     const panel=document.querySelector(".journey-panel");
-    const ctx=sceneShell(panel,"ПРИБЫТИЕ // МОСКОВСКИЙ ВОКЗАЛ","НАЙДИТЕ<br><em>ВХОД В МЕТРО.</em>","Вокзал остаётся за спиной. На площади ищите место, где город уходит под землю.","metro-scene","МОСКОВСКИЙ ВОКЗАЛ","ИДТИ К МЕТРО");
+    const ctx=sceneShell(panel,"ПРИБЫТИЕ // МОСКОВСКИЙ ВОКЗАЛ","ТАМ, ГДЕ<br><em>ГОРОД УХОДИТ ПОД ЗЕМЛЮ.</em>","Вокзал остаётся за спиной. На площади ищите место, где город уходит под землю.","metro-scene","МОСКОВСКИЙ ВОКЗАЛ","ИДТИ К МЕТРО");
     drawPixelScene(ctx,"moscowstation","");
     panel.querySelector("#scene-next").addEventListener("click",()=>startMetroEntrance(code,"Ploshchad Vosstaniya",itinerary));
     return;
@@ -1456,7 +1456,7 @@ function startStreet(code,start){
     startBusStopScene(code,start,code==="052"?selectedRailAccess:selectedRouteAccess);return;
   }
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"НА УЛИЦЕ // 04","НАЙДИТЕ<br><em>АВТОБУСНУЮ ОСТАНОВКУ.</em>","Город здесь становится реже. У дороги должна быть остановка — от неё путь продолжится за жилыми кварталами.","metro-scene","АВТОБУСНАЯ ОСТАНОВКА","ОСТАВИТЬ ЭТО МЕСТО ПОЗАДИ");
+  const ctx=sceneShell(panel,"НА УЛИЦЕ // 04","У ДОРОГИ<br><em>ОСТАЛАСЬ ОСТАНОВКА.</em>","Город здесь становится реже. У дороги должна быть остановка — от неё путь продолжится за жилыми кварталами.","metro-scene","АВТОБУСНАЯ ОСТАНОВКА","ОСТАВИТЬ ЭТО МЕСТО ПОЗАДИ");
   drawPixelScene(ctx,"street","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startBusStopScene(code,start,"prosveshcheniya"));
 }
@@ -1900,7 +1900,7 @@ function drawShuvalovskyZone(ctx,type){
 
 function startShuvalovskyFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКОНЧИТЬ ПРОГУЛКУ");
+  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // СВОБОДНАЯ ПРОГУЛКА","ЛУЧИ<br><em>РАСХОДЯТСЯ.</em>","Круглый пруд остаётся в центре. От него расходятся аллеи к холмам, арке и двум прудам Нового Парнаса. Можно выбрать любое направление и вернуться.","metro-scene","ШУВАЛОВСКИЙ ПАРК · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"shuvalovskyFreeWalk","");
   drawShuvalovskyZone(ctx,"shuvalovskyFreeWalk");
   panel.querySelector("#scene-next").addEventListener("click",()=>{
@@ -1912,7 +1912,7 @@ function startShuvalovskyFreeWalk(code,start){
 
 function startParkApproach(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВХОД<br><em>В ПАРК.</em>","За входом начинается большая историческая территория. Дорожки расходятся в нескольких направлениях; впереди видны холмы и старые посадки.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","НАЧАТЬ ПРОГУЛКУ");
+  const ctx=sceneShell(panel,"ШУВАЛОВСКИЙ ПАРК // ПРИБЫТИЕ","ВХОД<br><em>В ПАРК.</em>","За входом начинается большая историческая территория. Дорожки расходятся в нескольких направлениях; впереди видны холмы и старые посадки.","metro-scene","ПЕШКОМ · КРАЙ ПАРКА","ВОЙТИ В ЭТО МЕСТО");
   drawPixelScene(ctx,"parkedge","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startShuvalovskyFreeWalk(code,start));
 }
@@ -1947,7 +1947,7 @@ function startShuvalovoStation(code,start){
 
 function startPargolovoWalk(code,start){
   const panel=document.querySelector(".journey-panel");
-  const ctx=sceneShell(panel,"ПЕШИЙ ПЕРЕХОД // 04","ЗА<br><em>ПАНЕЛЬНЫМИ ДОМАМИ.</em>","От Парнаса идите через жилые кварталы. За последними домами начинается полоса деревьев и более тихая дорога.","metro-scene","ПЕШКОМ · ПАРНАС","ПРОДОЛЖИТЬ ПУТЬ");
+  const ctx=sceneShell(panel,"ПЕШИЙ ПЕРЕХОД // 04","ЗА<br><em>ПАНЕЛЬНЫМИ ДОМАМИ.</em>","От Парнаса идите через жилые кварталы. За последними домами начинается полоса деревьев и более тихая дорога.","metro-scene","ПЕШКОМ · ПАРНАС","ОСТАВИТЬ ЭТО МЕСТО ПОЗАДИ");
   drawPixelScene(ctx,"parnaswalk","");
   panel.querySelector("#scene-next").addEventListener("click",()=>startPargolovoForest(code,start));
 }
@@ -2871,7 +2871,7 @@ drawPixelScene = function(ctx,type,label) {
     if(type==="busstop"){
       const status=frame.querySelector(".bus-stop-status");
       if(status&&busStopCurrent)status.textContent=busStopReady
-        ?(busStopCurrent.valid?"ЭТОТ РЕЙС · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · НАЖМИТЕ E":"НЕ ПОДХОДИТ · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · ПРОПУСТИТЕ ЕГО")
+        ?(busStopCurrent.valid?"ЭТОТ РЕЙС · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · E — ВОЙТИ":"НЕ ЭТОТ РЕЙС · № "+busStopCurrent.number+" → "+busStopCurrent.destination+" · ПРОПУСТИТЕ ЕГО")
         :"СЛЕДУЮЩИЙ РЕЙС · "+busStopCurrent.kind+" № "+busStopCurrent.number+" → "+busStopCurrent.destination;
     }
     if(activeObject){
