@@ -2571,7 +2571,7 @@ drawPixelScene = function(ctx,type,label) {
     const bob=pressed.size&&Math.sin(walking)>.2?2:0;
     const frogY=actor.y-(happy?2:0)+(happy?0:2);
     ctx.fillStyle="rgba(8,18,12,.42)";
-    ctx.fillRect(actor.x+2,actor.y+31,34,Math.max(3,7-jumpHeight/18));
+    ctx.fillRect(actor.x+2,actor.y+31,34,7);
     // Layered 16-bit frog sprite with a small travel pack and clustered highlights.
     ctx.fillStyle="#314c34";ctx.fillRect(actor.x-1,frogY+7+bob,37,23);
     ctx.fillStyle="#527b3d";ctx.fillRect(actor.x+1,frogY+5+bob,33,22);
