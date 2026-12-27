@@ -405,22 +405,28 @@ button:focus-visible, select:focus-visible, input:focus-visible {
 /* Optional world inspection and recovered field notes */
 .inspect-button {
   display:block;
-  width:min(100% - 24px, 360px);
-  min-height:40px;
-  margin:4px auto 7px;
-  border:1px solid rgba(183,243,75,.55);
-  background:rgba(183,243,75,.08);
+  width:min(100% - 24px, 520px);
+  min-height:48px;
+  margin:10px auto 8px;
+  padding:10px 16px;
+  border:1px solid rgba(183,243,75,.72);
+  background:rgba(183,243,75,.14);
   color:var(--green);
-  font:700 8px 'IBM Plex Mono',monospace;
-  letter-spacing:.14em;
+  font:700 10px/1.5 'IBM Plex Mono',monospace;
+  letter-spacing:.1em;
+  position:relative;
+  z-index:2;
+  touch-action:manipulation;
 }
 .inspect-button:hover:not(:disabled) {
   background:var(--green);
   color:#101611;
 }
 .inspect-button:disabled {
-  opacity:.3;
-  cursor:not-allowed;
+  opacity:.62;
+  cursor:default;
+  border-color:rgba(183,243,75,.28);
+  background:rgba(183,243,75,.055);
 }
 .trace-counter {
   margin:2px auto 6px;
