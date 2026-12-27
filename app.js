@@ -485,7 +485,9 @@ function sceneShell(panel,eyebrow,title,copy,canvasId,hud,buttonText) {
   journeyStage+=1;
   const stageLabel="ЭТАП "+String(journeyStage).padStart(2,"0");
   panel.innerHTML='<p class="eyebrow">'+eyebrow+'</p><h2>'+title+'</h2><p class="journey-copy">'+copy+'</p><div class="journey-clock"><span id="journey-local-time">МЕСТНОЕ ВРЕМЯ</span><strong id="journey-sunset-countdown">ДО ЗАКАТА</strong></div><div class="game-frame"><canvas id="'+canvasId+'" width="960" height="540"></canvas><div class="game-hud"><span>'+hud+'</span><span>'+stageLabel+' · ЗАПИСЬ СОБИРАЕТСЯ</span></div></div><div class="scene-actions"><button class="start-button" id="scene-next" disabled>'+buttonText+'</button></div>';
-  return panel.querySelector("#"+canvasId).getContext("2d");
+  const ctx=panel.querySelector("#"+canvasId).getContext("2d");
+  ctx.imageSmoothingEnabled=false;
+  return ctx;
 }
 
 
