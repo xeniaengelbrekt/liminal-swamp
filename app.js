@@ -522,33 +522,27 @@ function drawPixelScene(ctx,type,label) {
     ctx.strokeStyle=color;ctx.lineWidth=width||4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
   };
   const tree=(x,base,scale,color)=>{
-    const px=(v)=>Math.round(v*scale);
-    const block=(dx,dy,bw,bh,c)=>rect(x+px(dx),base+px(dy),Math.max(1,px(bw)),Math.max(1,px(bh)),c);
-    // Layered, stepped pixel canopy: no triangular silhouettes.
-    block(-5,-5,10,27,"#392f28");
-    block(-4,-91,8,7,color);
-    block(-12,-84,24,7,color);
-    block(-20,-77,40,9,color);
-    block(-27,-68,54,10,color);
-    block(-31,-58,62,11,color);
-    block(-36,-47,72,11,color);
-    block(-39,-36,78,12,color);
-    block(-34,-24,68,10,color);
-    block(-26,-14,52,9,color);
-    block(-16,-5,32,7,color);
-    block(-24,-62,13,8,"#456b4b");
-    block(11,-49,17,7,"#294b39");
-    block(-12,-29,14,7,"#78916a");
-    block(17,-22,12,6,"#52764e");
-    block(-3,-74,5,5,"#a4c99c");
+    // Unified 16-bit stepped canopy
+    scale=scale||1;
+    const px=(v)=>Math.max(1,Math.round(v*scale));
+    const c0=color||"#2a4a38";
+    rect(x-px(3),base-px(4),px(6),px(22),"#4a3a28");
+    rect(x-px(2),base-px(2),px(4),px(18),"#6a5a40");
+    rect(x-px(16),base-px(16),px(32),px(9),c0);
+    rect(x-px(20),base-px(26),px(40),px(9),c0);
+    rect(x-px(18),base-px(36),px(36),px(9),"#355a42");
+    rect(x-px(12),base-px(46),px(24),px(8),"#456b4b");
+    rect(x-px(8),base-px(54),px(16),px(6),"#5a8a58");
+    rect(x-px(14),base-px(28),px(5),px(3),"#7a9a68");
+    rect(x+px(6),base-px(20),px(4),px(3),"#5a8a58");
   };
   const sign=(x,y,width,heading,detail,accent)=>{
-    rect(x+7,y+7,width,62,"#101a14");
-    rect(x,y,width,62,"#202d25");
-    rect(x,y,width,6,accent);
-    txt(heading,x+14,y+27,15,"#e8eee1");
-    txt(detail,x+14,y+48,10,"#b7f34b");
-    rect(x+width-18,y+17,6,6,accent);
+    rect(x+4,y+4,width,56,"#0e1612");
+    rect(x,y,width,56,"#1c2a22");
+    rect(x,y,width,5,accent||"#b7f34b");
+    txt(heading,x+12,y+24,13,"#e8eee1");
+    txt(detail,x+12,y+42,10,accent||"#b7f34b");
+    rect(x+width-14,y+14,5,5,accent||"#b7f34b");
   };
 
   rect(0,0,w,h,"#17231d");
@@ -985,27 +979,64 @@ function drawPixelScene(ctx,type,label) {
     }
     rect(0,475,960,3,"#a9b5a5");
   } else if(type==="parkedge"){
-    rect(0,0,w,h,"#aebeb1");
-    rect(0,0,w,310,"#c7d2c7");
-    rect(0,310,w,230,"#52645a");
-    for(let i=0;i<18;i++){
-      const x=i*58-15;
-      tree(x+20,410+(i%3)*16,.76+(i%4)*.1,i%3?"#31533e":"#3f6848");
+    // Side view: road edge → fence with open gate → path into forest
+    rect(0,0,w,h,"#8a9a88");
+    // Sky / open air above tree line
+    rect(0,0,w,160,"#b8c4b0");
+    for(let i=0;i<30;i++) rect((i*53)%960,20+(i*37)%120,2,2,"#d8e0d0");
+    // Distant forest mass
+    for(let i=0;i<14;i++) tree(i*72-10,200+(i%3)*12,.9+(i%3)*.15,i%2?"#2a4a38":"#355a42");
+    for(let i=0;i<12;i++) tree(30+i*80,175+(i%2)*10,.7+(i%4)*.1,i%2?"#3a5a40":"#2e4e36");
+    // Mid ground grass
+    rect(0,280,w,100,"#6a8068");
+    rect(0,300,w,20,"#7a9078");
+    // Path from bottom center into the gate (perspective wedge)
+    poly([[360,540],[430,310],[530,310],[600,540]],"#c8b890");
+    poly([[400,540],[450,320],[510,320],[560,540]],"#d8c8a0");
+    // Path continues beyond gate into forest
+    poly([[430,310],[455,200],[505,200],[530,310]],"#b8a878");
+    // Fence line left of gate
+    for(let i=0;i<8;i++){
+      const x=20+i*48;
+      rect(x,250,6,90,"#4a4030");
+      rect(x+2,255,2,80,"#6a6050");
+      if(i<7){rect(x+6,268,42,4,"#5a5040");rect(x+6,300,42,4,"#5a5040");}
     }
-    rect(0,397,w,143,"#5e7165");
-    poly([[320,540],[405,280],[560,280],[700,540]],"#d6dfd3");
-    poly([[405,540],[450,315],[520,315],[620,540]],"#a9b9a8");
-    for(let i=0;i<7;i++){
-      const x=i*145+20;
-      rect(x,245,8,168,"#35483d");
-      rect(x+29,245,8,168,"#35483d");
-      rect(x+3,265,32,7,"#9aa99b");
+    // Fence line right of gate
+    for(let i=0;i<8;i++){
+      const x=560+i*50;
+      rect(x,250,6,90,"#4a4030");
+      rect(x+2,255,2,80,"#6a6050");
+      if(i<7){rect(x+6,268,44,4,"#5a5040");rect(x+6,300,44,4,"#5a5040");}
     }
-    rect(385,230,190,20,"#263a30");
-    rect(401,214,158,17,"#718678");
-    rect(420,215,120,13,"#b7f34b");
-    txt("TRAIL",480,226,10,"#17231d","center");
-    for(let i=0;i<20;i++) rect((i*47)%960,15+(i*79)%250,3,3,"#eff2e8");
+    // Gate posts
+    rect(415,220,18,120,"#3a3228");
+    rect(527,220,18,120,"#3a3228");
+    rect(417,222,14,8,"#6a6050");
+    rect(529,222,14,8,"#6a6050");
+    // Open gate leaves (swung inward)
+    rect(300,245,110,8,"#5a5040"); // left leaf horizontal-ish open
+    rect(300,248,8,70,"#4a4030");
+    rect(550,245,110,8,"#5a5040");
+    rect(652,248,8,70,"#4a4030");
+    // Sign above gate
+    rect(430,195,100,28,"#1a2218");
+    rect(435,200,90,18,"#b7f34b");
+    txt("ВХОД",480,214,14,"#17231d","center");
+    // Small info board left
+    rect(80,320,70,50,"#3a4a38");
+    rect(85,325,60,40,"#2a3a28");
+    rect(90,330,50,4,"#8a9a80");
+    rect(90,338,40,3,"#6a7a60");
+    rect(90,345,45,3,"#6a7a60");
+    // Foreground trees framing
+    tree(50,420,1.2,"#2a4a38");
+    tree(120,400,1.0,"#355a42");
+    tree(850,410,1.15,"#2a4a38");
+    tree(920,390,0.95,"#355a42");
+    // Ground near player
+    rect(0,480,w,60,"#5a6a58");
+    for(let i=0;i<20;i++) rect(i*50,500+(i%2)*4,30,3,"#6a7a68");
   } else if(type==="railstation"){
     // TRUE TOP-DOWN RAILWAY STATION PLAN: roofs, platforms and tracks seen from above.
     rect(0,0,w,h,"#778779");
@@ -1202,26 +1233,81 @@ function drawPixelScene(ctx,type,label) {
     for(let i=0;i<24;i++) rect((i*73)%960,30+(i*91)%420,3,3,"#f1f3eb");
   }
   if(type==="komarovoFreeWalk"){
-    rect(0,0,w,h,"#9eafa2");rect(0,0,w,540,"#c6d1c1");
-    rect(0,0,205,540,"#a8b8a7");
-    for(let i=0;i<8;i++) tree(18+i*27,300+(i%3)*20,.82+(i%4)*.12,i%2?"#31533e":"#3f6848");
-    rect(0,385,205,155,"#7f9a87");
-    ctx.fillStyle="#6e9a9a";ctx.beginPath();ctx.ellipse(108,410,70,42,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle="#b9d1c6";ctx.beginPath();ctx.ellipse(108,403,59,31,0,0,Math.PI*2);ctx.fill();
-    rect(205,0,220,540,"#344b3b");
-    for(let i=0;i<12;i++) tree(220+i*18,380+(i%4)*18,.98+(i%3)*.12,i%2?"#274936":"#365c40");
-    rect(425,0,105,540,"#9c9276");poly([[425,0],[490,0],[530,540],[425,540]],"#b7a57f");
-    for(let i=0;i<9;i++) rect(438+i*9,260+(i%3)*25,4,30,"#d1bd91");
-    rect(530,0,205,540,"#c8bd98");
-    for(let i=0;i<17;i++){const x=545+i*12;rect(x,360+(i%4)*18,4,70,"#8a9b69");rect(x+3,350+(i%3)*15,3,18,"#b1aa76");}
-    for(let i=0;i<5;i++) tree(570+i*38,280+(i%2)*18,.58+(i%3)*.1,"#456b4b");
-    rect(735,0,225,540,"#9aafb0");rect(735,0,225,185,"#c5d3d0");rect(735,185,225,140,"#7f9d9c");rect(735,325,225,215,"#c9bb99");
-    for(let i=0;i<13;i++) rect(750+i*17,215+(i%3)*13,34,2,"rgba(230,239,231,.55)");
-    poly([[0,500],[160,470],[310,490],[455,455],[590,475],[735,445],[960,475],[960,540],[0,540]],"#b8b394");
-    poly([[65,540],[150,410],[260,350],[390,300],[520,350],[650,410],[820,430],[960,450],[960,500],[800,480],[640,460],[500,405],[380,360],[270,410],[170,470],[120,540]],"#d5c7a6");
-    poly([[150,540],[240,420],[330,380],[410,400],[480,540]],"#c9b894");
-    poly([[470,540],[545,430],[650,400],[760,420],[830,540]],"#d0c19e");
-    for(let i=0;i<26;i++){const x=(i*83)%960,y=35+(i*61)%470;rect(x,y,2,2,"#e8eee1");}
+    // Coastal cross-section: spruce forest → villa ponds → littorina terrace → dunes → beach → gulf
+    // Orientation: north (top) = inland forest, south (bottom) = Finnish Gulf
+    rect(0,0,w,h,"#6a8570");
+    // Dense spruce forest (north / inland)
+    rect(0,0,960,220,"#3a5540");
+    for(let i=0;i<22;i++){
+      const x=15+i*44,y=40+(i%5)*28;
+      tree(x,y,.7+(i%4)*.15,i%2?"#274936":"#365c40");
+    }
+    for(let i=0;i<18;i++){
+      const x=30+i*52,y=130+(i%4)*22;
+      tree(x,y,.85+(i%3)*.12,i%2?"#1e3a2c":"#2a4a38");
+    }
+    // Ant hills (characteristic of Komarovo spruce forest)
+    for(let i=0;i<6;i++){
+      const x=80+i*150,y=160+(i%3)*25;
+      poly([[x-18,y+12],[x-12,y-8],[x,y-20],[x+14,y-6],[x+18,y+12]],"#6a5038");
+      poly([[x-10,y+8],[x-5,y-2],[x+2,y-10],[x+10,y+8]],"#8a6a48");
+    }
+    // Villa Reno ponds (west-center) — cascade of small park ponds
+    rect(40,230,280,100,"#5a7a68");
+    ctx.fillStyle="#4a6e6c";
+    ctx.beginPath();ctx.ellipse(100,270,55,28,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(200,265,45,24,0.1,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(280,275,40,22,-0.1,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#6a9490";
+    ctx.beginPath();ctx.ellipse(100,265,40,18,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.ellipse(200,260,32,15,0.1,0,Math.PI*2);ctx.fill();
+    // Boardwalk / eco-trail (wooden path through forest toward shore)
+    ctx.strokeStyle="#8a7050";ctx.lineWidth=10;ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(480,30);ctx.quadraticCurveTo(500,120,460,200);
+    ctx.quadraticCurveTo(420,280,480,340);ctx.quadraticCurveTo(540,400,500,470);
+    ctx.stroke();
+    ctx.strokeStyle="#a89068";ctx.lineWidth=4;
+    ctx.beginPath();
+    ctx.moveTo(480,30);ctx.quadraticCurveTo(500,120,460,200);
+    ctx.quadraticCurveTo(420,280,480,340);ctx.quadraticCurveTo(540,400,500,470);
+    ctx.stroke();
+    // Side trail to villa
+    ctx.strokeStyle="#8a7050";ctx.lineWidth=7;
+    ctx.beginPath();ctx.moveTo(460,200);ctx.quadraticCurveTo(300,230,180,260);ctx.stroke();
+    // Littorina terrace — ancient sea bottom, mixed alder/pine
+    rect(0,300,960,80,"#7a9070");
+    for(let i=0;i<14;i++){
+      const x=40+i*68;
+      tree(x,330+(i%3)*12,.5+(i%3)*.08,i%2?"#456b4b":"#3a5a40");
+    }
+    // Dune belt
+    poly([[0,370],[120,355],[280,365],[450,350],[620,360],[780,348],[960,358],[960,420],[0,420]],"#c8b890");
+    poly([[0,390],[150,380],[300,392],[480,378],[650,388],[820,375],[960,385],[960,420],[0,420]],"#d4c4a0");
+    // Sparse dune pines
+    for(let i=0;i<8;i++){
+      const x=60+i*115,y=375+(i%2)*8;
+      tree(x,y,.4+(i%3)*.08,"#456b4b");
+    }
+    // Grass tufts on dunes
+    for(let i=0;i<20;i++){
+      const x=20+i*48,y=380+(i%3)*10;
+      rect(x,y,3,10,"#8a9b69");rect(x+4,y-3,3,12,"#9aab76");
+    }
+    // Beach
+    poly([[0,410],[960,410],[960,480],[0,480]],"#e0d4b0");
+    poly([[0,440],[960,445],[960,480],[0,480]],"#ebe0c0");
+    // Wave line / wet sand
+    for(let i=0;i<16;i++) rect(i*62,455+(i%2)*3,40,2,"#c8b890");
+    // Finnish Gulf
+    rect(0,470,960,70,"#5a8a98");
+    rect(0,490,960,50,"#4a7a88");
+    for(let i=0;i<12;i++) rect(i*85,478+(i%3)*4,50,2,"rgba(180,210,220,0.35)");
+    // Scattered shore stones
+    for(let i=0;i<9;i++){
+      const x=40+i*105,y=448+(i%2)*6;
+      rect(x,y,8,5,"#8a8a80");rect(x+2,y-2,5,3,"#a0a098");
+    }
   } else if(type==="osinovayaFreeWalk"){
     // North-to-south landscape sequence: wet basin, kame center, separate lakes, sandy southern woods.
     rect(0,0,w,h,"#9ba995");rect(0,0,w,540,"#c1cbb8");
@@ -1746,70 +1832,144 @@ function startOsinovayaArrival(code,start){
 function drawOsinovayaZone(ctx,type){
   const r=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h);};
   const poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fill();};
-  const tree=(x,y,scale=1)=>{
-    const b=(dx,dy,bw,bh,c)=>r(Math.round(x+dx*scale),Math.round(y+dy*scale),Math.max(1,Math.round(bw*scale)),Math.max(1,Math.round(bh*scale)),c);
-    b(-4,-3,8,24,"#594b38");
-    b(-4,-61,8,6,"#365b42");b(-12,-55,24,7,"#365b42");
-    b(-20,-48,40,8,"#365b42");b(-26,-40,52,9,"#365b42");
-    b(-30,-31,60,10,"#365b42");b(-34,-21,68,10,"#52764e");
-    b(-29,-11,58,8,"#52764e");b(-20,-3,40,6,"#52764e");
-    b(-19,-38,12,6,"#78916a");b(10,-25,14,6,"#294b39");b(-3,-52,5,5,"#a4c99c");
+  const lake=(x,y,rx,ry,rot=0)=>{
+    ctx.fillStyle="#4a6e6c";ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#6a9490";ctx.beginPath();ctx.ellipse(x-rx*.12,y-ry*.18,rx*.72,ry*.55,rot,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(180,210,200,0.25)";ctx.beginPath();ctx.ellipse(x-rx*.2,y-ry*.3,rx*.35,ry*.22,rot,0,Math.PI*2);ctx.fill();
   };
-  r(0,0,960,540,"#c1cbb8");
-  r(0,0,960,540,"#aab89f");
-  // A pale, restrained path connects the landscape fragments.
-  ctx.strokeStyle="#d6c6a1";ctx.lineWidth=24;ctx.lineCap="round";ctx.beginPath();
-  if(type==="osinovayaFreeWalk"){ctx.moveTo(480,270);ctx.lineTo(480,65);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(480,485);ctx.moveTo(480,270);ctx.lineTo(120,390);}
-  if(type==="osinovayaWetland"){ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(220,120);}
-  if(type==="osinovayaKames"){ctx.moveTo(70,460);ctx.lineTo(450,270);ctx.lineTo(880,100);}
-  if(type==="osinovayaLakes"){ctx.moveTo(70,270);ctx.lineTo(480,270);ctx.lineTo(880,270);}
-  if(type==="osinovayaEstate"){ctx.moveTo(480,540);ctx.lineTo(480,270);ctx.lineTo(820,120);}
-  if(type==="osinovayaSouth"){ctx.moveTo(480,0);ctx.lineTo(480,540);}
-  ctx.stroke();
+  const tree=(x,y,scale=1)=>{
+    const s=scale||1; const px=v=>Math.max(1,Math.round(v*s));
+    r(Math.round(x-px(3)),Math.round(y-px(4)),px(6),px(22),"#4a3a28");
+    r(Math.round(x-px(2)),Math.round(y-px(2)),px(4),px(18),"#6a5a40");
+    r(Math.round(x-px(16)),Math.round(y-px(16)),px(32),px(9),"#2a4a38");
+    r(Math.round(x-px(20)),Math.round(y-px(26)),px(40),px(9),"#2a4a38");
+    r(Math.round(x-px(18)),Math.round(y-px(36)),px(36),px(9),"#355a42");
+    r(Math.round(x-px(12)),Math.round(y-px(46)),px(24),px(8),"#456b4b");
+    r(Math.round(x-px(8)),Math.round(y-px(54)),px(16),px(6),"#5a8a58");
+  };
+  // Base: muted kame-plain ground
+  r(0,0,960,540,"#9aab90");
+  // Subtle ground noise
+  for(let i=0;i<40;i++){
+    r((i*97)%960,(i*53)%540,18+(i%5),2,"#8a9b80");
+  }
+
   if(type==="osinovayaFreeWalk"){
-    for(let i=0;i<15;i++)tree(30+i*65,450-(i%4)*24,.7+(i%3)*.1);
-    [[105,405,70,30],[300,445,48,22],[585,425,66,27],[805,350,55,24]].forEach(([x,y,rx,ry])=>{ctx.fillStyle="#668f8e";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();});
-    poly([[115,310],[155,220],[235,190],[305,238],[345,330],[300,370],[155,365]],"#657f65");
-    poly([[360,320],[415,215],[500,205],[565,255],[595,355],[535,385],[400,370]],"#607b61");
+    // === Real structure (simplified): N wetland hollow, center kames + 4 lakes, S sandy edge ===
+    // Northern wetland / Okhta-like hollow
+    poly([[0,0],[960,0],[960,130],[720,155],[480,140],[220,160],[0,145]],"#7a9280");
+    for(let i=0;i<10;i++){
+      const x=40+i*95,y=50+(i%3)*18;
+      r(x,y,50,3,"#5a7a6a");
+      r(x+12,y+6,3,14,"#4a6a58");
+      r(x+22,y+4,3,18,"#5a7a62");
+    }
+    // Kame hills — scattered, not two giant blobs (glacial hills)
+    // West cluster
+    poly([[80,200],[130,155],[200,145],[250,180],[240,250],[180,280],[100,260]],"#6a8568");
+    poly([[100,210],[150,175],[210,170],[230,210],[200,255],[130,250]],"#7a9675");
+    // Center-north hill
+    poly([[320,175],[380,140],[460,150],[500,195],[470,250],[380,265],[330,230]],"#658060");
+    poly([[350,185],[400,160],[460,170],[480,210],[440,245],[370,250]],"#759670");
+    // East hills
+    poly([[580,160],[650,130],[740,140],[800,185],[780,250],[700,275],[600,240]],"#6a8568");
+    poly([[620,175],[680,150],[750,160],[770,205],[730,245],[640,240]],"#7a9675");
+    // South-center smaller kames
+    poly([[280,300],[340,275],[400,290],[410,340],[360,365],[290,350]],"#708a68");
+    poly([[500,310],[560,285],[630,300],[640,350],[580,375],[510,360]],"#6a8560");
+    poly([[720,300],[780,280],[850,300],[860,350],[800,370],[730,355]],"#708a68");
+
+    // Four lakes (inspired by Bolshoe, Bannoye, Dvortsovoye, Glukhoye)
+    // Bolshoe Osinovoye — largest, slight NE, with two tiny islands
+    lake(200,380,78,36,0.15);
+    r(185,375,10,6,"#6a8568");r(215,382,8,5,"#6a8568"); // islands
+    // Bannoye — smaller, deeper-looking, more central-west
+    lake(380,420,42,22,-0.2);
+    // Dvortsovoye / Srednee — mid
+    lake(560,400,55,28,0.1);
+    // Glukhoye — east, elongated
+    lake(780,360,60,26,-0.25);
+
+    // Winding trails (not a perfect cross) — pale sand paths through saddles
+    ctx.strokeStyle="#c8b890";ctx.lineWidth=14;ctx.lineCap="round";ctx.lineJoin="round";
+    ctx.beginPath();
+    // main N–S through saddle
+    ctx.moveTo(470,50);ctx.quadraticCurveTo(490,160,455,260);ctx.quadraticCurveTo(430,340,470,500);
+    ctx.stroke();
+    ctx.beginPath();
+    // branch to west lakes
+    ctx.moveTo(455,260);ctx.quadraticCurveTo(350,300,220,360);
+    ctx.stroke();
+    ctx.beginPath();
+    // branch to east hills / Glukhoye
+    ctx.moveTo(470,250);ctx.quadraticCurveTo(600,240,760,330);
+    ctx.stroke();
+    ctx.beginPath();
+    // soft path south-east
+    ctx.moveTo(470,400);ctx.quadraticCurveTo(580,430,700,450);
+    ctx.stroke();
+    // path edge highlight
+    ctx.strokeStyle="rgba(232,220,180,0.35)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(470,50);ctx.quadraticCurveTo(490,160,455,260);ctx.quadraticCurveTo(430,340,470,500);ctx.stroke();
+
+    // Forest cover — denser on hills, sparser in hollows
+    const treeSpots=[
+      [50,220,.55],[90,190,.7],[140,230,.5],[200,200,.65],
+      [280,160,.7],[340,145,.55],[420,130,.75],[480,155,.5],
+      [560,140,.7],[640,120,.6],[720,145,.75],[800,170,.55],[880,200,.65],
+      [60,300,.5],[150,320,.6],[300,280,.55],[450,280,.45],
+      [620,270,.6],[750,260,.55],[880,280,.7],
+      [40,460,.65],[100,480,.5],[160,450,.7],[250,470,.55],
+      [320,490,.6],[420,480,.5],[520,470,.65],[650,490,.55],
+      [740,470,.7],[840,450,.5],[900,480,.6],
+      [30,100,.45],[180,90,.5],[350,70,.55],[550,80,.45],[700,70,.5],[860,90,.55]
+    ];
+    treeSpots.forEach(([x,y,s])=>tree(x,y,s));
+
+    // Reed clumps near northern wetland
+    for(let i=0;i<8;i++){
+      const x=60+i*110,y=100+(i%2)*12;
+      r(x,y,3,16,"#4a6a50");r(x+6,y-4,3,18,"#5a7a58");r(x+12,y,3,14,"#4a6a50");
+    }
+    // Soft sign of estate direction (SE) — pale ruin hint, not a full building
+    r(620,320,28,18,"#8a9a7a");r(625,315,18,6,"#a8b090");
+
   } else if(type==="osinovayaWetland"){
     r(0,0,960,540,"#91aa9b");
     for(let i=0;i<9;i++){r(i*112,180+(i%3)*34,70,5,"#b8c9ad");r(i*112+24,215+(i%4)*20,4,30,"#64836e");}
     for(let i=0;i<12;i++)tree(30+i*82,465,.65+(i%3)*.08);
     poly([[0,410],[180,360],[350,390],[520,350],[700,400],[960,360],[960,540],[0,540]],"#9eae91");
+    ctx.strokeStyle="#d6c6a1";ctx.lineWidth=18;ctx.lineCap="round";ctx.beginPath();
+    ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(220,120);ctx.stroke();
   } else if(type==="osinovayaKames"){
     poly([[70,440],[160,160],[290,105],[420,210],[470,440]],"#657f65");
     poly([[130,430],[210,190],[290,150],[370,240],[410,430]],"#91a681");
     poly([[480,450],[590,170],[730,125],[890,260],[940,450]],"#607b61");
     poly([[560,430],[640,205],[720,170],[835,285],[875,430]],"#8da17c");
     for(let i=0;i<10;i++)tree(30+i*95,500,.7);
+    ctx.strokeStyle="#d6c6a1";ctx.lineWidth=18;ctx.lineCap="round";ctx.beginPath();
+    ctx.moveTo(70,460);ctx.lineTo(450,270);ctx.lineTo(880,100);ctx.stroke();
   } else if(type==="osinovayaLakes"){
     [[160,190,100,42],[420,300,75,32],[690,180,90,38],[780,420,65,27]].forEach(([x,y,rx,ry])=>{ctx.fillStyle="#668f8e";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#a9c5b7";ctx.beginPath();ctx.ellipse(x-5,y-6,rx*.75,ry*.5,0,0,Math.PI*2);ctx.fill();});
     for(let i=0;i<13;i++)tree(30+i*72,490-(i%3)*25,.72);
+    ctx.strokeStyle="#d6c6a1";ctx.lineWidth=18;ctx.lineCap="round";ctx.beginPath();
+    ctx.moveTo(70,270);ctx.lineTo(480,270);ctx.lineTo(880,270);ctx.stroke();
   } else if(type==="osinovayaEstate"){
     for(let i=0;i<13;i++){const x=90+i*64;tree(x,455-(i%3)*25,.85);}
     r(270,175,410,8,"#d4c6a4");r(470,110,8,310,"#d4c6a4");
     r(390,190,180,110,"#778c75");r(410,170,140,20,"#c6b99b");
     for(let i=0;i<5;i++)r(410+i*30,215,12,65,"#394f3d");
+    ctx.strokeStyle="#d6c6a1";ctx.lineWidth=18;ctx.lineCap="round";ctx.beginPath();
+    ctx.moveTo(480,540);ctx.lineTo(480,270);ctx.lineTo(820,120);ctx.stroke();
   } else if(type==="osinovayaSouth"){
     r(0,0,960,540,"#c8bb98");
     for(let i=0;i<20;i++){const x=20+i*48;r(x,390-(i%4)*20,26,4,"#9eaa79");r(x+8,365-(i%3)*15,4,30,"#6e8965");if(i%3===0)tree(x+34,440,.65);}
     poly([[0,480],[170,420],[330,455],[510,410],[720,450],[960,400],[960,540],[0,540]],"#b6aa89");
+    ctx.strokeStyle="#d6c6a1";ctx.lineWidth=18;ctx.lineCap="round";ctx.beginPath();
+    ctx.moveTo(480,0);ctx.lineTo(480,540);ctx.stroke();
   }
-  // Local details: each part of the reserve has its own ground texture and landmarks.
-  if(type==="osinovayaFreeWalk"){
-    // Wet northern hollow: dark drainage seams and sedge islands.
-    for(let i=0;i<8;i++){
-      const x=35+i*126;
-      r(x,115+(i%3)*8,64,3,"#66877a");
-      r(x+18,122+(i%3)*8,3,18,"#607f6b");
-      r(x+26,116+(i%3)*8,3,24,"#718d70");
-    }
-    // Kame ridges are separated by a shallow saddle.
-    poly([[105,388],[205,355],[330,380],[445,352],[560,386],[690,358],[830,385],[960,360],[960,395],[820,418],[680,392],[545,422],[400,397],[270,420],[130,410]],"#829477");
-    for(let i=0;i<11;i++){const x=115+i*71;r(x,398+(i%3)*5,18,3,"#a8b18e");}
-    // Sandy southern edge, with sparse low vegetation.
-    for(let i=0;i<12;i++){const x=20+i*83;r(x,505+(i%3)*7,34,2,"#e0d1ad");}
-  } else if(type==="osinovayaWetland"){
+  // Local details for sub-zones (freeWalk is fully drawn above).
+  if(type==="osinovayaWetland"){
     // Shallow pools, reed beds and saturated peat patches.
     for(let i=0;i<7;i++){
       const x=55+i*133,y=265+(i%3)*28;
@@ -1920,47 +2080,121 @@ function drawShuvalovskyZone(ctx,type){
   r(0,0,960,540,"#c7d1c4");
   r(0,0,960,80,"#9eafa2");
   r(0,440,960,100,"#829b87");
-  // A quiet park ground plane with branching pale paths.
-  ctx.strokeStyle="#d8c9a8";ctx.lineWidth=28;ctx.lineCap="square";ctx.beginPath();
-  if(type==="shuvalovskyFreeWalk"||type==="shuvalovskyArrival"){ctx.moveTo(480,270);ctx.lineTo(480,35);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(170,470);ctx.moveTo(480,270);ctx.lineTo(760,470);}
-  if(type==="shuvalovskyOldParnassus"){ctx.moveTo(480,540);ctx.lineTo(480,310);ctx.moveTo(480,310);ctx.lineTo(220,120);}
-  if(type==="shuvalovskyNewParnassus"){ctx.moveTo(80,400);ctx.lineTo(420,270);ctx.lineTo(760,160);ctx.moveTo(760,160);ctx.lineTo(820,410);}
-  if(type==="shuvalovskyTufa"){ctx.moveTo(60,300);ctx.lineTo(900,300);}
-  if(type==="shuvalovskyPalace"){ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(720,100);}
-  if(type==="shuvalovskyStarozhilovka"){ctx.moveTo(60,210);ctx.lineTo(900,210);}
-  ctx.stroke();
+  // Path stubs for sub-zones (freeWalk draws its own radial alleys).
+  if(type!=="shuvalovskyFreeWalk"){
+    ctx.strokeStyle="#d8c9a8";ctx.lineWidth=22;ctx.lineCap="round";ctx.beginPath();
+    if(type==="shuvalovskyArrival"){ctx.moveTo(480,270);ctx.lineTo(480,35);ctx.moveTo(480,270);ctx.lineTo(850,270);ctx.moveTo(480,270);ctx.lineTo(170,470);ctx.moveTo(480,270);ctx.lineTo(760,470);}
+    if(type==="shuvalovskyOldParnassus"){ctx.moveTo(480,540);ctx.lineTo(480,310);ctx.moveTo(480,310);ctx.lineTo(220,120);}
+    if(type==="shuvalovskyNewParnassus"){ctx.moveTo(80,400);ctx.lineTo(420,270);ctx.lineTo(760,160);ctx.moveTo(760,160);ctx.lineTo(820,410);}
+    if(type==="shuvalovskyTufa"){ctx.moveTo(60,300);ctx.lineTo(900,300);}
+    if(type==="shuvalovskyPalace"){ctx.moveTo(480,540);ctx.lineTo(480,260);ctx.lineTo(720,100);}
+    if(type==="shuvalovskyStarozhilovka"){ctx.moveTo(60,210);ctx.lineTo(900,210);}
+    ctx.stroke();
+  }
   const tree=(x,y,s=1)=>{
-    const b=(dx,dy,bw,bh,c)=>r(Math.round(x+dx*s),Math.round(y+dy*s),Math.max(1,Math.round(bw*s)),Math.max(1,Math.round(bh*s)),c);
-    b(-4,-4,8,25,"#594b38");
-    b(-4,-64,8,6,"#31533e");b(-12,-58,24,7,"#31533e");
-    b(-19,-51,38,8,"#31533e");b(-25,-43,50,9,"#31533e");
-    b(-29,-34,58,10,"#31533e");b(-33,-24,66,10,"#456b4b");
-    b(-28,-14,56,8,"#456b4b");b(-19,-6,38,6,"#456b4b");
-    b(-18,-41,12,6,"#78916a");b(9,-27,14,6,"#294b39");b(-3,-56,5,5,"#a4c99c");
+    const px=v=>Math.max(1,Math.round(v*(s||1)));
+    r(Math.round(x-px(3)),Math.round(y-px(4)),px(6),px(22),"#4a3a28");
+    r(Math.round(x-px(2)),Math.round(y-px(2)),px(4),px(18),"#6a5a40");
+    r(Math.round(x-px(16)),Math.round(y-px(16)),px(32),px(9),"#2a4a38");
+    r(Math.round(x-px(20)),Math.round(y-px(26)),px(40),px(9),"#2a4a38");
+    r(Math.round(x-px(18)),Math.round(y-px(36)),px(36),px(9),"#355a42");
+    r(Math.round(x-px(12)),Math.round(y-px(46)),px(24),px(8),"#456b4b");
+    r(Math.round(x-px(8)),Math.round(y-px(54)),px(16),px(6),"#5a8a58");
   };
   if(type==="shuvalovskyArrival"){
-    r(0,0,960,540,"#aebba9");
-    r(0,0,960,170,"#b8c8bb");
-    r(0,170,960,370,"#788f76");
-    for(let i=0;i<15;i++)tree(28+i*65,310+(i%3)*18,.72+(i%4)*.08,"#31533e");
-    r(0,350,960,190,"#617b63");
-    path([[365,540],[410,345],[440,250],[520,250],[550,345],[610,540]],"#c9bd9e");
-    path([[425,540],[450,350],[465,270],[495,270],[510,350],[545,540]],"#e0d4b8");
-    r(165,180,22,205,"#4b5143");r(773,180,22,205,"#4b5143");
-    r(180,188,12,190,"#9caa93");r(785,188,12,190,"#9caa93");
-    for(let x=200;x<770;x+=28){r(x,210,5,160,"#394a3d");r(x+8,210,3,160,"#a0aa91");}
-    r(155,170,650,13,"#394a3d");r(155,170,650,5,"#a7b49b");
-    r(420,155,120,28,"#35483a");r(430,161,100,15,"#d4d7bd");
-    txt("ШУВАЛОВСКИЙ ПАРК",480,173,10,"#26392d","center");
-    path([[450,310],[370,240],[280,205],[220,130],[300,95],[410,220]],"#b8b293");
-    path([[510,310],[590,240],[680,205],[740,130],[660,95],[550,220]],"#b8b293");
-    tree(360,285,1.05,"#31533e");tree(600,280,1.05,"#31533e");
-    r(90,420,75,8,"#9b7952");r(98,428,6,20,"#594b38");r(151,428,6,20,"#594b38");
+    // Readable park gates: fence, open passage, path, name plate
+    r(0,0,960,540,"#7a9078");
+    r(0,0,960,180,"#a8b8a8");
+    // Forest behind fence
+    for(let i=0;i<16;i++)tree(20+i*60,160+(i%3)*15,.85+(i%3)*.12);
+    for(let i=0;i<10;i++)tree(40+i*95,120+(i%2)*10,.6+(i%3)*.1);
+    // Grass strip
+    r(0,280,960,80,"#6a8068");
+    // Path into park
+    path([[380,540],[430,300],[530,300],[580,540]],"#c8b890");
+    path([[420,540],[455,310],[505,310],[540,540]],"#d8c8a0");
+    path([[430,300],[450,180],[510,180],[530,300]],"#b8a878");
+    // Fence left
+    for(let i=0;i<9;i++){
+      const x=30+i*42;
+      r(x,240,5,80,"#4a4030");
+      if(i<8){r(x+5,255,37,3,"#5a5040");r(x+5,285,37,3,"#5a5040");}
+    }
+    // Fence right
+    for(let i=0;i<9;i++){
+      const x=560+i*44;
+      r(x,240,5,80,"#4a4030");
+      if(i<8){r(x+5,255,39,3,"#5a5040");r(x+5,285,39,3,"#5a5040");}
+    }
+    // Gate posts
+    r(410,215,20,110,"#3a3228");r(530,215,20,110,"#3a3228");
+    r(412,218,16,6,"#6a6050");r(532,218,16,6,"#6a6050");
+    // Name plate
+    r(420,188,120,30,"#1a2218");
+    r(425,193,110,20,"#b7f34b");
+    txt("ШУВАЛОВСКИЙ",480,207,9,"#17231d","center");
+    // Open gate leaves
+    r(300,250,100,6,"#5a5040");r(300,253,6,60,"#4a4030");
+    r(560,250,100,6,"#5a5040");r(654,253,6,60,"#4a4030");
+    // Foreground trees
+    tree(70,400,1.1);tree(140,380,0.95);tree(820,390,1.05);tree(900,370,0.9);
+    // Ground
+    r(0,460,960,80,"#5a6a58");
   } else if(type==="shuvalovskyFreeWalk"){
-    ctx.fillStyle="#729891";ctx.beginPath();ctx.ellipse(480,270,82,55,0,0,Math.PI*2);ctx.fill();
-    for(let i=0;i<16;i++)tree(80+i*52,420+(i%3)*22,.8);
-    path([[90,220],[140,105],[225,115],[270,230],[245,270],[110,270]],"#70896f");
-    path([[650,220],[710,90],[800,100],[850,220],[820,270],[675,270]],"#70896f");
+    // Ground: mixed park woodland
+    r(0,0,960,540,"#8fa090");
+    for(let i=0;i<35;i++) r((i*89)%960,(i*47)%540,22,2,"#7e907f");
+    // Hills: Old Parnassus (W) and New Parnassus (E) — artificial kames
+    path([[40,380],[120,140],[220,110],[300,200],[280,400],[150,420]],"#6a8568");
+    path([[80,360],[140,180],[210,160],[260,230],[240,380]],"#7a9675");
+    path([[660,400],[740,130],[860,120],[930,220],[900,400],[760,420]],"#658060");
+    path([[700,370],[780,170],[860,165],[900,250],[870,370]],"#759670");
+    // Napoleon ponds — irregular "shirt" and "hat" silhouettes near SE of hills
+    // Rubakha (shirt) — elongated with arms
+    ctx.fillStyle="#4a6e6c";
+    ctx.beginPath();
+    ctx.moveTo(300,300);ctx.lineTo(280,340);ctx.lineTo(300,400);ctx.lineTo(380,420);
+    ctx.lineTo(450,390);ctx.lineTo(440,340);ctx.lineTo(400,310);ctx.lineTo(340,300);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#6a9490";ctx.beginPath();
+    ctx.moveTo(320,320);ctx.lineTo(310,350);ctx.lineTo(330,390);ctx.lineTo(390,400);
+    ctx.lineTo(420,360);ctx.lineTo(400,330);ctx.closePath();ctx.fill();
+    // Shapka (hat) — more compact, odd outline
+    ctx.fillStyle="#4a6e6c";
+    ctx.beginPath();
+    ctx.moveTo(520,300);ctx.lineTo(500,350);ctx.lineTo(530,410);ctx.lineTo(600,400);
+    ctx.lineTo(630,340);ctx.lineTo(600,290);ctx.lineTo(550,280);ctx.closePath();ctx.fill();
+    ctx.fillStyle="#6a9490";ctx.beginPath();
+    ctx.moveTo(540,310);ctx.lineTo(525,350);ctx.lineTo(545,390);ctx.lineTo(590,380);
+    ctx.lineTo(605,340);ctx.lineTo(580,305);ctx.closePath();ctx.fill();
+    // Central round pond (historic focus of radial alleys)
+    ctx.fillStyle="#4a6e6c";ctx.beginPath();ctx.ellipse(480,250,70,48,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#6a9490";ctx.beginPath();ctx.ellipse(475,242,52,34,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="rgba(180,210,200,0.3)";ctx.beginPath();ctx.ellipse(468,235,28,16,0,0,Math.PI*2);ctx.fill();
+    // Smaller side ponds
+    ctx.fillStyle="#4a6e6c";ctx.beginPath();ctx.ellipse(180,280,35,20,0.3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#4a6e6c";ctx.beginPath();ctx.ellipse(780,280,40,22,-0.2,0,Math.PI*2);ctx.fill();
+    // Radial alleys from round pond (soft, not rigid cross) — pale sand
+    ctx.strokeStyle="#c8b890";ctx.lineWidth=12;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(480,200);ctx.quadraticCurveTo(485,120,480,40);ctx.stroke(); // N to Tufa
+    ctx.beginPath();ctx.moveTo(410,250);ctx.quadraticCurveTo(280,260,100,300);ctx.stroke(); // W Old Parnassus
+    ctx.beginPath();ctx.moveTo(550,250);ctx.quadraticCurveTo(680,240,880,200);ctx.stroke(); // E New Parnassus
+    ctx.beginPath();ctx.moveTo(450,290);ctx.quadraticCurveTo(350,380,180,480);ctx.stroke(); // SW
+    ctx.beginPath();ctx.moveTo(520,290);ctx.quadraticCurveTo(650,380,820,480);ctx.stroke(); // SE
+    ctx.beginPath();ctx.moveTo(480,300);ctx.quadraticCurveTo(480,400,480,520);ctx.stroke(); // S to gate
+    // Dense park trees
+    [[60,200,.6],[100,160,.7],[160,120,.55],[220,180,.65],[280,140,.5],
+     [320,100,.7],[400,80,.55],[460,70,.6],[520,75,.55],[600,90,.7],
+     [680,100,.6],[760,130,.65],[840,150,.55],[900,180,.7],
+     [50,320,.55],[120,350,.65],[200,380,.5],[280,360,.6],
+     [360,400,.55],[440,420,.7],[560,410,.5],[640,390,.65],
+     [720,370,.55],[800,350,.7],[880,340,.5],[920,380,.6],
+     [80,450,.65],[160,470,.5],[240,490,.7],[320,480,.55],
+     [400,500,.6],[500,490,.5],[600,500,.65],[700,480,.55],
+     [780,490,.7],[860,470,.5],[40,100,.45],[900,100,.5]
+    ].forEach(([x,y,s])=>tree(x,y,s));
+    // Small landing / jetty on round pond
+    r(452,288,56,8,"#8d8775");r(460,296,40,4,"#d4c6a1");
   } else if(type==="shuvalovskyOldParnassus"){
     path([[150,420],[235,125],[340,110],[455,420]],"#627d68");path([[205,385],[260,165],[325,160],[400,385]],"#91a583");
     for(let i=0;i<12;i++)tree(80+i*68,450,.85);
@@ -1979,12 +2213,7 @@ function drawShuvalovskyZone(ctx,type){
     for(let i=0;i<18;i++)tree(25+i*54,285,.75);
   }
   // Distinctive landmarks and foreground layers make each park sector readable at a glance.
-  if(type==="shuvalovskyFreeWalk"){
-    // The central pond has a stepped, irregular bank and a small landing.
-    r(393,258,174,7,"#526f69");r(405,248,150,5,"#a9c2b5");
-    r(452,303,56,12,"#8d8775");r(460,315,40,5,"#d4c6a1");
-    for(let i=0;i<7;i++)r(420+i*18,330+(i%2)*7,3,12,"#607e66");
-  } else if(type==="shuvalovskyOldParnassus"){
+  if(type==="shuvalovskyOldParnassus"){
     // Exposed layered slopes and a narrow worn path across the old hill.
     for(let i=0;i<5;i++){
       const y=300+i*22;
@@ -2077,7 +2306,24 @@ drawShuvalovskyZone = function(ctx,type){
   if(type==="shuvalovskyTufa"){r(0,0,960,540,"#b6d0b8");line([[80,490],[300,330],[480,230],[720,95]],"#e8dfc7",28);r(430,175,25,120,"#8d8874");r(520,175,25,120,"#8d8874");r(430,164,115,15,"#c1b69b");r(455,190,65,104,"#b6d0b8");for(let i=0;i<50;i++)tree((i*79)%950,(i*97)%520,.82);}
   if(type==="shuvalovskyPalace"){r(0,0,960,540,"#b6d0b8");line([[480,540],[480,320],[480,150]],"#e8dfc7",26);r(310,130,340,185,"#b7c4b1");r(335,110,290,25,"#d7d4c0");for(let i=0;i<7;i++){r(350+i*39,175,16,112,"#657e70");}for(let i=0;i<48;i++)tree((i*91)%950,(i*73)%520,.8);}
   if(type==="shuvalovskyStarozhilovka"){r(0,0,960,540,"#b6d0b8");line([[0,270],[960,270]],"#6c9da0",44);line([[0,270],[960,270]],"#9bc5bd",26);line([[0,420],[960,420]],"#e8dfc7",18);for(let i=0;i<65;i++)tree((i*83)%950,(i*71)%520,.8);}
-  if(type==="shuvalovskyGate"){r(0,0,960,540,"#b8d2bb");for(let i=0;i<24;i++)tree((i*91)%950,(i*67)%510,.9);line([[0,420],[430,300],[600,210],[960,120]],"#e8dfc7",34);line([[0,420],[430,300],[600,210],[960,120]],"#f4efdf",9);r(585,165,18,125,"#8d8874");r(660,165,18,125,"#8d8874");r(585,155,93,15,"#c1b69b");r(607,178,50,106,"#b8d2bb");}
+  if(type==="shuvalovskyGate"){
+    r(0,0,960,540,"#7a9078");
+    r(0,0,960,160,"#a8b8a8");
+    for(let i=0;i<18;i++)tree((i*55)%950,120+(i%4)*20,.8+(i%3)*.15);
+    // Path
+    line([[200,540],[430,320],[530,320],[760,540]],"#c8b890",40);
+    line([[280,540],[450,330],[510,330],[680,540]],"#d8c8a0",22);
+    // Gate structure centered
+    r(420,200,20,140,"#3a3228");r(520,200,20,140,"#3a3228");
+    r(420,190,120,18,"#c1b69b");
+    r(435,195,90,10,"#b7f34b");
+    // Open passage
+    r(440,218,80,120,"#6a8068");
+    // Fence wings
+    for(let i=0;i<6;i++){r(80+i*50,250,5,90,"#4a4030");r(560+i*55,250,5,90,"#4a4030");}
+    for(let i=0;i<5;i++){r(85+i*50,270,45,3,"#5a5040");r(565+i*55,270,50,3,"#5a5040");}
+    tree(60,400,1.1);tree(900,380,1.0);
+  }
   // Interactive landmarks are placed on the corresponding real compositional features.
   if(type==="shuvalovskyFreeWalk"){ctx.fillStyle="rgba(183,243,75,.22)";ctx.fillRect(351,286,28,5);}
 };
@@ -2327,8 +2573,8 @@ drawPixelScene = function(ctx,type,label) {
     courtyard:{x:-1000,y:-1000,marker:"",hint:"Идите вдоль длинного жилого квартала. Дворы и улица продолжаются дальше."},
     parnaswalk:{x:-1000,y:-1000,marker:"",hint:"За панельными домами начинается более открытая улица; продолжайте к зелёной полосе."},
     parnaswalk2:{x:-1000,y:-1000,marker:"",hint:"Город постепенно отступает. Впереди видны деревья и вход в парк."},
-    parkedge:{x:480,y:245,marker:"ВХОД",hint:"Найдите проход в ограждении и идите по тропе к деревьям."},
-    shuvalovskyArrival:{x:480,y:430,marker:"ПАРК",hint:"За воротами начинается парк. Пройдите к развилке и выберите, куда свернуть."},
+    parkedge:{x:480,y:280,marker:"ВХОД",hint:"Идите по тропе к открытым воротам. За ними начинается лес."},
+    shuvalovskyArrival:{x:480,y:320,marker:"ВХОД",hint:"Пройдите через открытые ворота в парк."},
     railstation:{x:780,y:410,marker:"ПЛАТФОРМА",hint:"Следуйте указателям к пригородным платформам."},
     railplatform:{x:795,y:370,marker:"ПОСАДКА",hint:"Найдите платформу пригородных поездов северного направления."},
     suburbantrain:{x:842,y:365,marker:"ВЫХОД",hint:"Поезд ещё в пути. Следите за окнами: двери откроются по прибытии."},
