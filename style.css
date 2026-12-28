@@ -1860,7 +1860,7 @@ button,.choice b,.route-ticket b { font-family:var(--type-main) !important; font
 }
 
 /* ----- Desktop: keyboard primary, hide bulky pad ----- */
-@media (min-width: 801px) and (pointer: fine) {
+@media (min-width: 900px) {
   .game-frame > .touch-controls {
     display: none;
   }
