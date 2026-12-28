@@ -1779,3 +1779,169 @@ button,.choice b,.route-ticket b { font-family:var(--type-main) !important; font
  .intro,.journey-copy,.game-message,.archive-card p,.choice small,.feedback,.hint { font-size:12px; line-height:1.75; }
  .eyebrow,.system-status,.game-hud,.archive-label,.control-hint { font-size:9px; }
 }
+
+
+/* =========================================================
+   Exploration HUD — desktop keyboard-first, mobile thumb-first
+   ========================================================= */
+
+.game-frame {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.game-frame canvas {
+  order: 0;
+  flex: 0 0 auto;
+}
+
+/* Message sits right under the canvas */
+.game-frame > .game-message {
+  order: 1;
+  margin: 0;
+  padding: 8px 12px;
+  min-height: 0;
+  border: none;
+  border-top: 1px solid rgba(183,243,75,.22);
+  background: rgba(10,16,12,.92);
+  color: #c8d4c4;
+  font: 10px/1.45 'IBM Plex Mono', monospace;
+  letter-spacing: .04em;
+  text-align: center;
+}
+
+.game-frame > .game-message.is-active {
+  color: var(--green);
+  background: rgba(183,243,75,.08);
+}
+
+/* Inspect action */
+.game-frame > .inspect-button {
+  order: 2;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  min-height: 44px;
+  margin: 10px auto 6px;
+  padding: 10px 14px;
+  font-size: 11px;
+  letter-spacing: .08em;
+  border-radius: 2px;
+}
+
+/* D-pad */
+.game-frame > .touch-controls {
+  order: 3;
+  margin: 6px auto 4px;
+}
+
+/* Keyboard hint */
+.game-frame > .control-hint {
+  order: 4;
+  margin: 2px auto 10px;
+  opacity: .75;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+/* Primary scene continue button stays below frame */
+.scene-actions {
+  padding: 10px 12px 16px;
+  display: flex;
+  justify-content: center;
+}
+.scene-actions #scene-next,
+.scene-actions .start-button {
+  width: 100%;
+  max-width: 420px;
+  min-height: 48px;
+  margin: 0;
+  font-size: 12px;
+}
+
+/* ----- Desktop: keyboard primary, hide bulky pad ----- */
+@media (min-width: 801px) and (pointer: fine) {
+  .game-frame > .touch-controls {
+    display: none;
+  }
+  .game-frame > .control-hint {
+    display: block;
+    margin-bottom: 12px;
+  }
+  .game-frame > .inspect-button {
+    max-width: 360px;
+    min-height: 40px;
+  }
+}
+
+/* ----- Tablet / phone: thumb zone ----- */
+@media (max-width: 800px), (pointer: coarse) {
+  .game-frame > .control-hint {
+    display: none; /* D-pad is self-explanatory on touch */
+  }
+
+  .game-frame > .game-message {
+    font-size: 11px;
+    padding: 10px 12px;
+    line-height: 1.4;
+  }
+
+  .game-frame > .inspect-button {
+    width: calc(100% - 20px);
+    max-width: none;
+    min-height: 48px;
+    margin: 8px 10px 4px;
+    font-size: 12px;
+  }
+
+  .game-frame > .touch-controls {
+    display: grid;
+    grid-template-columns: 64px 64px 64px;
+    grid-template-rows: 56px 56px;
+    gap: 8px;
+    margin: 8px auto 12px;
+    padding: 4px;
+  }
+  .game-frame > .touch-controls button {
+    width: 64px;
+    min-width: 64px;
+    height: 56px;
+    font-size: 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(183,243,75,.55);
+    background: #121c16;
+  }
+  .game-frame > .touch-controls button:active {
+    background: var(--green);
+    color: #101611;
+  }
+
+  .scene-actions {
+    position: sticky;
+    bottom: 0;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(to top, #0e1612 70%, transparent);
+    z-index: 3;
+  }
+  .scene-actions #scene-next,
+  .scene-actions .start-button {
+    max-width: none;
+    min-height: 52px;
+    font-size: 13px;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 380px) {
+  .game-frame > .touch-controls {
+    grid-template-columns: 56px 56px 56px;
+    grid-template-rows: 50px 50px;
+    gap: 6px;
+  }
+  .game-frame > .touch-controls button {
+    width: 56px;
+    min-width: 56px;
+    height: 50px;
+    font-size: 20px;
+  }
+}
