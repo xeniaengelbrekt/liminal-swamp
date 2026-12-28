@@ -1309,34 +1309,8 @@ function drawPixelScene(ctx,type,label) {
       rect(x,y,8,5,"#8a8a80");rect(x+2,y-2,5,3,"#a0a098");
     }
   } else if(type==="osinovayaFreeWalk"){
-    // North-to-south landscape sequence: wet basin, kame center, separate lakes, sandy southern woods.
-    rect(0,0,w,h,"#9ba995");rect(0,0,w,540,"#c1cbb8");
-    // Northern Ohta basin: low, open, wet ground.
-    rect(0,0,960,145,"#849f91");
-    for(let i=0;i<18;i++){const x=i*58;rect(x,72+(i%4)*13,34,4,"#b5c7ae");rect(x+15,95+(i%3)*9,3,18,"#5c816e");}
-    for(let i=0;i<7;i++)tree(35+i*145,142,.52+(i%3)*.08,"#526f5a");
-    // Central kame hills rise above the wet north.
-    poly([[115,310],[155,220],[235,190],[305,238],[345,330],[300,370],[155,365]],"#657f65");
-    poly([[155,305],[190,235],[240,214],[290,250],[315,320]],"#8da17c");
-    poly([[360,320],[415,215],[500,205],[565,255],[595,355],[535,385],[400,370]],"#607b61");
-    poly([[395,315],[440,240],[495,230],[545,270],[565,340]],"#91a681");
-    // Four independent lake basins; none merge into one water mass.
-    [[105,405,70,30],[300,445,48,22],[585,425,66,27],[805,350,55,24]].forEach(([x,y,rx,ry])=>{
-      ctx.fillStyle="#668f8e";ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle="#a9c5b7";ctx.beginPath();ctx.ellipse(x-5,y-5,rx*.78,ry*.55,0,0,Math.PI*2);ctx.fill();
-    });
-    // Historic estate park sits within the larger woodland, not as the whole map.
-    for(let i=0;i<10;i++){const x=365+i*38;tree(x,455-(i%3)*15,.75+(i%2)*.12,"#385a43");}
-    line(350,400,700,400,"#d6c6a1",17);
-    // Southern sandy plain: lighter, more open and broad-leaved.
-    rect(0,490,960,50,"#c4b58f");
-    for(let i=0;i<13;i++){
-      const x=35+i*75;
-      rect(x,478-(i%3)*8,25,4,"#9eaa79");
-      rect(x+8,466-(i%4)*7,4,18,"#6e8965");
-      if(i%3===0)tree(x+34,492,.48,"#58785a");
-    }
-    for(let i=0;i<22;i++){const x=(i*97)%960,y=155+(i*47)%325;rect(x,y,3,3,"#dce4d1");}
+    // Base only — full map drawn by drawOsinovayaZone
+    rect(0,0,w,h,"#8fa090");
   } else if(type==="komarovoVillaFree"){
     rect(0,0,w,h,"#9cae9c");rect(0,0,w,540,"#c4cfbd");
     rect(0,0,w,540,"#9caf9b");
@@ -1855,6 +1829,7 @@ function drawOsinovayaZone(ctx,type){
   }
 
   if(type==="osinovayaFreeWalk"){
+    r(0,0,960,540,"#8fa090");
     // === Real structure (simplified): N wetland hollow, center kames + 4 lakes, S sandy edge ===
     // Northern wetland / Okhta-like hollow
     poly([[0,0],[960,0],[960,130],[720,155],[480,140],[220,160],[0,145]],"#7a9280");
