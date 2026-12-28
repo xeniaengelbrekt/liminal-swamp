@@ -665,39 +665,37 @@ function drawPixelScene(ctx,type,label) {
     sign(690,245,210,"ПОСАДКА","ДВЕРИ ПОЕЗДА","#4c91c9");
     for(let i=0;i<8;i++) rect(90+i*105,510,48,8,"#9aa99b");
   } else if(type==="train"){
-    rect(0,0,w,h,"#25352d");
-    rect(0,0,w,64,"#101a15");
-    rect(0,64,w,24,"#b7f34b");
-    rect(0,88,w,20,"#344a3c");
-    for(let i=0;i<8;i++){
-      const x=26+i*116;
-      rect(x,120,92,218,"#d7e1d3");
-      rect(x+7,127,78,202,i%2?"#879b8e":"#6c8477");
-      rect(x+13,135,66,182,"#314e42");
-      rect(x+20,143,52,166,"#263c31");
-      rect(x+30,144,3,165,"#a7b9aa");
+    // Metro car interior — seats, CRT passengers, quiet fungi
+    rect(0,0,w,h,"#1a2420");
+    rect(0,0,w,58,"#0e1612");
+    rect(0,58,w,18,"#b7f34b");
+    for(let i=0;i<7;i++){
+      const x=30+i*130;
+      rect(x,90,110,160,"#2a3a32");
+      rect(x+6,96,98,148,"#4a6a58");
+      rect(x+12,102,86,136,"#1e2e26");
+      tree(x+40,230,.45,i%2?"#2a4a38":"#1e3a2c");
     }
-    rect(0,352,w,188,"#1c2a22");
-    rect(0,365,w,9,"#b7f34b");
-    rect(35,392,890,110,"#35483b");
-    rect(42,399,875,10,"#6e8373");
-    rect(435,392,5,110,"#17251c");
-    rect(55,415,350,68,"#26392e");
-    rect(455,415,435,68,"#26392e");
+    rect(0,300,w,240,"#24322a");
+    rect(0,300,w,8,"#b7f34b");
+    rect(420,308,40,200,"#1a221c");
+    for(let i=0;i<5;i++){
+      const x=50+i*150;
+      rect(x,340,120,28,"#2e3e34");
+      rect(x+4,344,112,20,"#3a4e42");
+      rect(x,400,120,28,"#2e3e34");
+      rect(x+4,404,112,20,"#3a4e42");
+    }
     const trainParts=(label||"").split("|");
     const trainLine=metroLine(trainParts[0]);
     const trainDestination=trainParts.length>1?trainParts.slice(1).join("|"):label;
-    sign(304,18,352,trainLine?trainLine.name:"В ПОЕЗДЕ","ДАЛЕЕ: "+String(displayStation(trainDestination)||"").toUpperCase(),trainLine?trainLine.color:"#4c91c9");
-    rect(740,116,140,240,"#111c17");
-    rect(754,128,112,205,"#b5c5b7");
-    rect(764,140,92,181,"#314d3d");
-    rect(786,156,48,10,"#b7f34b");
-    txt("ДВЕРИ",810,190,13,"#e8eee1","center");
-    rect(746,352,128,9,"#b7f34b");
-    for(let i=0;i<9;i++){
-      const x=(i*129)%960;
-      rect(x,270+(i%3)*16,45,2,"rgba(183,243,75,.7)");
-    }
+    sign(280,8,400,trainLine?trainLine.name:"В ПОЕЗДЕ","ДАЛЕЕ: "+String(displayStation(trainDestination)||"").toUpperCase(),trainLine?trainLine.color:"#4c91c9");
+    rect(820,110,110,190,"#111c17");
+    rect(832,122,86,166,"#a8b8aa");
+    rect(842,134,66,142,"#2a3e32");
+    txt("ДВЕРИ",875,180,12,"#e8eee1","center");
+    rect(820,300,110,8,"#b7f34b");
+    if(window.LIMINAL_BESTIARY) window.LIMINAL_BESTIARY.drawTransportPassengers(ctx,"train",performance.now()/16);
   } else if(type==="transfer"){
     rect(0,0,w,h,"#17231d");
     rect(0,0,w,540,"#33483d");
@@ -928,21 +926,36 @@ function drawPixelScene(ctx,type,label) {
     txt("148",751,233,10,"#142018","center");
     for(let i=0;i<32;i++) rect((i*83)%960,(i*59)%285,3,3,"#e7ece2");
   } else if(type==="bus"){
+    // Bus interior with seats, CRT passengers, mushrooms
     rect(0,0,w,h,"#142019");
-    rect(35,30,890,312,"#8fa497");
-    rect(52,47,856,278,"#17261d");
-    rect(70,62,820,245,"#9db0a1");
-    for(let i=0;i<11;i++){
-      const x=i*86-25;
-      tree(x+35,285,.82,i%2?"#3a6246":"#284c38");
-      rect(x+6,65,6,245,"#e2e8dd");
+    rect(0,0,w,50,"#0e1612");
+    rect(0,50,w,14,"#b7f34b");
+    // side windows
+    for(let i=0;i<8;i++){
+      const x=40+i*110;
+      rect(x,78,95,140,"#2a3a32");
+      rect(x+5,84,85,128,"#4a6a58");
+      rect(x+10,90,75,116,"#1e2e26");
+      tree(x+35,200,.5,i%2?"#2a4a38":"#1e3a2c");
     }
-    rect(0,345,w,195,"#1c2a21");
-    rect(0,363,w,12,"#b7f34b");
-    rect(65,395,830,94,"#354a3a");
-    rect(75,405,810,8,"#829688");
-    sign(330,370,300,"В ПУТИ","СЛЕДУЮЩАЯ ОСТАНОВКА","#b7f34b");
-    for(let i=0;i<13;i++) rect(i*76+20,500,38,7,"#607568");
+    rect(0,250,w,290,"#1c2a21");
+    rect(0,250,w,10,"#b7f34b");
+    // aisle
+    rect(440,260,40,200,"#16201a");
+    // seats
+    for(let i=0;i<6;i++){
+      const x=55+i*140;
+      rect(x,300,110,26,"#2e3e34");
+      rect(x+3,304,104,18,"#3a4e42");
+      rect(x,380,110,26,"#2e3e34");
+      rect(x+3,384,104,18,"#3a4e42");
+    }
+    sign(300,8,360,"В ПУТИ","СЛЕДУЮЩАЯ ОСТАНОВКА","#b7f34b");
+    // exit doors
+    rect(850,90,90,160,"#111c17");
+    rect(858,100,74,140,"#a8b8aa");
+    txt("ВЫХОД",895,150,11,"#e8eee1","center");
+    if(window.LIMINAL_BESTIARY) window.LIMINAL_BESTIARY.drawTransportPassengers(ctx,"bus",performance.now()/16);
   } else if(type==="courtyard"){
     // Top-down residential blocks and courtyard paths.
     rect(0,0,w,h,"#68796d");
@@ -1076,27 +1089,32 @@ function drawPixelScene(ctx,type,label) {
     rect(715,139,65,35,"#b7f34b");
     txt("ПУТЬ",747,162,10,"#17231d","center");
   } else if(type==="suburbantrain"){
+    // Electric train interior
     rect(0,0,w,h,"#18251d");
-    rect(0,0,w,75,"#101a14");
-    rect(0,75,w,22,"#a98262");
+    rect(0,0,w,52,"#101a14");
+    rect(0,52,w,16,"#a98262");
     for(let i=0;i<6;i++){
-      const x=35+i*150;
-      rect(x,120,128,220,"#dae3d8");
-      rect(x+8,128,112,204,"#81978a");
-      rect(x+16,137,96,185,"#345442");
-      tree(x+65,300,.54,i%2?"#426849":"#314f3b");
-      rect(x+12,129,5,198,"#e7eee2");
+      const x=40+i*150;
+      rect(x,85,130,160,"#2a3a32");
+      rect(x+6,91,118,148,"#4a6a58");
+      rect(x+12,97,106,136,"#1e2e26");
+      tree(x+50,220,.5,i%2?"#426849":"#314f3b");
     }
-    rect(0,350,w,190,"#1d2b22");
-    rect(0,369,w,12,"#a98262");
-    rect(45,401,870,91,"#364a3b");
-    rect(60,410,840,9,"#6d8272");
-    rect(440,401,5,91,"#18251d");
-    sign(302,17,356,"ВЫБОРГСКОЕ НАПРАВЛЕНИЕ",displayStation(label).toUpperCase(),"#a98262");
-    for(let i=0;i<12;i++){
-      const x=(i*111)%960;
-      rect(x,320-(i%3)*15,32,2,"rgba(183,243,75,.38)");
+    rect(0,270,w,270,"#1d2b22");
+    rect(0,270,w,10,"#a98262");
+    rect(440,280,40,200,"#141c18");
+    for(let i=0;i<5;i++){
+      const x=55+i*160;
+      rect(x,320,120,28,"#2e3e34");
+      rect(x+4,324,112,20,"#3a4e42");
+      rect(x,400,120,28,"#2e3e34");
+      rect(x+4,404,112,20,"#3a4e42");
     }
+    sign(280,6,400,"ВЫБОРГСКОЕ НАПРАВЛЕНИЕ",displayStation(label).toUpperCase(),"#a98262");
+    rect(850,90,90,170,"#111c17");
+    rect(858,100,74,150,"#a8b8aa");
+    txt("ДВЕРИ",895,155,11,"#e8eee1","center");
+    if(window.LIMINAL_BESTIARY) window.LIMINAL_BESTIARY.drawTransportPassengers(ctx,"suburbantrain",performance.now()/16);
   } else if(type==="komarovo"){
     // Top-down arrival: Komarovo station, Morskaya Street, main eco-trail entrance.
     rect(0,0,w,h,"#718477");
@@ -1699,16 +1717,21 @@ function startShuvalovskyWalk(code,start){
   });
 }
 
+function showLocationFinale(code){
+  const panel=document.querySelector(".journey-panel");
+  if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
+  const finale=(window.LIMINAL_BESTIARY&&window.LIMINAL_BESTIARY.LOCATION_FINALE[code])||{title:"МЕСТО",lines:["Запись сохранена."]};
+  const lines=finale.lines.map(l=>"<p class=\"journey-copy\">"+l+"</p>").join("");
+  panel.innerHTML='<p class="eyebrow">ЗАПИСЬ № '+code+' // ЗАКРЫТА</p><h2>'+finale.title.split(" ").map((w,i)=>i===0?w:"<em>"+w+"</em>").join("<br>")+'</h2>'+lines+'<button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
+  panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+}
+
 function startOsinovayaFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"ОСИНОВАЯ РОЩА // СВОБОДНАЯ ПРОГУЛКА","НИЗИНА<br><em>ПЕРЕХОДИТ В ХОЛМЫ.</em>","Северная влажная котловина остаётся позади, впереди — неровные холмы, отдельные озёра и более светлая южная часть. Можно идти в любом направлении и возвращаться.","metro-scene","ОСИНОВАЯ РОЩА · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"osinovayaFreeWalk","");
   drawOsinovayaZone(ctx,"osinovayaFreeWalk");
-  panel.querySelector("#scene-next").addEventListener("click",()=>{
-    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
-    panel.innerHTML='<p class="eyebrow">ОСИНОВАЯ РОЩА // ВЫХОД</p><h2>ЛЕС<br><em>НЕ ЗАКРЫВАЕТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открыткам. Ничего не было пропущено.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
-    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
-  });
+  panel.querySelector("#scene-next").addEventListener("click",()=>showLocationFinale(code||"001"));
 }
 
 function startOsinovayaArrival(code,start){
@@ -2068,11 +2091,10 @@ function startShuvalovskyFreeWalk(code,start){
   exit.type="button";exit.className="text-button park-exit";exit.textContent="ЗАВЕРШИТЬ ПРОГУЛКУ";
   panel.querySelector(".game-frame").after(exit);
   exit.addEventListener("click",()=>{
-    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
     exit.remove();
-    panel.innerHTML='<p class="eyebrow">ШУВАЛОВСКИЙ ПАРК // ВЫХОД</p><h2>АЛЛЕИ<br><em>ОСТАНУТСЯ.</em></h2><p class="journey-copy">Можно вернуться к открытке. Парк не закрывается.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
-    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
+    showLocationFinale(code||"893");
   });
+  panel.querySelector("#scene-next").addEventListener("click",()=>showLocationFinale(code||"893"));
 }
 function startParkApproach(code,start){
   startShuvalovskyFreeWalk(code,start);
@@ -2170,11 +2192,7 @@ function startKomarovskyFreeWalk(code,start){
   const panel=document.querySelector(".journey-panel");
   const ctx=sceneShell(panel,"КОМАРОВСКИЙ БЕРЕГ // СВОБОДНАЯ ПРОГУЛКА","МЕЖДУ<br><em>ЛЕСОМ И ВОДОЙ.</em>","Экотропа осталась позади как одна из возможных линий. Здесь можно гулять в своём темпе, возвращаться, останавливаться у воды или идти дальше. Ничего не нужно собирать и никуда обязательно приходить.","metro-scene","КОМАРОВСКИЙ БЕРЕГ · СВОБОДНОЕ ПЕРЕМЕЩЕНИЕ","ЗАКРЫТЬ ЗАПИСЬ О МЕСТЕ");
   drawPixelScene(ctx,"komarovoFreeWalk","");
-  panel.querySelector("#scene-next").addEventListener("click",()=>{
-    if(activeSceneCleanup){activeSceneCleanup();activeSceneCleanup=null;}
-    panel.innerHTML='<p class="eyebrow">КОМАРОВСКИЙ БЕРЕГ // ВЫХОД</p><h2>МОЖНО<br><em>ВОЗВРАЩАТЬСЯ.</em></h2><p class="journey-copy">Лес и берег останутся на месте. Ничего не было пропущено.</p><button class="start-button" id="return-home">ВЕРНУТЬСЯ К ОТКРЫТКАМ</button>';
-    panel.querySelector("#return-home").addEventListener("click",()=>location.reload());
-  });
+  panel.querySelector("#scene-next").addEventListener("click",()=>showLocationFinale(code||"052"));
 }
 
 function startKomarovskyVilla(code,start){
@@ -2287,7 +2305,7 @@ drawPixelScene = function(ctx,type,label) {
   const canvas=ctx.canvas;
   const frame=canvas.parentElement;
   const busStopBuses=type==="busstop"?JSON.parse(label||"[]"):[];
-  const freeRoam=["komarovoFreeWalk","shuvalovskyFreeWalk","osinovayaFreeWalk","courtyard","parnaswalk","parnaswalk2","shuvalovskyGate"].includes(type);
+  const freeRoam=["komarovoFreeWalk","shuvalovskyFreeWalk","osinovayaFreeWalk","courtyard","parnaswalk","parnaswalk2","shuvalovskyGate","osinovayaWetland","osinovayaKames","osinovayaLakes","osinovayaEstate","osinovayaSouth","shuvalovskyOldParnassus","shuvalovskyNewParnassus","shuvalovskyTufa","shuvalovskyPalace","shuvalovskyStarozhilovka","komarovoShoreFree","komarovoDunesFree","komarovoForestFree","komarovoVillaFree","komarovoLittorinaFree"].includes(type);
   const panel=canvas.closest(".journey-panel");
   if(freeRoam){const actions=panel.querySelector(".scene-actions");if(actions)actions.hidden=true;}
   frame.classList.toggle("forest-awake",worldColorUnlocked||freeRoam);
@@ -2456,6 +2474,10 @@ drawPixelScene = function(ctx,type,label) {
   let sceneObjects=inspectables[type]||[];
   const discoveredHere=new Set();
   let activeObject=null;
+  // Bestiary entities for free-roam forest/park/shore scenes
+  const sceneEntities=(window.LIMINAL_BESTIARY&&freeRoam)?window.LIMINAL_BESTIARY.getEntitiesForScene(type):[];
+  const seenEntities=new Set();
+  let activeEntity=null;
 
   const descendingAccess=(type==="escalator"||type==="stairs")&&label==="down";
   const stairsPath=type==="stairs"&&label==="down"?{a:{x:700,y:135},b:{x:320,y:430}}:null;
@@ -2603,7 +2625,8 @@ drawPixelScene = function(ctx,type,label) {
         if(!nextButton.disabled)nextButton.click();
         return;
       }
-      if(activeObject){inspectObject(activeObject);}
+      if(activeEntity){inspectEntity(activeEntity);}
+      else if(activeObject){inspectObject(activeObject);}
       else if(!nextButton.disabled){nextButton.click();}
     }
   };
@@ -2631,6 +2654,16 @@ drawPixelScene = function(ctx,type,label) {
     button.addEventListener("lostpointercapture",stop);
   });
 
+  function inspectEntity(ent){
+    if(!ent) return;
+    seenEntities.add(ent.id);
+    noteTitle.textContent=ent.def.title;
+    noteText.textContent=ent.def.note;
+    notePanel.hidden=false;
+    message.textContent="НАБЛЮДЕНИЕ // "+ent.def.title;
+    message.classList.add("is-active");
+    inspectButton.textContent="НАБЛЮДАТЬ";
+  }
   function inspectObject(object){
     if(!object) return;
     if(!freeRoam&&!discoveredHere.has(object.id)){
@@ -2645,7 +2678,10 @@ drawPixelScene = function(ctx,type,label) {
     message.classList.add("is-active");
     inspectButton.textContent="ПРОЧИТАТЬ ОСТАВЛЕННОЕ";
   }
-  inspectButton.addEventListener("click",()=>inspectObject(activeObject));
+  inspectButton.addEventListener("click",()=>{
+    if(activeEntity) inspectEntity(activeEntity);
+    else inspectObject(activeObject);
+  });
 
   // Objects can be inspected directly by clicking their visible pixel-art sprite.
   // This avoids making the player guess that a disabled proximity button is the only interaction.
@@ -2682,6 +2718,12 @@ drawPixelScene = function(ctx,type,label) {
       else{ctx.fillStyle="#9b805b";ctx.fillRect(-15,-12,30,20);ctx.fillStyle="#e0d6b8";ctx.fillRect(-11,-8,22,10);}
       ctx.fillStyle="rgba(183,243,75,.8)";ctx.fillRect(-1,12,2,5);ctx.restore();
     });
+    // Bestiary creatures
+    if(window.LIMINAL_BESTIARY&&sceneEntities.length){
+      sceneEntities.forEach(ent=>{
+        window.LIMINAL_BESTIARY.drawEntity(ctx,ent,ambience);
+      });
+    }
     if(freeRoam) return;
     if(type==="bus"&&busDoorProgress<1) return;
     if(type==="suburbantrain"&&railDoorProgress<1) return;
@@ -3036,8 +3078,18 @@ drawPixelScene = function(ctx,type,label) {
       if(distance<64&&distance<closestDistance){closest=object;closestDistance=distance;}
     });
     activeObject=closest;
-    inspectButton.disabled=!activeObject;
-    if(activeObject){
+    // Entity proximity (creatures)
+    let closestEnt=null,closestEntDist=Infinity;
+    sceneEntities.forEach(ent=>{
+      const distance=Math.hypot(actor.x+17-ent.x,actor.y+15-ent.y);
+      if(distance<70&&distance<closestEntDist){closestEnt=ent;closestEntDist=distance;}
+    });
+    activeEntity=closestEnt;
+    inspectButton.disabled=!activeObject&&!activeEntity;
+    if(activeEntity){
+      inspectButton.textContent="НАБЛЮДАТЬ: "+activeEntity.def.title;
+      message.textContent="РЯДОМ КТО-ТО ЕСТЬ // E — НАБЛЮДАТЬ.";
+    } else if(activeObject){
       inspectButton.textContent="ОСМОТРЕТЬ: "+activeObject.marker;
       message.textContent="РЯДОМ ЧТО-ТО ОСТАЛОСЬ // E — ОСМОТРЕТЬ ИЛИ КОСНУТЬСЯ КНОПКИ.";
     } else {
