@@ -1,1 +1,67 @@
-PLACEHOLDER
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101611">
+  <title>LIMINAL SWAMP — Почтовая служба исследований</title>
+  <meta name="description" content="Архив небольших путешествий к неизвестным местам.">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./geography.js" defer></script>
+  <script src="./bestiary.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topline">
+      <a class="wordmark" href="./" aria-label="На главную LIMINAL SWAMP">LIMINAL SWAMP<span>ПОЧТОВОЕ ОТДЕЛЕНИЕ НЕУСТАНОВЛЕННЫХ МЕСТ</span></a>
+      <span class="system-status"><i></i> АРХИВ ОТКРЫТ · СВЯЗЬ НЕ ПОДТВЕРЖДЕНА</span>
+    </header>
+
+    <div class="crt-console">
+      <div class="crt-screen">
+        <div class="screen-corner screen-corner-tl" aria-hidden="true">ЗАПИСЬ ●</div>
+        <div class="screen-corner screen-corner-tr" aria-hidden="true">МЕСТНОЕ ВРЕМЯ / 00:00</div>
+    <section class="entry" aria-labelledby="page-title">
+      <div class="frog-mark" aria-hidden="true">
+        <span class="frog-eye left"></span><span class="frog-eye right"></span>
+        <span class="frog-mouth"></span>
+      </div>
+      <p class="eyebrow">ВХОДЯЩАЯ ПОЧТОВАЯ ЗАПИСЬ</p>
+      <h1 id="page-title">ЗДЕСЬ<br><em>ЕЩЁ ЧТО-ТО</em> ОСТАЛОСЬ.</h1>
+      <p class="intro">На каждой открытке оставлен номер.<br>Архив примет три цифры. Место решит, что будет дальше.</p>
+
+      <form id="code-form" novalidate>
+        <label for="location-code">ТРИ ЦИФРЫ НА ОБОРОТЕ ОТКРЫТКИ</label>
+        <div class="input-row">
+          <input id="location-code" name="code" type="text" inputmode="numeric" autocomplete="off"
+            maxlength="3" pattern="[0-9]{3}" placeholder="000" aria-describedby="code-help feedback" required>
+          <button type="submit">ПРОВЕРИТЬ <span aria-hidden="true">↗</span></button>
+        </div>
+        <p id="code-help" class="hint">ТРИ ЦИФРЫ · ОБРАТНАЯ СТОРОНА ОТКРЫТКИ</p>
+      </form>
+
+      <section id="feedback" class="feedback" aria-live="polite" hidden></section>
+    </section>
+      </div>
+      <div class="tape-deck" aria-hidden="true">
+        <div class="deck-label"><span>LIMINAL SWAMP</span><small>ЗАПИСЬ МЕСТНОСТИ · СТОРОНА А · 001</small></div>
+        <div class="cassette">
+          <div class="cassette-screw screw-a"></div><div class="cassette-screw screw-b"></div>
+          <div class="cassette-window"><i class="reel reel-left"></i><i class="tape-ribbon"></i><i class="reel reel-right"></i></div>
+          <div class="cassette-mark">ОБЫЧНОЕ ПОЛОЖЕНИЕ · ТИП I</div>
+        </div>
+        <div class="deck-controls"><span>◀◀</span><span class="play-key">▶ ВОСПРОИЗВЕСТИ</span><span>■ ОСТАНОВИТЬ</span><span>▶▶</span></div>
+        <div class="deck-counter">СЧЁТЧИК ЛЕНТЫ <b>000184</b></div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>ПОЛЕВОЙ АРХИВ // САНКТ-ПЕТЕРБУРГ</span>
+      <span>НЕ ВСЕ МЕСТА ЗНАЮТ, ЧТО ИХ ИЩУТ.</span>
+      <span class="version">ЗАПИСЬ 001.0</span>
+    </footer>
+  </main>
+  <div class="scanline" aria-hidden="true"></div>
+</body>
+</html>
